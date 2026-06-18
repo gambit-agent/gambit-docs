@@ -1,3 +1,8 @@
+# agent / tooling runtime data
+.gambit/
+.codex/
+.cursor/
+
 # dependencies
 /node_modules
 /.pnp
