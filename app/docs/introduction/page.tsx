@@ -48,21 +48,22 @@ export default function IntroductionPage() {
           wall of text.
         </LI>
         <LI>
-          <strong>Permission-aware.</strong> It respects your data and asks only
-          when a decision truly blocks progress.
+          <strong>Permission-aware.</strong> File writes, shell commands, and
+          plan approval follow the active permission mode.
         </LI>
       </UL>
 
       <H2 id="what-it-can-do">What it can do</H2>
-      <P>
-        Gambit ships with a built-in tool belt and is endlessly extensible:
-      </P>
+      <P>Gambit ships with a built-in tool belt and is endlessly extensible:</P>
       <UL>
         <LI>Read, search, and edit files with surgical patches</LI>
         <LI>Run shell commands, tests, and builds</LI>
-        <LI>Delegate to parallel subagents for research, implementation, and review</LI>
+        <LI>
+          Delegate to parallel subagents for research, implementation, and
+          review
+        </LI>
         <LI>Orchestrate deterministic multi-agent workflows</LI>
-        <LI>Connect any MCP server for external tools and resources</LI>
+        <LI>Connect MCP servers over stdio or streamable-http</LI>
         <LI>Install composable skills and persist typed memory across turns</LI>
       </UL>
 

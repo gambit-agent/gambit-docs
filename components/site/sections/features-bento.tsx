@@ -32,9 +32,9 @@ const features: Feature[] = [
   },
   {
     icon: PlugZap,
-    title: "MCP, any server",
+    title: "MCP over stdio or HTTP",
     description:
-      "Connect external tools and resources. List, read, and call MCP capabilities directly — and manage servers from config.",
+      "Connect external tools and resources through stdio or streamable-http servers. List resources, call tools, and manage server config.",
     span: "lg:col-span-3",
   },
   {
@@ -67,9 +67,9 @@ const features: Feature[] = [
   },
   {
     icon: ShieldCheck,
-    title: "Permissions first",
+    title: "Permission modes",
     description:
-      "Respects your data and asks only when a decision truly blocks progress.",
+      "Normal, Plan, Auto-accept, and acceptEdits modes gate file writes, shell commands, and approval flows.",
     span: "lg:col-span-3",
   },
   {
@@ -88,18 +88,15 @@ function BentoCard({ feature }: { feature: Feature }) {
       className={cn(
         "group relative flex flex-col gap-3 overflow-hidden border border-border bg-card/50 p-5 transition-all duration-300",
         "hover:border-primary/40 hover:bg-card/80",
-        feature.span,
+        feature.span
       )}
     >
-      {/* hover glow */}
-      <div className="pointer-events-none absolute -right-10 -top-10 size-32 glow-primary opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-60" />
-
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 place-items-center border border-border bg-background text-primary transition-colors group-hover:border-primary/40">
           <Icon className="size-4" />
         </span>
         {feature.accent ? (
-          <span className="text-[10px] font-medium uppercase tracking-wider text-primary">
+          <span className="text-[10px] font-medium tracking-wider text-primary uppercase">
             flagship
           </span>
         ) : null}
@@ -122,7 +119,7 @@ function ParallelVisual() {
     { label: "explorer", note: "read-only" },
     { label: "worker", note: "edits" },
     { label: "worker", note: "edits" },
-    { label: "reviewer", note: "verify" },
+    { label: "explorer", note: "verify" },
   ]
   return (
     <div className="mt-auto pt-4">
@@ -134,13 +131,13 @@ function ParallelVisual() {
           >
             <span className="size-2 bg-primary/70" />
             <span className="text-[10px] font-medium">{a.label}</span>
-            <span className="text-[9px] uppercase tracking-wider text-muted-foreground">
+            <span className="text-[9px] tracking-wider text-muted-foreground uppercase">
               {a.note}
             </span>
           </div>
         ))}
       </div>
-      <div className="mt-2 flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+      <div className="mt-2 flex items-center gap-2 text-[10px] tracking-wider text-muted-foreground uppercase">
         <span className="h-px flex-1 bg-border" />
         synthesized
         <span className="h-px flex-1 bg-border" />
@@ -156,7 +153,7 @@ export function FeaturesBento() {
         <SectionHeading
           kicker="capabilities"
           title="One agent, a full workshop of tools"
-          description="Gambit isn't a chat box. It's an agent with hands — equipped to explore, edit, run, verify, and orchestrate across your whole codebase."
+          description="Gambit works from the terminal with explicit tools for files, shell, delegation, workflows, MCP, skills, and memory."
         />
 
         <div className="mt-12 grid auto-rows-[minmax(150px,auto)] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">

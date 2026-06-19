@@ -13,7 +13,7 @@ export const marketingNav: { title: string; href: string }[] = [
   { title: "Features", href: "/#features" },
   { title: "How it works", href: "/#how-it-works" },
   { title: "Docs", href: "/docs" },
-  { title: "Changelog", href: "/docs" },
+  { title: "Changelog", href: "/docs/changelog" },
 ]
 
 export const docsNav: DocGroup[] = [
@@ -29,6 +29,11 @@ export const docsNav: DocGroup[] = [
         title: "Getting Started",
         href: "/docs/getting-started",
         description: "Install Gambit and run your first task.",
+      },
+      {
+        title: "Commands",
+        href: "/docs/commands",
+        description: "CLI flags, REPL commands, shortcuts, and templates.",
       },
     ],
   },
@@ -74,6 +79,12 @@ export const docsNav: DocGroup[] = [
         title: "Memory",
         href: "/docs/memory",
         description: "Persistent context across turns.",
+      },
+      {
+        title: "Changelog",
+        href: "/docs/changelog",
+        description:
+          "Current release, recent changes, and source changelog status.",
       },
     ],
   },

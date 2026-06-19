@@ -10,10 +10,12 @@ import {
   P,
   UL,
 } from "@/components/docs/doc"
+import { coreToolCount, runAgentsLimit } from "@/lib/gambit"
 
 export const metadata: Metadata = {
   title: "Tools",
-  description: "The built-in tool belt Gambit uses to read, edit, run, and verify.",
+  description:
+    "The built-in tool belt Gambit uses to read, edit, run, and verify.",
 }
 
 type Tool = {
@@ -28,7 +30,8 @@ const tools: Tool[] = [
   },
   {
     name: "searchFiles",
-    summary: "Search with ripgrep — text/regex, optional path and glob. Read-only.",
+    summary:
+      "Search with ripgrep — text/regex, optional path and glob. Read-only.",
   },
   {
     name: "writeFile",
@@ -36,11 +39,40 @@ const tools: Tool[] = [
   },
   {
     name: "patchFile",
-    summary: "Apply a git-style unified diff; supports multi-file create/delete/rename.",
+    summary:
+      "Apply a git-style unified diff; supports multi-file create/delete/rename.",
   },
   {
     name: "executeShell",
-    summary: "Run a bash command for inspection, tests, builds — optionally in the background.",
+    summary:
+      "Run a bash command for inspection, tests, builds — optionally in the background.",
+  },
+  {
+    name: "slashCommand",
+    summary:
+      "Execute a project or user slash-command file by name with arguments.",
+  },
+  {
+    name: "readTaskOutput",
+    summary: "Read persisted stdout or agent output for a runtime task.",
+  },
+  {
+    name: "listTasks",
+    summary: "List shell and agent runtime tasks with status summaries.",
+  },
+  {
+    name: "getTaskStatus",
+    summary: "Read status metadata for a single runtime task.",
+  },
+  {
+    name: "waitForTasks",
+    summary:
+      "Wait for background shell or agent tasks to finish without polling.",
+  },
+  {
+    name: "cancelTask",
+    summary:
+      "Cancel a pending or running runtime task after permission approval.",
   },
   {
     name: "spawnAgent",
@@ -48,19 +80,46 @@ const tools: Tool[] = [
   },
   {
     name: "runAgents",
-    summary: "Run multiple delegated agents concurrently and wait for all results.",
+    summary: `Run up to ${runAgentsLimit} delegated agents concurrently and wait for every result.`,
   },
   {
     name: "workflow",
     summary: "Run a deterministic JS orchestrator that drives many subagents.",
   },
   {
+    name: "writeMemory",
+    summary: "Write durable, typed memory to .gambit/memory for future turns.",
+  },
+  {
+    name: "enterPlanMode / exitPlanMode",
+    summary:
+      "Switch into read-only planning and return after an approved plan.",
+  },
+  {
+    name: "askUserQuestion",
+    summary:
+      "Ask the user 1-4 multiple-choice questions when a decision is required.",
+  },
+  {
     name: "list-mcp-servers",
     summary: "List configured MCP servers, including disabled ones.",
   },
   {
+    name: "add-mcp-server",
+    summary: "Persist a stdio or streamable-http MCP server configuration.",
+  },
+  {
+    name: "remove-mcp-server",
+    summary: "Remove a persisted MCP server configuration.",
+  },
+  {
+    name: "toggle-mcp-server",
+    summary: "Enable or disable a configured MCP server without deleting it.",
+  },
+  {
     name: "list-mcp-tools",
-    summary: "List raw tools, namespaced IDs, descriptions, and schemas for an MCP server.",
+    summary:
+      "List raw tools, namespaced IDs, descriptions, and schemas for an MCP server.",
   },
   {
     name: "call-mcp-tool",
@@ -72,11 +131,7 @@ const tools: Tool[] = [
   },
   {
     name: "activateSkill",
-    summary: "Activate an installed Agent Skill matching a task.",
-  },
-  {
-    name: "writeMemory",
-    summary: "Write durable, typed memory to .gambit/memory for future turns.",
+    summary: "Optional: appears when project or user skills are installed.",
   },
 ]
 
@@ -86,7 +141,7 @@ export default function ToolsPage() {
       <DocHeader
         eyebrow="core"
         title="Tools"
-        description="The built-in tool belt Gambit uses to do real work. Every action is one of these — observable, and verified before it reports done."
+        description={`The ${coreToolCount} baseline built-in tools Gambit uses to read, edit, run, delegate, manage tasks, and call MCP servers.`}
       />
 
       <P>
@@ -96,7 +151,7 @@ export default function ToolsPage() {
 
       <H2 id="reference">Tool reference</H2>
       <div className="overflow-hidden border border-border">
-        <div className="grid grid-cols-[1fr_2fr] gap-px bg-border text-[11px] uppercase tracking-wider text-muted-foreground">
+        <div className="grid grid-cols-1 gap-px bg-border text-[11px] tracking-wider text-muted-foreground uppercase sm:grid-cols-[minmax(11rem,1fr)_2fr]">
           <div className="bg-background px-3 py-2">tool</div>
           <div className="bg-background px-3 py-2">what it does</div>
         </div>
@@ -104,10 +159,12 @@ export default function ToolsPage() {
           {tools.map((t) => (
             <div
               key={t.name}
-              className="grid grid-cols-[1fr_2fr] gap-px bg-border"
+              className="grid grid-cols-1 gap-px bg-border sm:grid-cols-[minmax(11rem,1fr)_2fr]"
             >
               <div className="bg-background px-3 py-2.5">
-                <code className="text-xs font-medium text-primary">{t.name}</code>
+                <code className="text-xs font-medium text-primary">
+                  {t.name}
+                </code>
               </div>
               <div className="bg-background px-3 py-2.5 text-xs text-muted-foreground">
                 {t.summary}
@@ -116,6 +173,12 @@ export default function ToolsPage() {
           ))}
         </div>
       </div>
+      <Callout variant="info" title="dynamic tools">
+        Direct MCP tools can also appear as{" "}
+        <InlineCode>mcp__server__tool</InlineCode> when discovery is enabled.
+        The <InlineCode>activateSkill</InlineCode> tool appears only when Gambit
+        finds installed project or user skills.
+      </Callout>
 
       <H2 id="reading">Reading & searching</H2>
       <P>

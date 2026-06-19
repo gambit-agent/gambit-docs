@@ -1,12 +1,19 @@
 import Link from "next/link"
-import { ArrowRight, BookOpen, Boxes, PlugZap, Wrench } from "lucide-react"
+import {
+  ArrowRight,
+  BookOpen,
+  Boxes,
+  History,
+  PlugZap,
+  SquareTerminal,
+  Wrench,
+} from "lucide-react"
 
 import { docsNav } from "@/lib/nav"
 import { cn } from "@/lib/utils"
+import { installCommands } from "@/lib/gambit"
 import { buttonVariants } from "@/components/ui/button"
 import { CopyButton } from "@/components/site/copy-button"
-
-const installCmd = "curl -fsSL https://gambit.dev/install | sh"
 
 const quickStart = [
   {
@@ -22,6 +29,12 @@ const quickStart = [
     description: "The built-in tool belt Gambit uses to do real work.",
   },
   {
+    icon: SquareTerminal,
+    title: "Commands",
+    href: "/docs/commands",
+    description: "CLI flags, REPL commands, shortcuts, and templates.",
+  },
+  {
     icon: PlugZap,
     title: "MCP Servers",
     href: "/docs/mcp",
@@ -33,32 +46,40 @@ const quickStart = [
     href: "/docs/workflows",
     description: "Orchestrate multi-agent work with a deterministic harness.",
   },
+  {
+    icon: History,
+    title: "Changelog",
+    href: "/docs/changelog",
+    description:
+      "Current release, recent changes, and source changelog status.",
+  },
 ]
 
 export default function DocsPage() {
   return (
     <>
       <header className="flex flex-col gap-4 border-b border-border/60 pb-8">
-        <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="text-primary">[</span> documentation <span className="text-primary">]</span>
+        <span className="text-[11px] font-medium tracking-[0.2em] text-muted-foreground uppercase">
+          <span className="text-primary">[</span> documentation{" "}
+          <span className="text-primary">]</span>
         </span>
         <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          <span className="text-gradient">Gambit</span> docs
+          Gambit docs
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty">
+        <p className="max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
           Everything you need to put Gambit to work — from your first task to
           orchestrating parallel agents and connecting MCP servers.
         </p>
         <div className="flex w-full max-w-md items-center gap-2 border border-border bg-background/70 p-1.5">
           <code className="flex-1 truncate px-2 text-xs text-foreground/80">
-            <span className="text-primary">$</span> {installCmd}
+            <span className="text-primary">$</span> {installCommands.bash}
           </code>
-          <CopyButton value={installCmd} label="install command" />
+          <CopyButton value={installCommands.bash} label="install command" />
         </div>
       </header>
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-heading text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="font-heading text-sm font-semibold tracking-wider text-muted-foreground uppercase">
           Quick start
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -89,13 +110,13 @@ export default function DocsPage() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-heading text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="font-heading text-sm font-semibold tracking-wider text-muted-foreground uppercase">
           All sections
         </h2>
         <div className="flex flex-col gap-8">
           {docsNav.map((group) => (
             <div key={group.label} className="flex flex-col gap-3">
-              <p className="text-xs font-medium uppercase tracking-wider text-primary">
+              <p className="text-xs font-medium tracking-wider text-primary uppercase">
                 {group.label}
               </p>
               <div className="grid gap-3 sm:grid-cols-2">

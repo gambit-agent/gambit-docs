@@ -11,10 +11,12 @@ import {
   P,
   UL,
 } from "@/components/docs/doc"
+import { defaultDelegationDepth, runAgentsLimit } from "@/lib/gambit"
 
 export const metadata: Metadata = {
   title: "Subagents",
-  description: "Delegate work to subagents and run research, implementation, and review in parallel.",
+  description:
+    "Delegate work to subagents and run research, implementation, and review in parallel.",
 }
 
 export default function SubagentsPage() {
@@ -40,9 +42,15 @@ export default function SubagentsPage() {
         </LI>
         <LI>
           <InlineCode>runAgents</InlineCode> — run several agents concurrently
-          and wait for <em>all</em> results before continuing.
+          and wait for <em>all</em> results before continuing. The current batch
+          limit is <InlineCode>{runAgentsLimit}</InlineCode> agents.
         </LI>
       </UL>
+      <Callout variant="info" title="nesting">
+        Nested delegated-agent launches default to a max depth of{" "}
+        <InlineCode>{defaultDelegationDepth}</InlineCode>. Override it with{" "}
+        <InlineCode>GAMBIT_MAX_DELEGATION_DEPTH</InlineCode> when needed.
+      </Callout>
 
       <H2 id="roles">Roles</H2>
       <P>Each subagent gets a role that shapes its permissions and behavior:</P>
@@ -63,14 +71,16 @@ export default function SubagentsPage() {
       <H2 id="when-to-delegate">When to delegate</H2>
       <UL>
         <LI>Parallel research across an unfamiliar codebase</LI>
-        <LI>Independent implementation tracks that can proceed simultaneously</LI>
+        <LI>
+          Independent implementation tracks that can proceed simultaneously
+        </LI>
         <LI>Adversarial review — one agent implements, another verifies</LI>
         <LI>Repeated checks across many files or modules</LI>
       </UL>
 
       <Callout variant="warn" title="scope matters">
-        Give each subagent clear scope, relevant file paths, constraints, and the
-        expected output. Vague prompts lead to overlapping or wasted work.
+        Give each subagent clear scope, relevant file paths, constraints, and
+        the expected output. Vague prompts lead to overlapping or wasted work.
       </Callout>
 
       <H2 id="example">Example</H2>
@@ -102,9 +112,18 @@ runAgents([
 
       <H3 id="tips">Tips</H3>
       <UL>
-        <LI>Prefer <InlineCode>runAgents</InlineCode> when you need every result before moving on.</LI>
-        <LI>Use <InlineCode>explorer</InlineCode> for anything that shouldn&apos;t modify files.</LI>
-        <LI>For structured, deterministic orchestration, reach for a <InlineCode>workflow</InlineCode> instead.</LI>
+        <LI>
+          Prefer <InlineCode>runAgents</InlineCode> when you need every result
+          before moving on.
+        </LI>
+        <LI>
+          Use <InlineCode>explorer</InlineCode> for anything that shouldn&apos;t
+          modify files.
+        </LI>
+        <LI>
+          For structured, deterministic orchestration, reach for a{" "}
+          <InlineCode>workflow</InlineCode> instead.
+        </LI>
       </UL>
     </>
   )

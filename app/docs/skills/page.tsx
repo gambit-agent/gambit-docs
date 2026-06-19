@@ -14,7 +14,8 @@ import {
 
 export const metadata: Metadata = {
   title: "Skills",
-  description: "Reusable, installable agent capabilities defined by SKILL.md files.",
+  description:
+    "Reusable, installable agent capabilities defined by SKILL.md files.",
 }
 
 const skillMd = `---
@@ -36,7 +37,7 @@ export default function SkillsPage() {
       <DocHeader
         eyebrow="extending gambit"
         title="Skills"
-        description="Skills are reusable, installable capabilities. Drop a SKILL.md in your project and Gambit activates it when a task matches."
+        description="Skills are reusable instructions packaged as SKILL.md files and exposed through Gambit's skill catalog."
       />
 
       <P>
@@ -48,16 +49,23 @@ export default function SkillsPage() {
       <H2 id="where">Where skills live</H2>
       <UL>
         <LI>
-          <InlineCode>.gambit/skills/</InlineCode> — project-scoped skills, shared
-          with your team via version control.
+          <InlineCode>./.gambit/skills/</InlineCode> — project-scoped skills,
+          usually shared with your team.
         </LI>
         <LI>
-          <InlineCode>.agents/skills/</InlineCode> — additional project skills.
+          <InlineCode>./.agents/skills/</InlineCode> — additional project-scoped
+          skills.
         </LI>
         <LI>
-          User scope — personal skills available across all your projects.
+          <InlineCode>~/.gambit/skills/</InlineCode> and{" "}
+          <InlineCode>~/.agents/skills/</InlineCode> — personal skills available
+          across projects.
         </LI>
       </UL>
+      <Callout variant="info" title="precedence">
+        Project skills are loaded before user skills. If a project skill and
+        user skill share the same name, the project skill wins.
+      </Callout>
 
       <H2 id="anatomy">Anatomy of a skill</H2>
       <P>
@@ -72,11 +80,34 @@ export default function SkillsPage() {
         Activating returns the skill&apos;s instructions and bundled resource
         paths, which Gambit reads only as needed.
       </P>
+      <P>
+        You can also force a skill from the REPL with{" "}
+        <InlineCode>/skill &lt;name&gt; [prompt]</InlineCode>. When at least one
+        skill is installed, the model also gets the{" "}
+        <InlineCode>activateSkill</InlineCode> tool.
+      </P>
       <Callout variant="tip" title="write good descriptions">
         The <InlineCode>description</InlineCode> is what Gambit matches against.
         Be specific about <em>when</em> the skill applies — vague descriptions
         lead to false activations.
       </Callout>
+      <H3 id="frontmatter">Supported frontmatter</H3>
+      <UL>
+        <LI>
+          <InlineCode>name</InlineCode> — optional override for the skill name.
+        </LI>
+        <LI>
+          <InlineCode>description</InlineCode> — required catalog description.
+        </LI>
+        <LI>
+          <InlineCode>license</InlineCode> and{" "}
+          <InlineCode>compatibility</InlineCode> — optional metadata.
+        </LI>
+        <LI>
+          <InlineCode>allowed-tools</InlineCode> — optional comma or
+          newline-separated tool list.
+        </LI>
+      </UL>
 
       <H2 id="why">Why skills</H2>
       <UL>

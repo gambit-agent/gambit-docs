@@ -11,10 +11,12 @@ import {
   P,
   UL,
 } from "@/components/docs/doc"
+import { workflowConcurrencyLimit } from "@/lib/gambit"
 
 export const metadata: Metadata = {
   title: "Workflows",
-  description: "Orchestrate multi-agent work with a deterministic JavaScript harness.",
+  description:
+    "Orchestrate multi-agent work with a deterministic JavaScript harness.",
 }
 
 export default function WorkflowsPage() {
@@ -34,23 +36,50 @@ export default function WorkflowsPage() {
 
       <H2 id="building-blocks">Building blocks</H2>
       <UL>
-        <LI><InlineCode>agent(prompt, opts)</InlineCode> — run a subagent; returns its output (or a structured object when a schema is given).</LI>
-        <LI><InlineCode>parallel(thunks)</InlineCode> — run thunks concurrently; takes functions, not promises.</LI>
-        <LI><InlineCode>pipeline(items, ...stages)</InlineCode> — pass items through a series of stages.</LI>
-        <LI><InlineCode>phase(title)</InlineCode> — mark a named phase of the workflow.</LI>
-        <LI><InlineCode>log(message)</InlineCode> — emit a durable log line.</LI>
-        <LI><InlineCode>args</InlineCode>, <InlineCode>budget</InlineCode> — input and token budget.</LI>
+        <LI>
+          <InlineCode>agent(prompt, opts)</InlineCode> — run a subagent; returns
+          its output (or a structured object when a schema is given).
+        </LI>
+        <LI>
+          <InlineCode>parallel(thunks)</InlineCode> — run thunks concurrently;
+          takes functions, not promises.
+        </LI>
+        <LI>
+          <InlineCode>pipeline(items, ...stages)</InlineCode> — pass items
+          through a series of stages.
+        </LI>
+        <LI>
+          <InlineCode>phase(title)</InlineCode> — mark a named phase of the
+          workflow.
+        </LI>
+        <LI>
+          <InlineCode>log(message)</InlineCode> — emit a durable log line.
+        </LI>
+        <LI>
+          <InlineCode>args</InlineCode>, <InlineCode>cwd</InlineCode>,{" "}
+          <InlineCode>process.cwd()</InlineCode>,{" "}
+          <InlineCode>budget</InlineCode> — input, workspace path, and token
+          budget.
+        </LI>
       </UL>
+      <Callout variant="info" title="limits">
+        Workflow concurrency defaults to available CPU minus two, capped at{" "}
+        <InlineCode>{workflowConcurrencyLimit}</InlineCode>. The tool input also
+        accepts <InlineCode>args</InlineCode>,{" "}
+        <InlineCode>concurrency</InlineCode>, and{" "}
+        <InlineCode>tokenBudget</InlineCode>.
+      </Callout>
 
       <Callout variant="warn" title="deterministic">
-        <InlineCode>Date.now()</InlineCode>, <InlineCode>new Date()</InlineCode>,
-        and <InlineCode>Math.random()</InlineCode> are unavailable in workflow
+        <InlineCode>Date.now()</InlineCode>, <InlineCode>new Date()</InlineCode>
+        , and <InlineCode>Math.random()</InlineCode> are unavailable in workflow
         scripts. The orchestrator must be deterministic.
       </Callout>
 
       <H2 id="structure">Structure</H2>
       <P>
-        A workflow script must start with a metadata export and call{" "}
+        A workflow script must be raw JavaScript with no Markdown fences. It
+        starts with a metadata export and must call{" "}
         <InlineCode>agent()</InlineCode> at least once:
       </P>
       <CodeBlock
