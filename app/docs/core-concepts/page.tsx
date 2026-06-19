@@ -13,7 +13,8 @@ import {
 
 export const metadata: Metadata = {
   title: "Core Concepts",
-  description: "Tools, permissions, memory, tasks, and plan mode — the building blocks of Gambit.",
+  description:
+    "Tools, permissions, memory, tasks, and plan mode — the building blocks of Gambit.",
 }
 
 export default function CoreConceptsPage() {
@@ -33,15 +34,15 @@ export default function CoreConceptsPage() {
         other agents. Every action you see is a tool call, fully observable.
       </P>
       <P>
-        Gambit prefers tools over guesses: it reads and searches for facts before
-        editing, and verifies with your shell before reporting done.
+        Gambit prefers tools over guesses: it reads and searches for facts
+        before editing, and verifies with your shell before reporting done.
       </P>
 
       <H2 id="permissions">Permissions</H2>
       <P>
-        Gambit respects your data. It runs with the least access needed and asks
-        for approval only when a decision would otherwise block progress — for
-        example, a destructive command or an ambiguous implementation choice.
+        Gambit routes file writes, shell commands, task cancellation, and plan
+        approval through its permission engine. The active mode controls when a
+        confirmation is required.
       </P>
       <UL>
         <LI>
@@ -53,8 +54,10 @@ export default function CoreConceptsPage() {
           shown clearly so you stay in control.
         </LI>
         <LI>
-          <strong>Conservative defaults.</strong> When something is ambiguous,
-          Gambit asks rather than assumes.
+          <strong>Permission modes.</strong> Interactive and headless runs can
+          use <InlineCode>Normal</InlineCode>, <InlineCode>Plan</InlineCode>,{" "}
+          <InlineCode>Auto-accept</InlineCode>, or{" "}
+          <InlineCode>acceptEdits</InlineCode>.
         </LI>
       </UL>
 
@@ -67,24 +70,24 @@ export default function CoreConceptsPage() {
       </P>
       <Callout variant="info" title="policy">
         Memory is curated, not dumped. Gambit saves only non-derivable context
-        that will matter later. See the <InlineCode>Memory</InlineCode> guide for
-        the types and policy.
+        that will matter later. See the <InlineCode>Memory</InlineCode> guide
+        for the types and policy.
       </Callout>
 
       <H2 id="tasks">Tasks</H2>
       <P>
         Long-running work — background shells, spawned subagents, workflows — is
-        tracked as a task. Each task has a status and readable output, so you can
-        check on or cancel work in flight instead of waiting blindly.
+        tracked as a task. Each task has a status and readable output, so you
+        can check on or cancel work in flight instead of waiting blindly.
       </P>
 
       <H2 id="plan-mode">Plan mode</H2>
       <P>
         For broad or risky work, Gambit can enter Plan mode. It explores
         read-only, writes a concrete plan to a plan file, and waits for your
-        approval before changing anything. This is the right tool for
-        multi-file refactors, architectural decisions, and any task with several
-        valid approaches.
+        approval before changing anything. This is the right tool for multi-file
+        refactors, architectural decisions, and any task with several valid
+        approaches.
       </P>
       <H3 id="when-to-plan">When to plan</H3>
       <UL>

@@ -13,7 +13,8 @@ import {
 
 export const metadata: Metadata = {
   title: "Memory",
-  description: "Persistent, typed context that survives across turns and sessions.",
+  description:
+    "Persistent, typed context that survives across turns and sessions.",
 }
 
 export default function MemoryPage() {
@@ -46,20 +47,23 @@ export default function MemoryPage() {
           conventions.
         </LI>
         <LI>
-          <InlineCode>reference</InlineCode> — external docs, links, and
-          lookup material.
+          <InlineCode>reference</InlineCode> — external docs, links, and lookup
+          material.
         </LI>
       </UL>
 
       <H2 id="policy">The policy</H2>
       <P>
-        Gambit is selective. It saves only non-derivable context that will matter
-        in future turns — not a transcript of everything that happened.
+        Gambit is selective. It saves only non-derivable context that will
+        matter in future turns — not a transcript of everything that happened.
       </P>
       <UL>
         <LI>Prefer specific, stable memory names over generic ones.</LI>
         <LI>One clear description line explaining why the memory matters.</LI>
-        <LI>Full content stored for future turns; only relevant memories loaded per request.</LI>
+        <LI>
+          Full content stored for future turns; only relevant memories loaded
+          per request.
+        </LI>
       </UL>
 
       <Callout variant="tip" title="don't over-save">
@@ -74,6 +78,11 @@ export default function MemoryPage() {
         preference you express, a project convention it should follow, or a
         correction to its behavior. You can also ask it to remember something
         explicitly.
+      </P>
+      <P>
+        In the REPL, use <InlineCode># &lt;memory entry&gt;</InlineCode> to save
+        memory directly. During agent work, Gambit uses the{" "}
+        <InlineCode>writeMemory</InlineCode> tool to persist typed records.
       </P>
 
       <H3 id="structure">Structure</H3>

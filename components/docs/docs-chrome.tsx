@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { ArrowLeft, ArrowRight, GitFork, Menu, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { gambitRepositoryUrl } from "@/lib/gambit"
 import { docsNav, getDocByPath } from "@/lib/nav"
 import { Logo } from "@/components/site/logo"
 import { ThemeToggle } from "@/components/site/theme-toggle"
@@ -17,7 +18,7 @@ function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-6">
       {docsNav.map((group) => (
         <div key={group.label} className="flex flex-col gap-1.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
             {group.label}
           </p>
           <ul className="flex flex-col gap-0.5">
@@ -30,10 +31,10 @@ function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex flex-col gap-0.5 border-l-2 px-3 py-1.5 text-xs transition-colors",
+                      "flex flex-col gap-0.5 border px-3 py-1.5 text-xs transition-colors",
                       active
-                        ? "border-primary bg-primary/5 text-foreground"
-                        : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                        ? "border-primary/35 bg-primary/5 text-foreground"
+                        : "border-transparent text-muted-foreground hover:border-border hover:bg-muted/40 hover:text-foreground"
                     )}
                   >
                     <span className="font-medium">{item.title}</span>
@@ -66,7 +67,7 @@ function Pager() {
           href={prev.href}
           className="group flex flex-col gap-1 border border-border bg-card/40 p-4 transition-colors hover:border-primary/40 hover:bg-card/70"
         >
-          <span className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+          <span className="flex items-center gap-1 text-[11px] tracking-wider text-muted-foreground uppercase">
             <ArrowLeft className="size-3" /> previous
           </span>
           <span className="text-sm font-medium">{prev.title}</span>
@@ -79,7 +80,7 @@ function Pager() {
           href={next.href}
           className="group flex flex-col gap-1 border border-border bg-card/40 p-4 text-right transition-colors hover:border-primary/40 hover:bg-card/70"
         >
-          <span className="flex items-center justify-end gap-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+          <span className="flex items-center justify-end gap-1 text-[11px] tracking-wider text-muted-foreground uppercase">
             next <ArrowRight className="size-3" />
           </span>
           <span className="text-sm font-medium">{next.title}</span>
@@ -109,14 +110,14 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
             <Link href="/" className="transition-opacity hover:opacity-80">
               <Logo />
             </Link>
-            <span className="hidden text-[11px] uppercase tracking-wider text-muted-foreground sm:inline">
+            <span className="hidden text-[11px] tracking-wider text-muted-foreground uppercase sm:inline">
               / docs
             </span>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <a
-              href="https://github.com"
+              href={gambitRepositoryUrl}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -141,7 +142,7 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
               className="absolute inset-0 bg-background/80 backdrop-blur-sm"
               onClick={() => setOpen(false)}
             />
-            <aside className="absolute left-0 top-0 h-full w-72 max-w-[85vw] overflow-y-auto border-r border-border bg-background p-6 shadow-2xl">
+            <aside className="absolute top-0 left-0 h-full w-72 max-w-[85vw] overflow-y-auto border-r border-border bg-background p-6 shadow-2xl">
               <div className="mb-6 flex items-center justify-between">
                 <Logo />
                 <button

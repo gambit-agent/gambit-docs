@@ -22,11 +22,11 @@ const siteUrl = "https://gambit.dev"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Gambit — A concise AI coding agent",
+    default: "Gambit - TUI coding agent",
     template: "%s · Gambit",
   },
   description:
-    "Gambit is a concise AI coding agent that works in your workspace — reading, searching, editing, running commands, orchestrating subagents, and calling MCP tools to ship real code.",
+    "Gambit is a Bun and OpenTUI coding agent that works in your terminal: read, search, patch, run shell commands, delegate to subagents, and call MCP tools.",
   keywords: [
     "Gambit",
     "AI coding agent",
@@ -40,16 +40,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: "Gambit — A concise AI coding agent",
+    title: "Gambit - TUI coding agent",
     description:
-      "An AI coding agent that works in your workspace — tools, subagents, workflows, MCP, and memory.",
+      "A terminal coding agent with tools, subagents, workflows, MCP, skills, memory, and headless mode.",
     siteName: "Gambit",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gambit — A concise AI coding agent",
+    title: "Gambit - TUI coding agent",
     description:
-      "An AI coding agent that works in your workspace — tools, subagents, workflows, MCP, and memory.",
+      "A terminal coding agent with tools, subagents, workflows, MCP, skills, memory, and headless mode.",
   },
 }
 
@@ -72,9 +72,9 @@ export default function RootLayout({
       className={cn(
         "antialiased",
         fontSans.variable,
-        "font-mono",
+        "font-sans",
         jetbrainsMono.variable,
-        geistHeading.variable,
+        geistHeading.variable
       )}
     >
       <body>

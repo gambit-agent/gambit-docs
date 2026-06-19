@@ -6,7 +6,7 @@ import { Terminal, type TerminalLine } from "@/components/site/terminal"
 const run: TerminalLine[] = [
   { kind: "muted", text: "# task: add a rate limiter to the api and verify" },
   { kind: "prompt", text: "add rate limiting to /api and run the suite" },
-  { kind: "tool", text: "→ searchFiles  \"rate.?limit|throttle\"" },
+  { kind: "tool", text: '→ searchFiles  "rate.?limit|throttle"' },
   { kind: "out", text: "  no existing implementation found" },
   { kind: "tool", text: "→ readFile  lib/middleware.ts" },
   { kind: "tool", text: "→ writeFile  lib/rate-limit.ts" },
@@ -23,7 +23,7 @@ const run: TerminalLine[] = [
 const points = [
   "Targets exact files — never blows away unrelated code",
   "Runs your real test suite and shell to verify",
-  "Spawns review agents to lint and type-check in parallel",
+  "Delegates independent checks with runAgents",
   "Summarizes the diff and next steps when it's done",
 ]
 
@@ -51,7 +51,6 @@ export function AgentDemo() {
           </div>
 
           <div className="relative">
-            <div className="pointer-events-none absolute -inset-4 -z-10 glow-primary opacity-40 blur-2xl" />
             <Terminal
               title="gambit — feat/rate-limit"
               lines={run}
