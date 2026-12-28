@@ -21,7 +21,7 @@ const mono = localFont({
 
 const title = "Gambit: a fast coding agent for the terminal"
 const description =
-  "Gambit is a coding agent written in Blood, a low-level language. One program of about 13 MB that runs up to 1,000 agents in a workflow."
+  "Gambit is a coding agent written in Blood, which compiles to native code. One program of about 13 MB that runs up to 1,000 agents in a workflow."
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

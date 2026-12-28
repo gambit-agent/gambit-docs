@@ -406,9 +406,14 @@
   .chart-read > :first-child {
     min-width: 4.5rem;
   }
+  @media (width < 40rem) {
+    .chart-read > :first-child {
+      width: 100%;
+    }
+  }
   .chart-read b {
     display: inline-block;
-    min-width: 7.5rem;
+    min-width: 6.6rem;
     color: var(--color-text);
   }
   .chart-read i {

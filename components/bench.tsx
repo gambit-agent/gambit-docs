@@ -18,7 +18,7 @@ export function Bench() {
         <span role="columnheader" className="bench-scale">
           0.25 (100%)
         </span>
-        <span role="columnheader">less</span>
+        <span role="columnheader">gain</span>
         <span role="columnheader">0.27</span>
         <span role="columnheader">0.25</span>
       </div>

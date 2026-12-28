@@ -156,7 +156,7 @@ export function Chart({ label, lines, x, y, start }: Props) {
         <div className="chart-x" aria-hidden>
           {x.marks.map((mark) => (
             <small key={mark} style={{ left: `${across(mark)}%` }}>
-              {mark} {x.unit}
+              {number(mark)} {x.unit}
             </small>
           ))}
         </div>

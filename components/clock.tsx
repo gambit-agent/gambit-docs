@@ -55,14 +55,14 @@ export function Clock() {
             unit: "ms",
             digits: 0,
           }}
-          y={{ max: 700, marks: [0, 175, 350, 525, 700], unit: "starts" }}
+          y={{ max: 700, marks: [0, 200, 400, 600], unit: "starts" }}
           lines={[
-            { name: OLD, points: measured.starts.old as Line["points"] },
             {
               name: NEW,
               main: true,
               points: measured.starts.new as Line["points"],
             },
+            { name: OLD, points: measured.starts.old as Line["points"] },
           ]}
         />
       ),
@@ -83,7 +83,7 @@ export function Clock() {
           start={7}
           x={{ max: 34, marks: [0, 10, 20, 30], unit: "s", digits: 1 }}
           y={{ max: 1000, marks: half(1000), unit: "agents" }}
-          lines={[line(OLD, before, 1), line(NEW, now, 1, { main: true })]}
+          lines={[line(NEW, now, 1, { main: true }), line(OLD, before, 1)]}
         />
       ),
     },
@@ -102,7 +102,7 @@ export function Clock() {
           start={9}
           x={{ max: 34, marks: [0, 10, 20, 30], unit: "s", digits: 1 }}
           y={{ max: 300, marks: [0, 100, 200, 300], unit: "MB" }}
-          lines={[line(OLD, before, 2), line(NEW, now, 2, { main: true })]}
+          lines={[line(NEW, now, 2, { main: true }), line(OLD, before, 2)]}
         />
       ),
     },

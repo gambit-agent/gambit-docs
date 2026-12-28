@@ -58,9 +58,9 @@ export default function Home() {
             </h1>
             <p className="lead">
               Gambit is a coding agent for the terminal. It is written in Blood,
-              a <Stamp>low-level language</Stamp>, so it is on your screen at
-              once and has room for a crowd: <Stamp>1,000 agents</Stamp> in 62
-              MB of memory.
+              a language that compiles to <Stamp>native code</Stamp> and has no
+              garbage collector. So it is on your screen at once and has room
+              for a crowd: <Stamp>1,000 agents</Stamp> in 62 MB of memory.
             </p>
             <Install />
             <p className="hero-links">
@@ -82,14 +82,14 @@ export default function Home() {
               Close to the machine
             </h2>
             <p>
-              Gambit is on your screen <Stamp>100 times</Stamp> faster than it
-              used to be.
+              Gambit is on your screen <Stamp>about 100 times</Stamp> faster
+              than it used to be.
             </p>
             <p>
               Gambit used to be TypeScript. Version 0.27 is a complete rewrite
-              in <a href={BLOOD_URL}>Blood</a>, which compiles to machine code.
-              No JavaScript engine has to start first, and none sits in memory
-              while you work.
+              in <a href={BLOOD_URL}>Blood</a>, which compiles to native code
+              and has no garbage collector. No JavaScript engine has to start
+              first, and none sits in memory while you work.
             </p>
           </div>
           <div>

@@ -32,6 +32,7 @@ it is built, and links to other files lead to GitHub.
 | `app/page.tsx` | Start page |
 | `lib/features.ts` | The wall of features. Look through it after a release |
 | `components/bench.tsx`, `components/crowd.tsx` | Measured figures. Change them only for new measurements |
+| `scripts/measure/`, `public/measurements.json` | Measures two release programs on Linux; the charts are drawn from its result |
 | `lib/docs.ts` | Pages and side navigation |
 | `lib/markdown.ts` | From Markdown to a page: headings, links, code, text for the search |
 | `next.config.ts` | Where old addresses lead |
