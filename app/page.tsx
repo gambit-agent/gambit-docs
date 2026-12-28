@@ -58,8 +58,8 @@ export default function Home() {
             <p className="lead">
               Gambit is a coding agent for the terminal. It is written in Blood,
               a <Stamp>low-level language</Stamp>, so it is on your screen at
-              once and has room for a crowd: <Stamp>1,000 agents</Stamp> in
-              62 MB of memory.
+              once and has room for a crowd: <Stamp>1,000 agents</Stamp> in 62
+              MB of memory.
             </p>
             <Install />
             <p className="hero-links">
