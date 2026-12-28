@@ -1,68 +1,70 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import type { Dot } from "@/lib/knight"
 
+export type Replay = {
+  id: string
+  name: string
+  atOnce: number
+  /** The colour of finished agents, and those they have while they cool down from white. */
+  color: string
+  glow: string[]
+  /** The measured run: seconds, and agents finished by then. */
+  points: [seconds: number, agents: number][]
+}
+
 const IDLE = "#4a1f28"
-const DONE = "#e8324c"
 const WORKING = "#fff3ec"
-/** How long the picture stays full before it starts again, in seconds. */
-const REST = 4
-/** Where the picture stands still for people who do not want motion. */
-const STILL = 0.62
+/** How long a finished agent takes to cool down from white, in seconds. */
+const GLOW = 0.2
+/** How long the full picture stays before the run starts again, in seconds. */
+const REST = 2.5
 
-type Run = {
-  /** Dots in the order they get their turn: from the foot to the ear. */
-  queue: number[]
-  next: number
-  working: { dot: number; age: number; needs: number }[]
-  done: number[]
-  rest: number
-}
-
-function start(dots: Dot[], height: number): Run {
-  const queue = dots
-    .map((dot, i) => ({
-      i,
-      key: dot.y + (Math.random() - 0.5) * height * 0.14,
-    }))
-    .sort((a, b) => b.key - a.key)
-    .map(({ i }) => i)
-  return { queue, next: 0, working: [], done: [], rest: 0 }
-}
-
-function step(run: Run, atOnce: number, seconds: number) {
-  run.working = run.working.filter((work) => {
-    work.age += seconds
-    if (work.age < work.needs) return true
-    run.done.push(work.dot)
-    return false
-  })
-  while (run.working.length < atOnce && run.next < run.queue.length) {
-    run.working.push({
-      dot: run.queue[run.next++],
-      age: 0,
-      needs: 0.5 + Math.random() * 1.1,
-    })
+/** When each agent was finished, in seconds, read off the measured curve. */
+function finishTimes(points: Replay["points"], count: number) {
+  const times: number[] = []
+  for (let i = 1; i < points.length; i++) {
+    const [t0, n0] = points[i - 1]
+    const [t1, n1] = points[i]
+    for (let n = n0 + 1; n <= n1 && times.length < count; n++) {
+      times.push(t0 + ((t1 - t0) * (n - n0)) / (n1 - n0))
+    }
   }
+  return times
 }
 
-export function Knight({
-  dots,
-  width,
-  height,
-}: {
-  dots: Dot[]
-  width: number
-  height: number
-}) {
+type Props = { dots: Dot[]; width: number; height: number; replays: Replay[] }
+
+/** Replays measured runs of a workflow in real time: every dot is an agent. */
+export function Knight({ dots, width, height, replays }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const clock = useRef<HTMLSpanElement>(null)
   const count = useRef<HTMLSpanElement>(null)
-  const run = useRef<Run | null>(null)
-  const [atOnce, setAtOnce] = useState(64)
+  const seconds = useRef(0)
+  const [chosen, setChosen] = useState(replays[0].id)
   const [paused, setPaused] = useState(false)
   const [still, setStill] = useState(false)
+  const replay = replays.find(({ id }) => id === chosen)!
+  const finish = useMemo(
+    () => finishTimes(replay.points, dots.length),
+    [replay, dots]
+  )
+  const end = finish.at(-1)!
+
+  // From the foot to the ear, a little ragged. Fixed numbers, so that every run fills it the same way.
+  const order = useMemo(
+    () =>
+      dots
+        .map((dot, i) => ({
+          dot,
+          key: dot.y + (((i * 0.618) % 1) - 0.5) * height * 0.14,
+        }))
+        .sort((a, b) => b.key - a.key)
+        .map(({ dot }) => dot),
+    [dots, height]
+  )
 
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)")
@@ -76,79 +78,70 @@ export function Knight({
     const node = canvas.current
     const paint = node?.getContext("2d")
     if (!node || !paint) return
-    run.current ??= start(dots, height)
 
     const draw = () => {
-      const state = run.current!
+      const now = still ? Infinity : seconds.current
       const scale = node.width / width
+      const layers = new Map<string, [Dot, number][]>()
+      const put = (color: string, dot: Dot, grow: number) => {
+        const layer = layers.get(color)
+        if (layer) layer.push([dot, grow])
+        else layers.set(color, [[dot, grow]])
+      }
+      // While the program starts, its first agents come to life one after the other.
+      const awake = Math.ceil(replay.atOnce * Math.min(1, now / finish[0]))
+      let done = 0
+      order.forEach((dot, i) => {
+        const cooling = (now - finish[i]) / GLOW
+        if (cooling >= 1) put(replay.color, dot, 1)
+        else if (cooling >= 0)
+          put(
+            replay.glow[Math.floor(cooling * replay.glow.length)],
+            dot,
+            1.25 - cooling * 0.25
+          )
+        else if (i < done + awake) put(WORKING, dot, 1.05)
+        else put(IDLE, dot, 0.72)
+        if (cooling >= 0) done++
+      })
       paint.clearRect(0, 0, node.width, node.height)
-      const circle = (i: number, grow: number) => {
-        const { x, y, r } = dots[i]
-        paint.moveTo((x + r * grow) * scale, y * scale)
-        paint.arc(x * scale, y * scale, r * grow * scale, 0, Math.PI * 2)
+      for (const [color, layer] of layers) {
+        paint.fillStyle = color
+        paint.beginPath()
+        for (const [{ x, y, r }, grow] of layer) {
+          paint.moveTo((x + r * grow) * scale, y * scale)
+          paint.arc(x * scale, y * scale, r * grow * scale, 0, Math.PI * 2)
+        }
+        paint.fill()
       }
-      paint.fillStyle = IDLE
-      paint.beginPath()
-      for (let q = state.next; q < state.queue.length; q++)
-        circle(state.queue[q], 0.72)
-      paint.fill()
-      paint.fillStyle = DONE
-      paint.beginPath()
-      for (const i of state.done) circle(i, 1)
-      paint.fill()
-      paint.fillStyle = WORKING
-      paint.beginPath()
-      for (const work of state.working) {
-        circle(
-          work.dot,
-          0.9 + 0.45 * Math.sin((work.age / work.needs) * Math.PI)
-        )
-      }
-      paint.fill()
-      if (count.current)
-        count.current.textContent = state.done.length.toLocaleString("en")
+      if (clock.current)
+        clock.current.textContent = `${Math.min(now, end).toFixed(2)} s`
+      if (count.current) count.current.textContent = done.toLocaleString("en")
     }
 
-    const fit = () => {
+    const sizes = new ResizeObserver(() => {
       const pixels = Math.min(devicePixelRatio, 2)
       node.width = Math.round(node.clientWidth * pixels)
       node.height = Math.round((node.width * height) / width)
       draw()
-    }
-    const sizes = new ResizeObserver(fit)
+    })
     sizes.observe(node)
-
-    if (still) {
-      const state = (run.current = start(dots, height))
-      state.done = state.queue.slice(0, Math.round(dots.length * STILL))
-      state.next = state.done.length
-      step(state, atOnce, 0)
-      for (const work of state.working) work.age = work.needs / 2
-      draw()
-      return () => sizes.disconnect()
-    }
 
     let frame = 0
     let before = 0
-    let visible = false
     const tick = (now: number) => {
-      const seconds = Math.min(0.1, (now - before) / 1000)
+      // A run is shown at the speed it had, also when the browser drops frames.
+      seconds.current += (now - before) / 1000
       before = now
-      const state = run.current!
-      step(state, atOnce, seconds)
-      if (state.done.length === dots.length && (state.rest += seconds) > REST) {
-        run.current = start(dots, height)
-      }
+      if (seconds.current > end + REST) seconds.current = 0
       draw()
       frame = requestAnimationFrame(tick)
     }
     const watch = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame)
-      visible = entry.isIntersecting
-      if (visible && !paused) {
-        before = performance.now()
-        frame = requestAnimationFrame(tick)
-      }
+      if (!entry.isIntersecting || paused || still) return
+      before = performance.now()
+      frame = requestAnimationFrame(tick)
     })
     watch.observe(node)
     return () => {
@@ -156,49 +149,67 @@ export function Knight({
       watch.disconnect()
       sizes.disconnect()
     }
-  }, [dots, width, height, atOnce, paused, still])
+  }, [order, finish, end, replay, width, height, paused, still])
 
+  const run = (id: string) => {
+    seconds.current = 0
+    setPaused(false)
+    setChosen(id)
+  }
+
+  const results = replays
+    .map(
+      ({ name, points }) =>
+        `${name}: ${finishTimes(points, dots.length).at(-1)!.toFixed(1)} seconds`
+    )
+    .join(", ")
   return (
     <figure className="knight">
       <canvas
         ref={canvas}
         role="img"
-        aria-label="A chess knight made of 1,000 dots. The dots light up a few at a time, as agents of a workflow do their work."
+        aria-label={`A chess knight of 1,000 dots, one for each agent of a workflow. The dots light up as the agents finish. ${results}.`}
         style={{ aspectRatio: `${width} / ${height}` }}
       />
       <figcaption>
-        <p>
-          <span
-            ref={count}
-            aria-hidden
-            className="font-bold text-text tabular-nums"
-          >
-            0
-          </span>
-          <span aria-hidden> of </span>1,000 dots, one for each agent a workflow
-          can have. How many work at once is up to you:
+        <p aria-hidden className="knight-clock">
+          <span ref={clock}>0.00 s</span>
+          <small>
+            <b ref={count}>0</b> of 1,000 agents done
+            <br />
+            {replay.atOnce} at once
+          </small>
         </p>
         <div className="knight-controls">
-          {[16, 64].map((n) => (
+          {replays.map(({ id, name }) => (
             <button
-              key={n}
+              key={id}
               type="button"
-              aria-pressed={atOnce === n}
-              onClick={() => setAtOnce(n)}
+              aria-pressed={id === chosen}
+              onClick={() => run(id)}
             >
-              {n} at once
+              {name}
             </button>
           ))}
           {!still && (
-            <button
-              type="button"
-              className="ml-auto"
-              onClick={() => setPaused(!paused)}
-            >
-              {paused ? "play" : "pause"}
-            </button>
+            <span className="ml-auto flex gap-[1.2rem]">
+              <button type="button" onClick={() => run(chosen)}>
+                again
+              </button>
+              <button
+                type="button"
+                className="min-w-10"
+                onClick={() => setPaused(!paused)}
+              >
+                {paused ? "play" : "pause"}
+              </button>
+            </span>
           )}
         </div>
+        <p>
+          Real runs at real speed. The simulated model answers at once, so what
+          you see is Gambit alone.
+        </p>
       </figcaption>
     </figure>
   )

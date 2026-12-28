@@ -1,9 +1,9 @@
 """Stands in for a model provider, so that a measurement shows what Gambit itself needs.
 
-    python3 model.py PORT
+    python3 model.py PORT SECONDS
 
 A prompt "RUN 3 64" is answered with three workflows of 1,000 agents, 64 at once in each. Every agent
-is answered "ok" after half a second. GET /stats says when each answer was sent.
+is answered "ok" after so many seconds. GET /stats says when each answer was sent.
 """
 import asyncio
 import json
@@ -11,7 +11,7 @@ import re
 import sys
 import time
 
-ANSWER_SECONDS = 0.5
+ANSWER_SECONDS = float(sys.argv[2])
 
 # 0.27 takes workflows in Lua, 0.25 took them in JavaScript.
 LUA = """

@@ -26,10 +26,12 @@ const peak = (run: Run) =>
   Math.round(Math.max(...run.points.map((point) => point[2])))
 const doneIn = (run: Run) =>
   Math.round(run.points.find((point) => point[1] === agents(run))![0])
+const exact = (run: Run) =>
+  run.points.find((point) => point[1] === agents(run))![0].toFixed(1)
 const starts = (points: number[][]) => points.at(-1)![1]
 const number = (value: number) => value.toLocaleString("en")
 
-const { new: now, old: before, session } = measured
+const { new: now, old: before, session, instant } = measured
 const half = (max: number) => [0, max / 4, max / 2, (max * 3) / 4, max]
 
 export function Clock() {
@@ -74,7 +76,9 @@ export function Clock() {
         <>
           <Stamp>{doneIn(now)} seconds</Stamp> for a workflow of 1,000 agents,
           with {now.at_once} at work at once. {OLD} could have {before.at_once}{" "}
-          at once and took {doneIn(before)} seconds.
+          at once and took {doneIn(before)} seconds. When the model answers at
+          once, only the work of Gambit is left: {exact(instant.new)} against{" "}
+          {exact(instant.old)} seconds.
         </>
       ),
       chart: (
