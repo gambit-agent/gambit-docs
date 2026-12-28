@@ -1,27 +1,243 @@
-import { SiteNav } from "@/components/site/site-nav"
-import { SiteFooter } from "@/components/site/site-footer"
-import { Hero } from "@/components/site/sections/hero"
-import { LogoStrip } from "@/components/site/sections/logo-strip"
-import { FeaturesBento } from "@/components/site/sections/features-bento"
-import { HowItWorks } from "@/components/site/sections/how-it-works"
-import { AgentDemo } from "@/components/site/sections/agent-demo"
-import { Stats } from "@/components/site/sections/stats"
-import { CTA } from "@/components/site/sections/cta"
+import Link from "next/link"
 
-export default function Page() {
+import { Bench } from "@/components/bench"
+import { Clock } from "@/components/clock"
+import { Crowd } from "@/components/crowd"
+import { DemoVideo } from "@/components/demo-video"
+import { Stamp } from "@/components/ink"
+import { Install } from "@/components/install"
+import { Knight } from "@/components/knight"
+import { Shot } from "@/components/shot"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site-header"
+import { Tabs } from "@/components/tabs"
+import { featureCount, wall } from "@/lib/features"
+import { KNIGHT_HEIGHT, KNIGHT_WIDTH, knightDots } from "@/lib/knight"
+import { BLOOD_URL, REPO_URL, VERSION } from "@/lib/site"
+
+const LOOKS = [
+  {
+    id: "work",
+    label: "Work",
+    name: "conversation.png",
+    alt: "A conversation with two edits. The sidebar shows the todo list, the changed files and the cost",
+  },
+  {
+    id: "agents",
+    label: "Agents",
+    name: "activity.png",
+    alt: "Three agents at work, and what the first one is doing",
+  },
+  {
+    id: "changes",
+    label: "Changes",
+    name: "changes.png",
+    alt: "The view of all changes, with one file open",
+  },
+  {
+    id: "review",
+    label: "Review",
+    name: "review.png",
+    alt: "The result of a review: one important problem, with the line, who it hits and why",
+  },
+]
+
+export default function Home() {
   return (
-    <div className="relative min-h-svh">
-      <SiteNav />
-      <main>
-        <Hero />
-        <LogoStrip />
-        <FeaturesBento />
-        <HowItWorks />
-        <AgentDemo />
-        <Stats />
-        <CTA />
+    <>
+      <SiteHeader />
+      <main id="main">
+        <section className="page hero">
+          <div className="min-w-0">
+            <h1 className="display">
+              Thousands <br />
+              of agents. <br />
+              <span className="whitespace-nowrap text-red">
+                Starts in 1.5 ms.
+              </span>
+            </h1>
+            <p className="lead">
+              Gambit is a coding agent for the terminal. It is written in Blood,
+              a language that compiles to <Stamp>native code</Stamp> and has no
+              garbage collector. So it is on your screen at once and has room
+              for a crowd: <Stamp>1,000 agents</Stamp> in 62 MB of memory.
+            </p>
+            <Install />
+            <p className="hero-links">
+              <Link href="/docs">Read the docs</Link>
+              <a href={REPO_URL}>See the code on GitHub</a>
+              <span>Version {VERSION}, MIT</span>
+            </p>
+          </div>
+          <Knight
+            dots={knightDots()}
+            width={KNIGHT_WIDTH}
+            height={KNIGHT_HEIGHT}
+          />
+        </section>
+
+        <section className="page rail" aria-labelledby="speed">
+          <div>
+            <h2 id="speed" className="display">
+              Close to the machine
+            </h2>
+            <p>
+              Gambit is on your screen <Stamp>about 100 times</Stamp> faster
+              than it used to be.
+            </p>
+            <p>
+              Gambit used to be TypeScript. Version 0.27 is a complete rewrite
+              in <a href={BLOOD_URL}>Blood</a>, which compiles to native code
+              and has no garbage collector. No JavaScript engine has to start
+              first, and none sits in memory while you work.
+            </p>
+          </div>
+          <div>
+            <Bench />
+            <p className="fine">
+              Release programs on Linux x64 (WSL2, 32 threads). Times are the
+              median of 7 and 12 starts. On other systems 0.27 takes 11 to 14 MB
+              on disk, and 0.25 took 149 to 180.
+            </p>
+          </div>
+        </section>
+
+        <section className="page rail" aria-labelledby="clock">
+          <div>
+            <h2 id="clock" className="display">
+              Against the clock
+            </h2>
+            <p>
+              The same computer and the same work, for Gambit in Blood and
+              Gambit in TypeScript. Each version runs as many agents at once as
+              it can.
+            </p>
+            <p>
+              <a href="/measurements.json">Measurements as JSON</a>
+            </p>
+          </div>
+          <div>
+            <Clock />
+            <p className="fine mt-6">
+              Recorded on Linux x64 (WSL2, 32 threads). A simulated model
+              answers every agent after half a second, so this shows what Gambit
+              itself needs, not how fast a real provider is.
+            </p>
+          </div>
+        </section>
+
+        <section className="page rail" aria-labelledby="scale">
+          <div>
+            <h2 id="scale" className="display">
+              Bring a crowd
+            </h2>
+            <p>
+              One agent on the side, a team that shares a task list, or a
+              workflow that goes through every module you have. You keep talking
+              to Gambit while they work.
+            </p>
+            <p>
+              <Link href="/docs/agents">How agents work</Link>
+            </p>
+          </div>
+          <div>
+            <Crowd />
+            <p className="fine">
+              Every dot is one agent. Measured with a simulated model that
+              answers after half a second, so the figures show what Gambit
+              itself needs, not how fast a real provider is.
+            </p>
+          </div>
+        </section>
+
+        <section className="ink-band" aria-labelledby="look">
+          <div className="page">
+            <h2 id="look" className="display">
+              This is it, running
+            </h2>
+            <DemoVideo />
+          </div>
+        </section>
+
+        <section className="page looks" aria-label="Screenshots">
+          <Tabs
+            label="Screenshots"
+            tabs={LOOKS.map(({ id, label, name, alt }) => ({
+              id,
+              label,
+              content: <Shot name={name} alt={alt} />,
+            }))}
+          />
+        </section>
+
+        <section className="wall-section" aria-labelledby="features">
+          <div className="page">
+            <h2 id="features" className="display">
+              {featureCount} things it can do
+            </h2>
+            <p className="lead">
+              All of this is in one program of about 13&nbsp;MB. Pick one to
+              read how it works.
+            </p>
+          </div>
+          <div className="wall">
+            {wall.map(({ title, features }) => (
+              <section key={title} aria-label={title} className="contents">
+                <h3 className="display">{title}</h3>
+                {features.map(({ name, detail, href }) => (
+                  <Link key={name} href={href} prefetch={false}>
+                    <b>{name}</b>
+                    <span>{detail}</span>
+                  </Link>
+                ))}
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <section className="page rail" aria-labelledby="know">
+          <div>
+            <h2 id="know" className="display">
+              Good to know
+            </h2>
+          </div>
+          <ul className="know">
+            <li>
+              <b>It acts by itself in folders you trust.</b> There, Gambit
+              starts in Auto mode: it edits files and runs commands without
+              asking.{" "}
+              <Link href="/docs/permissions">Other modes and rules</Link> hold
+              it back. They are guard rails, not a sandbox.
+            </li>
+            <li>
+              <b>Blood is a young language.</b> Nobody has audited its
+              encryption code, which protects your API keys on their way to the
+              provider.
+            </li>
+            <li>
+              <b>You bring the model.</b> Gambit is free. Your provider charges
+              for what the agents use, and{" "}
+              <Link href="/docs/using-gambit#costs">you can set a limit</Link>.
+            </li>
+          </ul>
+        </section>
+
+        <section className="ink-band ink-end" aria-labelledby="get">
+          <div className="page">
+            <div className="ink-card">
+              <h2 id="get" className="display">
+                Get Gambit
+              </h2>
+              <Install />
+              <p>
+                Then run <code>gambit</code> in your project.{" "}
+                <Link href="/docs/install">All ways to install</Link>
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
       <SiteFooter />
-    </div>
+    </>
   )
 }

@@ -1,0 +1,212 @@
+# Using MCP with Gambit
+
+Gambit is a Model Context Protocol **client**. It connects to MCP servers over
+`stdio` or `streamable-http` and exposes their tools, resources, and prompts to
+the agent. Server configuration, protocol coverage, and current limitations are
+described here.
+
+## Protocol support
+
+Gambit implements MCP specification revision **2026-07-28** in `blood/mcp/`, and
+keeps working with older servers.
+
+Negotiation is automatic and happens on connect. Gambit probes the server with
+`server/discover`; a server that answers with 2026-07-28 support is driven over
+the stateless protocol (a per-request `_meta` envelope, `resultType`, and
+`subscriptions/listen`). Servers that do not answer the probe fall back to the
+legacy 2025-era `initialize` handshake. No user configuration chooses the era.
+
+| Feature | 2026-07-28 | Legacy fallback |
+|---|---|---|
+| Era negotiation | `server/discover` | `initialize` handshake |
+| Request envelope | per-request `_meta` | session-scoped, `initialize`-bound |
+| Sessions | stateless, no transport session | session per connection |
+| Tools | yes | yes |
+| Resources and templates | yes | yes |
+| Prompts | yes | yes |
+| Pagination | up to 64 pages | same |
+| Tasks extension | yes | not available |
+| Changes of the tools | `subscriptions/listen` | `notifications/tools/list_changed` |
+| MRTR (`requestState` retry) | yes | n/a |
+
+The Events extension and client handlers for elicitation, sampling, roots, and
+logging are not implemented; see
+[Not supported](#not-supported).
+
+## Configuration
+
+Servers live in `~/.gambit/mcp-servers.json`. The path follows
+`GAMBIT_DATA_HOME` when that variable is set, so custom data homes and tests do
+not read the real user config. In headless mode, `--mcp-config <path>` points at
+a different file.
+
+```json
+{
+  "servers": {
+    "filesystem": {
+      "name": "filesystem",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"],
+      "cwd": "/workspace",
+      "env": { "LOG_LEVEL": "info" },
+      "enabled": true
+    },
+    "internal-api": {
+      "name": "internal-api",
+      "type": "streamable-http",
+      "url": "https://api.example.com/mcp",
+      "auth": {
+        "bearerToken": "your-token-here",
+        "customHeaders": { "X-Tenant": "acme" }
+      },
+      "enabled": true
+    }
+  }
+}
+```
+
+The `servers` object is keyed by server name; each entry repeats its `name` so the
+same document shape can be edited with tools. Fields:
+
+| Field | Applies to | Notes |
+|---|---|---|
+| `name` | all | Server id shown in config; keep it equal to the object key, which connection lookup and permission subjects use (discovered tool ids use this `name`). |
+| `type` | all | `stdio` or `streamable-http`. |
+| `command`, `args` | stdio | Launch command and arguments. |
+| `cwd` | stdio | Working directory for the spawned process. |
+| `env` | stdio | Extra environment variables. |
+| `url` | streamable-http | Endpoint of the MCP server. |
+| `auth.bearerToken` | streamable-http | Sends `Authorization: Bearer <token>`. |
+| `auth.apiKey`, `auth.headerName` | streamable-http | Sends a key in a named header. |
+| `auth.customHeaders` | streamable-http | Static header map, also the storage for `headers` given to `add-mcp-server`. |
+| `enabled` | all | Disabled servers are skipped at startup. |
+
+Unknown fields are preserved when Gambit reads and re-saves the file, so
+hand-written or tool-specific keys survive a round trip. Protocol 2026-07-28 has
+no transport-level sessions, so HTTP auth headers are static and applied to
+every request.
+
+## Management tools
+
+Eleven built-in tools manage servers and browse their surface:
+
+| Tool | Purpose | Permission-gated |
+|---|---|---|
+| `list-mcp-servers` | List configured servers (enabled only unless `includeDisabled`), including `cwd` for stdio. | no |
+| `add-mcp-server` | Add a server; accepts `cwd` and `headers`. | yes |
+| `remove-mcp-server` | Remove a server from the config. | yes |
+| `toggle-mcp-server` | Enable or disable a server. | yes |
+| `list-mcp-tools` | Discover tools; returns `title`, `outputSchema`, and `annotations`. | no |
+| `call-mcp-tool` | Invoke a server tool. | yes |
+| `list-mcp-resources` | Discover resources; returns `title` and `annotations`. | no |
+| `read-mcp-resource` | Read a resource; binary output includes `mimeType`. | yes |
+| `list-mcp-resource-templates` | List parameterized resource templates. | no |
+| `list-mcp-prompts` | List prompts exposed by a server. | no |
+| `get-mcp-prompt` | Fetch one prompt with arguments. | yes |
+
+Discovered tools are named `mcp__<server>__<tool>`. That is the preferred way to
+call a server tool; `call-mcp-tool` remains for servers that were added or
+changed their tools during a turn.
+
+Permission subjects read like `Call MCP tool <server>:<tool>`. A permission
+prompt is never skipped because of server-supplied metadata.
+
+## Tools on demand
+
+The definition of a tool is sent with every request, and a large server can add
+tens of thousands of tokens that way. So the model gets some tools only by name:
+
+- the management tools above, and those for agent teams, always;
+- all `mcp__` tools, when their definitions take more than 2,000 tokens together.
+  `GAMBIT_MAX_DIRECT_MCP_TOKENS` changes that limit. With `0` they are always
+  loaded on demand, and with a very high number never.
+
+Moving tools out of the request only happens when the on-demand set is worth at
+least 500 tokens, since the two loader tools would otherwise save nothing; the
+management and team tools alone already clear that bar.
+
+Two tools stand in for them. `findTools` lists the names and returns the
+description and parameters of the ones asked for, or of those that match a
+search. `useTool` calls one. What was loaded stays in the conversation, so the
+list of tools never changes and the prompt cache stays intact.
+
+A call made this way is the same as a direct one everywhere else: permission
+prompts, rules such as `mcp__github__create_issue`, `allowed-tools`, hooks and
+the transcript all see the real tool and its arguments. Tools that are not
+allowed are not named. `/context` shows how much is left out.
+
+## Agents
+
+The built-in `default` and `worker` agents can use the tools of all connected
+servers, and so can custom agents without a `tools` list. A custom agent with a
+list gets the server tools it names, such as `mcp__github` or
+`mcp__github__create_issue`; `disallowedTools` takes them away. The `explorer`
+gets none, because a server's word that a tool only reads cannot be verified.
+
+An agent never gets a tool that whoever started it does not have. Its calls ask
+for permission and follow your rules like those of the conversation. Adding,
+removing or switching servers, and reading their resources and prompts, stays
+with the conversation.
+
+An agent with `isolation: worktree` works in its own checkout, but servers do
+not know about that: one that edits files still sees the original folder. The
+agent is told not to change project files that way.
+
+## Tasks extension
+
+With the Tasks extension (`io.modelcontextprotocol/tasks`) a server can answer an
+expensive `tools/call` with a task instead of blocking. Gambit asks for it with
+`tasks/get` as often as the server says in `pollIntervalMs`, and gives the model
+the finished result like any other. Failed and cancelled tasks are errors.
+Stopping the turn sends `tasks/cancel`.
+
+## Several rounds, and what Gambit does not offer
+
+When a server answers `input_required` with only a `requestState`, Gambit sends
+the request again with that state, a few times if need be; the model sees one
+result.
+
+Gambit does **not** offer elicitation, sampling or roots. Tools that need them
+fail with the server's error (for example `-32021`). The remedy is on the
+server's side: a tool with plain arguments.
+
+## Changed tools
+
+Gambit subscribes to changes of the tools (`subscriptions/listen`, or
+`notifications/tools/list_changed` of older servers) and asks for the list again,
+so a server can add or remove a tool during a conversation. Resources and prompts
+are asked for when they are needed.
+
+## Results
+
+- `structuredContent` is preferred over the same in text.
+- Images and other binary parts are named with their size, not passed on.
+- What a server says about its own tools, such as `readOnlyHint`, is shown by
+  `list-mcp-tools` and never skips a permission question.
+
+## Transports
+
+- `stdio` starts the server as a program with `command`, `args`, `cwd` and `env`
+  (added to the environment Gambit has). It ends with Gambit.
+- `streamable-http` sends JSON-RPC to `url` with fixed headers.
+- HTTP+SSE is not supported. Such servers need an upgrade to `streamable-http`.
+- Lists are read up to 64 pages.
+
+## Not supported
+
+- The Events extension, MCP Apps and embedded UI, completions and logging levels
+- OAuth; use fixed tokens and headers
+- Serving MCP to other clients
+
+## Hooks and plugins
+
+`PreConnect` can refuse a server or give it a fresh token, and `PostConnect` can hide
+some of its tools. See [hooks](hooks.md#events) and the example for
+[plugins](plugins.md#events).
+
+## Testing
+
+`blood test gambit.mcp` starts a small server with Bash that repeats what servers
+made with the official SDK answered, for the current protocol and the older one
+(`blood/mcp/sample_tests.blood`).

@@ -1,17 +1,20 @@
-import type { Metadata } from "next"
-
-import { DocsChrome } from "@/components/docs/docs-chrome"
-
-export const metadata: Metadata = {
-  title: "Docs",
-  description:
-    "Gambit documentation — tools, subagents, workflows, MCP, skills, and memory.",
-}
+import { DocNav } from "@/components/doc-nav"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site-header"
 
 export default function DocsLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return <DocsChrome>{children}</DocsChrome>
+  return (
+    <>
+      <SiteHeader />
+      <div className="docs">
+        <DocNav />
+        {children}
+      </div>
+      <SiteFooter />
+    </>
+  )
 }
