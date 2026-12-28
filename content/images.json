@@ -1,0 +1,66 @@
+{
+  "activity.png": {
+    "width": 1710,
+    "height": 860
+  },
+  "changes.png": {
+    "width": 1710,
+    "height": 370
+  },
+  "commands.png": {
+    "width": 1710,
+    "height": 1110
+  },
+  "connect.png": {
+    "width": 1000,
+    "height": 540
+  },
+  "context.png": {
+    "width": 1120,
+    "height": 322
+  },
+  "conversation.png": {
+    "width": 1710,
+    "height": 1110
+  },
+  "cost.png": {
+    "width": 1140,
+    "height": 285
+  },
+  "hook.png": {
+    "width": 1710,
+    "height": 385
+  },
+  "language-server.png": {
+    "width": 1570,
+    "height": 1120
+  },
+  "permission.png": {
+    "width": 1710,
+    "height": 770
+  },
+  "plan.png": {
+    "width": 1710,
+    "height": 760
+  },
+  "plugin-dialog.png": {
+    "width": 1570,
+    "height": 1120
+  },
+  "question.png": {
+    "width": 1710,
+    "height": 800
+  },
+  "review.png": {
+    "width": 1710,
+    "height": 560
+  },
+  "themes.png": {
+    "width": 800,
+    "height": 650
+  },
+  "trust.png": {
+    "width": 1090,
+    "height": 384
+  }
+}

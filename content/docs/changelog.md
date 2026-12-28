@@ -1,0 +1,269 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 0.27.0 — 2026-12-28
+
+### Added
+- Language servers: Gambit tells the model about errors right after a change, and gives it a tool to find definitions and uses. It uses the servers that are installed for TypeScript, Python, Go, Rust, C and Blood, and others can be set up. `/lsp` shows them. See [docs/lsp.md](docs/lsp.md).
+- `gambit update` takes a pre-release to the next one, until there is a newer full release.
+- The installers and `gambit update` give up on a connection that crawls, and go on with a new one.
+- Plugins in Lua: a file in `~/.gambit/plugins/` can react to events, give the model tools and add slash commands. `/plugins` lists them. See [docs/plugins.md](docs/plugins.md).
+- Plugins can ask the user something in a dialog, with `ask` and `confirm`, and bring themes, with `plugin.theme`. Their commands can also show something without asking the model.
+- Plugins can keep things between calls and restarts, with `store`.
+- New events for hooks and plugins: `PreModel` and `PostModel` around each request to the model, `PreCompact` and `PostCompact`, `StopFailure` and `SubagentStopFailure`, and `SessionEnd`.
+- `PreConnect` and `PostConnect` for MCP servers: refuse a server, give it a fresh token, or hide some of its tools.
+- Hooks and plugins can replace the result of a tool or the answer of an agent, choose another model for a request, and stop an agent before it starts.
+
+### Changed
+- Gambit is rewritten in [Blood](https://github.com/anomalyco/blood). It is one program of about 13 MB instead of 180, starts faster and needs far less memory with many agents. Conversations, settings, rules and memories of earlier versions go on working.
+- Workflow scripts are written in Lua instead of JavaScript.
+- `runAgents` takes up to 50 agents and workflows up to 1,000, with at most 64 at work at the same time. By default 8 and 16 work at the same time.
+- Images are drawn in coloured blocks only. Sharp ones for terminals with Kitty or Sixel graphics are to come back.
+- `gambit update` always downloads the whole program, which is now smaller than the parts were.
+
+### Removed
+- JavaScript plugins. Plugins are written in Lua now. Gambit names the ones it finds in its own folders when it starts.
+- `Alt+S`; use `/sidebar`. `Tab` no longer shows thinking; set `showThinking` in `config.json`, or press `Ctrl+O`.
+- The settings `maxDepth` and `animations`, and the variables `GAMBIT_MAX_DELEGATION_DEPTH`, `GAMBIT_MAX_AGENT_STEPS` (use `--max-steps`), `SLASH_COMMAND_TOOL_CHAR_BUDGET`, `SKILL_CATALOG_CHAR_BUDGET`, `OPENROUTER_REFERRER` and `OPENROUTER_TITLE`.
+
+### Security
+- Hooks for the tools of an MCP server also hear of calls through `call-mcp-tool`, which they used to miss.
+
+## 0.8.0 to 0.25.0 — until 2026-12-27
+
+The last versions in TypeScript.
+
+### Security
+- `gambit update` refuses to run in a folder whose `.env` file sets `GAMBIT_REPO` or `GAMBIT_BIN_DIR`. A downloaded project could have replaced Gambit that way.
+- `schedule` no longer runs shell commands inside a custom command, or a built-in command such as `/permissions` that a custom one is named after, without permission. It asks before it schedules anything, as other tools that start work do.
+- Hooks see the command of a loop's check each time, not only the first. When one asks for permission later, the user is asked.
+
+### Added
+- `/loop 10m <prompt>` repeats a prompt or command while Gambit is open, and `/loop <prompt>` leaves the timing to the model. With a command in backquotes, such as `gh pr list`, the model only starts when its output changed, so waiting costs nothing. You can also just ask: "remind me at 15:00", "look at the build every 10 minutes". Loops are listed in the sidebar and `Ctrl+B`, and go on when you open their conversation again.
+- Built-in skills shipped with Gambit: `gambit` answers questions about Gambit itself, and `gambit-config` inspects and safely changes Gambit's own settings. They work from source and in the compiled binary without files next to it, in every folder. Listings mark them as `(builtin)`; a project or user skill with the same name wins over the built-in one. Their reference files are written under `$GAMBIT_DATA_HOME/builtin-skills/<version>/` (default `~/.gambit`) so `read` can open the paths `activateSkill` prints, and copies from older versions are deleted.
+- Built-in `/review` reviews a change with independent `reviewer` agents, proves every finding, has fresh agents try to refute them in parallel (about five findings each, same-file findings together), and sends only what held up to the conversation. Without a target it reviews the branch commits not in the default branch plus uncommitted changes (on the default branch: unpushed commits plus uncommitted); `/review uncommitted`, `<ref>`, `<range>`, a single commit and a path also work, and an ambiguous word says how it was read. Findings are important, minor or existing; only important and security problems are listed unless `/review all`, and `/review fix` fixes confirmed important ones then has a fresh agent check each once (fixed, not fixed with reason, no longer applicable, and what broke). Reviewers read `AGENTS.md` and `REVIEW.md` from the default branch, leave out and name lock files, generated code and binary files, refuse changes over about 8,000 lines with the largest files named, and normal reviews say what they did not look at; `/review deep` uses five reviewers that look further. Duplicate findings merge, reports show at most 20, later reviews skip what was already shown, and files changed in the working tree during the review are named. A message during a review moves it to the background and its result arrives as a report. Git failures, timeouts and cut-off output are shown as errors; usable findings survive failed reviewers, unreadable entries and interruptions, with the review marked incomplete. Answers help, outside-git, unknown-ref and empty-change cases without a model, works in TUI, ACP and `-p`, asks permission once to start, works in Plan mode (fix does not), and a custom `review` command wins. In Git Bash on Windows a rewritten `/command` prompt is restored. The built-in `reviewer` role can read and run commands but not edit files, and is available to `spawnAgent`, workflows and teams.
+- Replies end with what is waiting for you and the step Gambit recommends next, with the words that start it. `Tab` puts them in the message field. `"nextSteps": false` in `~/.gambit/config.json` turns this off.
+- Agent teams: agents that share a list of tasks, get the next one by themselves and write to each other, for work whose parts depend on each other. Ask for a team or use `/team <goal>`. The sidebar shows the tasks and who does them, and one report comes at the end. A `TaskCompleted` hook can decide when a task counts as done.
+- A GitHub Actions workflow that reviews pull requests with `/review` and keeps one comment up to date. Other repositories can call it, see [docs/pull-request-reviews.md](docs/pull-request-reviews.md).
+- Hooks: your own commands run before and after tool calls, when you send a message, when Gambit or an agent finishes, and when Gambit needs you. They can block, ask, add notes or send the model back to work. `~/.gambit/hooks.json` holds them, in the format of Claude Code. `/hooks` lists them.
+- A chess piece turns in the light behind the start screen, drawn in dots, with stars around it. It pauses while the terminal is not focused. `"animations": false` in `~/.gambit/config.json` keeps it still.
+- Tools are loaded on demand: MCP tools beyond about 2,000 tokens, and those for managing servers, are only named in a request. The model gets the rest when it needs a tool, so large servers no longer fill every request. `/context` shows what this saves.
+- Agents can use the tools of MCP servers, within the limits of their file and of whoever started them. Explorers stay read-only and get none.
+- `/context` shows what fills the context window, the largest items in it, and how to free up room.
+- Cost tracking: the footer and sidebar show what a conversation has cost, agents and web searches included. `/cost` breaks it down.
+- `/cost limit <amount>` sets a spending limit. When it is reached, everything waits, background agents included, until you decide. `gambit -p --max-cost <usd>` limits one run, and its JSON output says what it cost.
+- A todo list for longer work, shown in a new sidebar with the changed files and running jobs. `Alt+S` or `/sidebar` toggles it. Narrow terminals show the current step above the message field.
+- `Ctrl+G` or `/diff` looks through the changes of the conversation or everything not committed, in one column or side by side.
+- Permission prompts for edits show what would change.
+- Images are drawn in the message field and the conversation. `Ctrl+Y` or a click enlarges them.
+- Long pastes are inserted at the cursor as one piece. `Ctrl+Y` shows or expands them.
+- Files dropped on the terminal are attached or mentioned.
+- Code blocks and diffs are coloured in about 25 languages, and code blocks can be copied with a click.
+- A start screen for new conversations, and a way back down when you scrolled up.
+- `webFetch` loads web pages as text, and `webSearch` searches the web when OpenRouter is connected, with any model. Agents and workflows can use both. Rules such as `WebFetch(docs.python.org)` and `WebSearch` allow or forbid them.
+- Models that can use their earlier reasoning keep it from one turn to the next, and more of the conversation comes from the prompt cache. After a restart, a rewind, compaction or a change of model it starts afresh.
+- Claude 4 to 4.5 think between tool calls when an effort is set, as newer models already do.
+- `Esc Esc` also takes back the files Gambit changed since that message, and `/redo` returns them. Files that changed since otherwise are left alone.
+- Permission rules: allow, ask about or forbid commands, files, MCP tools and agents, in every mode. Press `A` at a prompt to always allow something, or use `/permissions`.
+- Type to an agent directly in its `Ctrl+B` view, while it works or to have it continue.
+- A message that arrives while the model is only thinking is taken in right away instead of after the thought.
+- Messages no longer wait for commands or workflows either: they move to the background, also for agents and for commands typed with `!`.
+- Background commands report how they ended, and results are shown as one line (`Ctrl+O` for all of it).
+- Send more work while Gambit waits for an agent: the agent moves to the background and your message is read right away. The agent sees which jobs are running with each message and tells you what is left when one finishes.
+- The agent knows the local time, the permission mode and which model it runs on, and is told what changed in the repository since its last turn.
+- `gambit --agent <name>` runs the conversation as an agent, with its instructions, tools, model and limits.
+- `@name` in a message delegates to that agent. The `@` picker lists agents next to files.
+- `sendMessage` steers a working agent, or continues a finished, failed or cancelled one with everything it already knows, also after a restart.
+- Background agents report their results. An idle conversation continues by itself when one arrives.
+- Custom agents: markdown files in `.gambit/agents/` or `~/.gambit/agents/` that set an agent's instructions, tools, model, effort, turn limit, skills and isolation. Files in `.claude/agents/` work too. `/agents` lists them.
+- An agent stopped by its turn limit says so in its result.
+- Gambit asks whether you trust a repository the first time you open it. `--trust` does the same for one `-p` run.
+- Agents started with `isolation: "worktree"` get their own git worktree. In workflows the option existed but did nothing.
+- `/compact <focus>`, and `compactionModel` in `config.json` to choose the model that writes summaries.
+- The agent is told its working directory, platform, date and git state.
+- `/memory` lists saved memories and `/memory forget <name>` removes one; the agent can do the same with `deleteMemory`.
+- Background task overlay (`Ctrl+B`) redesigned as an "Activity" panel: framed popup, live status counters, `all/running/done/failed` filter tabs, `/` search, ruled group headers with counts, animated running spinners, and inline workflow progress bars.
+- Task actions from the overlay: `x` cancels the selected in-flight task, `c` copies its output path, `o` expands the output tail, and `←/→` moves focus between the list and detail panes.
+- `mutedFg` theme token for secondary data text in every palette.
+- Render tests for the task overlay and unit tests for the new task activity view model.
+- Windows PowerShell installer (`install.ps1`) with release download, SHA256 verification, PATH updates, local binary installs, and `gambit update` support.
+- Windows release artifacts for `windows-x64`.
+- ACP v1 stdio server, available through `gambit acp`, for Zed and other ACP clients.
+- ACP session create, list, resume, close, prompt, and cancellation handling backed by Gambit's persisted conversations.
+- ACP text, resource, resource-link, and image prompt content with streamed assistant messages and tool-call lifecycle updates.
+- ACP client permission requests for permission-gated Gambit tools.
+- Native ACP session selectors for model, permission mode, and reasoning effort, including live provider model discovery and persisted model selection.
+- ACP slash-command discovery for all built-in commands and project/user commands from `.gambit/commands`, plus local handling for `/model`, `/help`, context reset, and headless-compatible commands.
+- Zed custom-agent setup and ACP capability/limitation documentation in `docs/acp.md`.
+- MCP specification revision 2026-07-28 support, implemented on `@modelcontextprotocol/client` 2.6.0: automatic protocol-era negotiation via `server/discover`, the stateless per-request `_meta` envelope and `resultType`, `subscriptions/listen`, and automatic fallback to the legacy 2025-era `initialize` handshake for older servers.
+- MCP Tasks extension (`io.modelcontextprotocol/tasks`, Beta): servers can answer a long-running `tools/call` with a task handle, and Gambit polls `tasks/get` at the server's `pollIntervalMs`, returns the completed result, surfaces failed or cancelled tasks as errors, and cancels the task on abort.
+- MCP list-change subscriptions for tools, prompts, and resources so `list_changed` notifications refresh the discovery cache without reconnecting.
+- MCP prompt and resource-template tools: `list-mcp-prompts`, `get-mcp-prompt`, and `list-mcp-resource-templates`.
+- `add-mcp-server` accepts `cwd` for stdio servers and `headers` for streamable-http servers (stored as `auth.customHeaders`); `list-mcp-servers` displays `cwd`.
+- Permission gates for `call-mcp-tool`, `read-mcp-resource`, `get-mcp-prompt`, and `toggle-mcp-server`.
+- `docs/mcp.md` covering protocol coverage, configuration, and unsupported features.
+
+### Changed
+- `gambit update` shows a progress bar and downloads only what changed, usually about 10 MB instead of 180. When the connection drops or stalls it goes on where it was. On Windows it no longer continues in a hidden window after Gambit exits, and says so when it fails. The install scripts show the progress too and download half as much.
+- Long sessions stay fast and small. Only the messages near the part in view are built, so memory, opening a conversation, typing, answers and `Ctrl+O` no longer depend on how long the conversation is. Finished parts of an answer are not drawn again while it goes on.
+- The list of tasks no longer grows forever, which slowed down every command and agent. Old finished tasks move to `~/.gambit/tasks/archive.jsonl` and are still found by id.
+- Remembered versions of edited files are compressed, and an edit only compares the file it changed.
+- Edits report only the changed lines with a little around them, to you and to the model. Before, every edit repeated the whole file: about 25,000 tokens for one line in a file of 3,000.
+- Tables use OpenTUI's own table, keep bold, code and links in cells, and become a list when they have too many columns for the width.
+- Long messages of yours are folded, and attached files show as their names.
+- OpenTUI 0.9.19.
+- `gambit -p` waits for background agents and continues with their results. It used to exit and stop them.
+- A workflow that asks for an agent `role` that does not exist fails instead of using the default agent.
+- Project plugins and legacy `.gambit` data are ignored until the folder is trusted, and untrusted folders start in Normal mode instead of Auto.
+- `--permission-mode acceptEdits` allows file edits and read-only commands only. It used to allow everything; use `Auto-accept` for that.
+- `allowed-tools` in skills and slash commands is enforced for the turn, including command rules such as `Bash(git add:*)`.
+- Compaction uses the model to write the summary, always gets below the limit, and also runs during long turns and in subagents.
+- The context meter includes the system prompt and tool definitions.
+- Saved memories are always part of the agent's instructions, in every session and for subagents. Before, a memory was only recalled when your message shared words with it, three at a time.
+- `project` and `reference` memories apply only in the repository they were saved in. Ones saved by earlier versions keep applying everywhere until they are saved again.
+- `GAMBIT_DATA_HOME` now also covers `config.json` and user skills, slash commands, prompt templates and plugins. If you set it, move those files from `~/.gambit` to the new directory.
+- `command.execute.after` runs when the command's model turn has ended and can no longer rewrite the prompt.
+- Tools that declare neither `readOnly` nor a permission request ask for approval instead of running unchecked.
+- `patchFile` approval prompts list every file the patch touches.
+- Default and worker subagents can activate skills.
+- MCP tool results prefer `structuredContent` over the mirrored text block when present, and the SDK validates it against the tool's `outputSchema`.
+- MCP tool annotations (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) are surfaced by `list-mcp-tools`, used for display-name precedence (`annotations.title` > `title` > `name`), and passed to the permission layer as untrusted metadata only.
+- `list-mcp-tools` output now includes `title`, `outputSchema`, and `annotations`; `list-mcp-resources` includes `title` and `annotations`; `read-mcp-resource` binary output includes `mimeType`.
+- MCP requests forward the tool-execution `AbortSignal`, so aborting cancels in-flight list, call, and read requests; aborting a task poll sends a cooperative `tasks/cancel`.
+- The MCP client now resolves its config path from `GAMBIT_DATA_HOME`, so tests and custom data homes no longer read the real `~/.gambit/mcp-servers.json`.
+- Context usage in the footer is derived from a per-message token cache and the model's context length is looked up only when the model changes, instead of re-stringifying every tool result and resolving a lookup on each streaming flush.
+- The `@` file-mention scan reads file types from the directory listing instead of issuing a separate stat per entry, roughly 40% faster on large trees.
+- Added `bench/render-streaming.tsx` to measure per-flush render cost of the conversation panel, and extended `bench/performance-hotpaths.ts` with the token-estimate and workspace-scan workloads.
+- Task rows in the overlay use laid-out columns (status glyph, kind, title, right-aligned elapsed) instead of a single padded string, and transcript entries render with a coloured glyph gutter rather than `tool start …` prose prefixes.
+- `selectedBg` in the Gambit Dark palette lightened from `#1a1a1a` to `#241E22` so selection is visible against the `#131313` background.
+- The active/recent task split is shared between the footer panel and the overlay so their row order cannot drift.
+- Shared Gambit's model catalog loading between the interactive picker and ACP sessions.
+- Runtime bootstrap and tool execution now accept ACP-scoped workspace, cancellation, permission, and disabled-tool configuration.
+
+### Fixed
+- The status and output of an archived task can be read again. In a conversation with more than 300 finished commands, v0.24.0 answered "Task not found".
+- A team member can complete a free task meant for it without claiming it first; everything that forbids claiming still forbids completing.
+- A team member can only give back a task it holds, and the lead can give back any. Before, a member could give back a free task it never claimed.
+- Completing a free team task claims it before the `TaskCompleted` hook runs, so another member cannot take it meanwhile; if the hook refuses, the member keeps the task.
+- `UserPromptSubmit` hooks get the hidden text sent with a message as `hidden_context`: `/team`'s instruction and mentioned files, a `/skill`'s content, and the note about agents a message mentions. A message typed while Gambit works is checked as it will be sent.
+- `gambit -p` without a model tells you to choose one with `/model`, not `:model`.
+- `patchFile` accepts a unified diff wrapped in leftover `*** Begin Patch` and `*** End Patch` markers, while still refusing broken lines and apply_patch file operations.
+- The sidebar shows just the member name for a running team job, since the team name is already above it.
+- Next-step suggestions stay off while background agents, teams or workflows run, and a shell command left running all day no longer turns them off.
+- The next-steps prompt no longer says the message field offers a step at once while agents, teams or workflows run.
+- Replies no longer start a step just because they offered it, also on a turn that starts because a background job reported.
+- `/team <goal>` shows what you typed while the model gets the team instruction.
+- `startTeam` asks the lead to put what it already found out into the goal, so members do not look for the same things again.
+- The output of commands such as `/help` was sent to the model with every later message.
+- Pasted text went to the end of the message instead of to the cursor.
+- `@` and `/` completion and image labels landed in the wrong place after emoji and other wide characters.
+- Tables lost their alignment with wide characters.
+- Flowcharts ignored `subgraph`, cut labels to a few letters and drew links over each other. Groups are now framed, labels wrap, and every link finds its own way around the boxes, in a colour per source.
+- Edits showed only the first of several changes.
+- Checkboxes in task lists were drawn twice.
+- Interruptions and warnings were labelled as errors.
+- Rewinding keeps the results of earlier tool calls. The model used to lose them, and long conversations could not be rewound at all.
+- `/commands`, `!commands` and `# memories` typed while Gambit works are run once the turn ends. They used to be sent to the model as text. Files mentioned with `@` in such messages are attached.
+- `Ctrl+C` once interrupts a turn or clears a draft again instead of closing Gambit.
+- Quitting ends right away and stops background jobs. It used to wait for them with the screen already closed.
+- Opening a second Gambit no longer cancels the first one's running tasks or shows its approval prompts.
+- `gambit -c` and the session picker no longer offer conversations from other projects. Older conversations, whose project is unknown, are still listed in the picker.
+- Reasoning effort is sent to directly connected Anthropic, Z.AI and LM Studio models.
+- The system prompt no longer describes a sandbox and escalation parameters that do not exist.
+- Memory files can be read by the agent, hand-written ones are recognised without frontmatter, names in any script work, and same-named memories from different projects no longer overwrite each other.
+- `gambit -p` no longer hangs when the model calls `askUserQuestion`; the tool is not offered in headless runs.
+- `edit` with `replaceAll`, slash-command arguments, and prompt-template arguments are inserted literally; `$&`, `$1` and similar were expanded.
+- Oversized shell and search output tells the model it was truncated instead of reporting a handful of missing characters.
+- `patchFile` applies all of a patch or none of it, refuses to move a file onto an existing one, and survives case-only renames on Windows and macOS.
+- A plugin that fails to load is reported in the TUI, headless and ACP; a hook that throws no longer hides the real tool error.
+- `/compact` and automatic compaction use the model's context window for direct providers, not a fixed 80k tokens.
+- `/swarm` starts explorers when sent through ACP.
+- `#` memory notes that begin with the same words no longer overwrite each other, and notes without latin characters can be saved.
+- Conversation, task and permission files survive brief file locks on Windows and keep their permissions and symlinks when rewritten.
+- Diagnostics no longer write to stdout, which ACP and `stream-json` use for protocol messages.
+- The TUI now runs React's production build. `bun run` leaves `NODE_ENV` unset and `bun build --compile` inlined `development`, so the npm launcher, `bun run src/gambit.tsx`, and released binaries were all rendering with React's development build. The CLI entry defaults `NODE_ENV` to `production` at startup and the compile script, Makefile, and release workflow set it at build time.
+- ACP cancellation now aborts active model turns and reports the protocol `cancelled` stop reason.
+- ACP model and slash-command capabilities are published after new and resumed session setup so clients such as Zed can render their native selectors and command menus.
+
+## 0.7.0 — 2026-05-30
+
+### Added
+- Productionized repository for open-source distribution: added `Makefile`, `CONTRIBUTING.md`, `CHANGELOG.md`, and build scripts.
+- JSDoc comments and module-level documentation across core source files.
+- `make install` and `make compile` targets for compiling and installing a native binary locally.
+- `bun link` / `make link-local` workflow for global development installs.
+- Extensionless `install` script for `curl .../install | bash` installs, with version pinning, local binary installs, checksum verification, custom install directories, and optional PATH updates.
+
+### Changed
+- Reworked installation docs around GitHub Release binaries and source checkout workflows.
+- Replaced stale `setup.*` scripts with Bun-based source checkout bootstrap scripts.
+- Added React type declarations to make strict TypeScript checks pass in clean CI installs.
+
+### Removed
+- Removed leftover Claude Code / local alias behavior from Windows and setup scripts.
+
+## 0.6.0 — 2025-05-17
+
+### Added
+- Real-time reasoning display in the REPL before tool calls when `showReasoning` is enabled.
+- `patchFile` robustness fixes: empty-base file creation, trailing-whitespace tolerance, improved error messages.
+- `flushReasoning()` in `AgentRunner` so thinking traces appear in background tasks.
+- Stream-logger integration across `AgentRunner` and `ConversationRunner` for richer telemetry.
+
+### Changed
+- Tool call log format in REPL changed from `"Tool · toolName · status · summary"` to `"Tool: toolName [status] summary"` for better readability.
+
+### Fixed
+- Hunk header regex in `src/lib/diff.ts` now correctly parses `@@ -1 +1 @@` (the comma is required for optional line counts).
+- `normalizeLines()` handles empty source text without producing phantom newlines.
+
+## 0.5.0 — 2025-05-10
+
+### Added
+- Agent Skills with progressive disclosure (`activateSkill` tool, skill catalog budget, `SKILL.md` frontmatter support).
+- MCP client support: `stdio` and `streamable-http` transports, server management overlays, and tool/resource discovery.
+- Headless mode with `--prompt`, `--output-format`, and `--events` flags for CI/scripting usage.
+- Plan mode (`EnterPlanMode` / `ExitPlanMode` tools) with user approval workflow.
+- Permission engine with Normal, Plan, Auto-accept, and acceptEdits modes.
+- Background tasks panel (`Ctrl+B`) with live progress summaries.
+- Conversation compaction based on model-specific context windows.
+- `install.sh` remote installer with platform detection, musl/Rosetta support, and SHA256 verification.
+
+### Changed
+- Default model switched to `codex/gpt-5.1-codex`.
+- Improved permission dialog UX with explanation toggle (`Ctrl+E`).
+
+## 0.4.0 — 2025-04-28
+
+### Added
+- Conversation forking (`:fork`) and tree visualization (`:tree`).
+- Slash command system with user and project scopes.
+- Plugin hooks (`tool.execute.before`, `command.execute.before`, etc.) loaded from `.gambit/plugins/`.
+- Memory persistence (`writeMemory`, `MemoryStore`) with typed markdown records.
+- Task runtime with shell and agent delegation (`spawnAgent`).
+
+## 0.3.0 — 2025-04-15
+
+### Added
+- Model picker overlay with reasoning-effort selection.
+- Session picker (`:resume`) with filtering and latest-conversation continuation (`-c`).
+- Keyboard shortcuts: scroll, vim navigation, transcript mode, prompt stashing.
+- OpenRouter provider integration via Vercel AI SDK.
+
+## 0.2.0 — 2025-04-01
+
+### Added
+- Built-in tools: `readFile`, `writeFile`, `patchFile`, `executeShell`, `askUserQuestion`.
+- Interactive REPL with message history and tool call rendering.
+- `.gambit/` runtime directory for conversations, tasks, and memory.
+
+## 0.1.0 — 2025-03-20
+
+### Added
+- Initial project scaffold with Bun, TypeScript, React, and OpenTUI.
+- Basic conversation loop with `streamText` from `ai` SDK.
+- Simple permission prompt and file I/O tools.

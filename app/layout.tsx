@@ -1,84 +1,57 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, JetBrains_Mono } from "next/font/google"
+import localFont from "next/font/local"
+
+import { SITE_URL } from "@/lib/site"
+import { InkFilter } from "@/components/ink"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils"
 
-const geistHeading = Geist({ subsets: ["latin"], variable: "--font-heading" })
-
-const fontSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
+const anton = localFont({
+  src: "./fonts/anton.woff2",
+  variable: "--font-anton",
+  weight: "400",
+})
+const mono = localFont({
+  src: [
+    { path: "./fonts/openmono-kinky-400.woff2", weight: "400" },
+    { path: "./fonts/openmono-brand-700.woff2", weight: "700" },
+  ],
+  variable: "--font-openmono",
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
-
-const siteUrl = "https://gambit.dev"
+const title = "Gambit: a fast coding agent for the terminal"
+const description =
+  "Gambit is a coding agent written in Blood, a low-level language. One program of about 13 MB that runs up to 1,000 agents in a workflow."
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Gambit - TUI coding agent",
-    template: "%s · Gambit",
-  },
-  description:
-    "Gambit is a Bun and OpenTUI coding agent that works in your terminal: read, search, patch, run shell commands, delegate to subagents, and call MCP tools.",
-  keywords: [
-    "Gambit",
-    "AI coding agent",
-    "coding agent",
-    "developer tools",
-    "MCP",
-    "subagents",
-    "code automation",
-  ],
-  authors: [{ name: "Gambit" }],
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: "%s · Gambit" },
+  description,
   openGraph: {
     type: "website",
-    url: siteUrl,
-    title: "Gambit - TUI coding agent",
-    description:
-      "A terminal coding agent with tools, subagents, workflows, MCP, skills, memory, and headless mode.",
     siteName: "Gambit",
+    title,
+    description,
+    url: "/",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Gambit - TUI coding agent",
-    description:
-      "A terminal coding agent with tools, subagents, workflows, MCP, skills, memory, and headless mode.",
-  },
+  twitter: { card: "summary_large_image" },
 }
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
-}
+export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" }
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontSans.variable,
-        "font-sans",
-        jetbrainsMono.variable,
-        geistHeading.variable
-      )}
-    >
+    <html lang="en" className={`${anton.variable} ${mono.variable}`}>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <a href="#main" className="skip-link">
+          Skip to the content
+        </a>
+        <InkFilter />
+        {children}
       </body>
     </html>
   )
