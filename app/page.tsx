@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { Bench } from "@/components/bench"
+import { Clock } from "@/components/clock"
 import { Crowd } from "@/components/crowd"
 import { DemoVideo } from "@/components/demo-video"
 import { Stamp } from "@/components/ink"
@@ -81,6 +82,10 @@ export default function Home() {
               Close to the machine
             </h2>
             <p>
+              Gambit is on your screen <Stamp>100 times</Stamp> faster than it
+              used to be.
+            </p>
+            <p>
               Gambit used to be TypeScript. Version 0.27 is a complete rewrite
               in <a href={BLOOD_URL}>Blood</a>, which compiles to machine code.
               No JavaScript engine has to start first, and none sits in memory
@@ -91,7 +96,32 @@ export default function Home() {
             <Bench />
             <p className="fine">
               Release programs on Linux x64 (WSL2, 32 threads). Times are the
-              median of 7 and 12 starts. The size depends on the system.
+              median of 7 and 12 starts. On other systems 0.27 takes 11 to 14 MB
+              on disk, and 0.25 took 149 to 180.
+            </p>
+          </div>
+        </section>
+
+        <section className="page rail" aria-labelledby="clock">
+          <div>
+            <h2 id="clock" className="display">
+              Against the clock
+            </h2>
+            <p>
+              The same computer and the same work, for Gambit in Blood and
+              Gambit in TypeScript. Each version runs as many agents at once as
+              it can.
+            </p>
+            <p>
+              <a href="/measurements.json">Measurements as JSON</a>
+            </p>
+          </div>
+          <div>
+            <Clock />
+            <p className="fine mt-6">
+              Recorded on Linux x64 (WSL2, 32 threads). A simulated model
+              answers every agent after half a second, so this shows what Gambit
+              itself needs, not how fast a real provider is.
             </p>
           </div>
         </section>
