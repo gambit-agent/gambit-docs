@@ -103,7 +103,7 @@ export function Chart({ label, lines, x, y, start }: Props) {
               className="chart-grid"
               style={{ top: `${up(mark)}%` }}
             >
-              <small>{number(mark)}</small>
+              <small>{mark.toLocaleString("en")}</small>
             </span>
           ))}
           <div className="chart-draw">
@@ -156,7 +156,7 @@ export function Chart({ label, lines, x, y, start }: Props) {
         <div className="chart-x" aria-hidden>
           {x.marks.map((mark) => (
             <small key={mark} style={{ left: `${across(mark)}%` }}>
-              {number(mark)} {x.unit}
+              {mark.toLocaleString("en")} {x.unit}
             </small>
           ))}
         </div>

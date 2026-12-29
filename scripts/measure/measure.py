@@ -1,13 +1,17 @@
 """Measures two release programs of Gambit against each other on Linux, for the charts of the start page.
 
-    python3 measure.py NEW OLD OUT.json [starts] [waiting] [instant]
+    python3 measure.py NEW OLD OUT.json [start] [starts] [waiting] [instant]
 
 NEW and OLD are the programs, such as gambit-linux-x64 of 0.27.0 and 0.25.0. Each run has a home folder of
 its own and talks to model.py instead of a provider. Without names of parts, all are measured:
 
+start    the first screen, `--version`, memory and size of the program
 starts   how often the program can be opened within a second
 waiting  1,000 agents, and 3,000, when the model takes half a second to answer
 instant  1,000 agents when the model answers at once, so that only the work of Gambit is left
+
+Whatever else the computer does disturbs the times. So the two programs take turns, every run is repeated,
+and the middle one counts. Look at the load while it runs, and measure again if something big was going on.
 """
 import fcntl
 import json
@@ -21,12 +25,14 @@ import subprocess
 import sys
 import tempfile
 import termios
-import threading
 import time
 import urllib.request
+from statistics import median
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 POINTS = 120
+# Straight after another start a program is there in half the time, but nobody starts Gambit like that.
+REST = 0.05
 
 
 class Program:
@@ -56,7 +62,7 @@ class Program:
 
 
 def start_once(program):
-    """Seconds from the start of the program to its first screen in a terminal."""
+    """Seconds from the start of the program to its first screen in a terminal, and its memory in MB by then."""
     began = time.perf_counter()
     pid, terminal = pty.fork()
     if pid == 0:
@@ -71,27 +77,64 @@ def start_once(program):
             if b"GAMBIT" in text or b"trust" in text.lower():
                 seconds = time.perf_counter() - began
     os.kill(pid, 9)
-    os.waitpid(pid, 0)
+    usage = os.wait4(pid, 0)[2]
     os.close(terminal)
     if seconds is None:
         raise RuntimeError("the program showed no screen")
-    return seconds
+    return seconds, usage.ru_maxrss / 1024
 
 
-def starts_in_a_second(path):
-    """One start after the other for a second. The middle one of five tries, as [milliseconds, starts]."""
-    tries = []
-    with Program(path) as program:
+def version_once(program):
+    """Seconds that `gambit --version` takes."""
+    began = time.perf_counter()
+    subprocess.run([program.path, "--version"], cwd=program.work, env=program.env, stdout=subprocess.DEVNULL, check=True)
+    return time.perf_counter() - began
+
+
+def take_turns(paths, once, rounds):
+    """What `once` returns for each program, round after round, after a few starts that do not count."""
+    with Program(paths["new"]) as new, Program(paths["old"]) as old:
         for _ in range(3):
+            start_once(new)
+            start_once(old)
+        found = {"new": [], "old": []}
+        for _ in range(rounds):
+            for name, program in (("new", new), ("old", old)):
+                time.sleep(REST)
+                found[name].append(once(program))
+    return found
+
+
+def first_start(paths):
+    screens = take_turns(paths, start_once, 41)
+    versions = take_turns(paths, version_once, 41)
+    return {
+        name: {
+            "screen_ms": round(median(seconds for seconds, _ in screens[name]) * 1000, 2),
+            "version_ms": round(median(versions[name]) * 1000, 2),
+            "memory_mb": round(median(mb for _, mb in screens[name]), 1),
+            "size_mb": round(os.path.getsize(path) / 1024**2, 1),
+        }
+        for name, path in paths.items()
+    }
+
+
+def starts_in_a_second(paths):
+    """One start after the other for a second. The middle one of five tries, as [milliseconds, starts]."""
+
+    def one_second(program):
+        began, ends = time.perf_counter(), []
+        while time.perf_counter() - began < 1:
             start_once(program)
-        for _ in range(5):
-            began, ends = time.perf_counter(), []
-            while time.perf_counter() - began < 1:
-                start_once(program)
-                ends.append((time.perf_counter() - began) * 1000)
-            tries.append([end for end in ends if end <= 1000])
-    ends = sorted(tries, key=len)[2]
-    return [[ms, sum(end <= ms for end in ends)] for ms in range(0, 1001, 10)]
+            ends.append((time.perf_counter() - began) * 1000)
+        return [end for end in ends if end <= 1000]
+
+    tries = take_turns(paths, one_second, 5)
+    curves = {}
+    for name, found in tries.items():
+        ends = sorted(found, key=len)[2]
+        curves[name] = [[ms, sum(end <= ms for end in ends)] for ms in range(0, 1001, 10)]
+    return curves
 
 
 def memory_of(pid):
@@ -148,35 +191,42 @@ def finished_at(run):
     return next(at for at, agents, _ in points if agents == points[-1][1])
 
 
-def instant(path, at_once, runs):
-    """The middle one of an odd number of runs."""
-    return sorted((run_agents(path, 1, at_once, 18403, 0) for _ in range(runs)), key=finished_at)[runs // 2]
+def instant(paths):
+    """The middle one of nine runs of the new program and three of the old one."""
+    runs = {"new": [], "old": []}
+    for _ in range(3):
+        runs["old"].append(run_agents(paths["old"], 1, 16, 18403, 0))
+        runs["new"] += [run_agents(paths["new"], 1, 64, 18403, 0) for _ in range(3)]
+    for name, found in runs.items():
+        print("instant", name, "all runs", sorted(finished_at(run) for run in found))
+    return {name: sorted(found, key=finished_at)[len(found) // 2] for name, found in runs.items()}
 
 
 def main():
     new, old, out, *parts = sys.argv[1:]
-    parts = parts or ["starts", "waiting", "instant"]
+    paths = {"new": new, "old": old}
+    parts = parts or ["start", "starts", "waiting", "instant"]
     result = {}
     if os.path.exists(out):
         with open(out) as file:
             result = json.load(file)
+    if "start" in parts:
+        result["start"] = first_start(paths)
+        print("start", result["start"])
     if "starts" in parts:
-        result["starts"] = {"new": starts_in_a_second(new), "old": starts_in_a_second(old)}
+        result["starts"] = starts_in_a_second(paths)
+        print("starts", {name: curve[-1][1] for name, curve in result["starts"].items()})
     if "waiting" in parts:
-        # 0.25 mostly waits for half a minute, so the others run beside it on a computer with cores to spare.
-        beside = threading.Thread(target=lambda: result.update(old=run_agents(old, 1, 16, 18402)))
-        beside.start()
         result["new"] = run_agents(new, 1, 64, 18401)
         result["session"] = run_agents(new, 3, 64, 18401)
-        beside.join()
+        result["old"] = run_agents(old, 1, 16, 18401)
+        for name in ("new", "session", "old"):
+            peak = max(mb for _, _, mb in result[name]["points"])
+            print("waiting", name, "done after", finished_at(result[name]), "s, peak", peak, "MB")
     if "instant" in parts:
-        result["instant"] = {"new": instant(new, 64, 9), "old": instant(old, 16, 3)}
+        result["instant"] = instant(paths)
     with open(out, "w") as file:
         json.dump(result, file, separators=(",", ":"))
-    runs = {name: result[name] for name in ("new", "old", "session") if name in result}
-    runs.update({f"instant {name}": run for name, run in result.get("instant", {}).items()})
-    for name, run in runs.items():
-        print(name, "done after", finished_at(run), "s, peak", max(p[2] for p in run["points"]), "MB")
 
 
 main()
