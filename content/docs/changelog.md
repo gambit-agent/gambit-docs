@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+- The last output of a command is no longer lost when the command was silent for a while, left something running in the background and ended right after it.
+
+## 0.29.0 — 2026-12-29
+
+### Security
+- A `.env` file in a folder can no longer say whose account gets the conversation: the logins of `codex` and the `AWS_` variables count only in the environment.
+- The file tools no longer change anything in `.git`. Git settings can name programs that git starts, so that a file written there could run one without a question.
+- In a folder that is not trusted, a command file of the project no longer takes the place of `/review` or of your own command with the same name.
+- An address without encryption is only used when its host is this computer, except for LM Studio and Ollama, which can be in your network. Before, only its beginning was compared, so a base URL such as `http://localhost.example.com` was taken for this computer, and your key would have gone there unprotected. (#94)
+- When a project is opened through a link, a rule such as `deny Edit(src/secret/**)` also holds for a file that is named by its real path. Before, that got past the rule on Linux and macOS.
+
+### Added
+- **A sandbox for commands**, off by default. With `"sandbox": true` in `config.json`, what the model runs with `bash` writes only in the workspace and in temporary folders, and has no network. It uses bubblewrap on Linux and `sandbox-exec` on macOS, which has hardly been tested yet; there is none for Windows. The model can ask to run a command outside of it, and you are asked, unless a rule of yours names that command. `/sandbox` shows how it stands. See [docs/sandbox.md](docs/sandbox.md).
+- **Auto-review**, off by default. After `/auto-review on`, a model judges a call before you are asked about it, and only what it is unsure about reaches you. It never comes before your rules, and `/approve` allows what it denied last. See [docs/permissions.md](docs/permissions.md#auto-review).
+- **`/side <question>`** asks beside the conversation while Gambit works on, in a view of its own that can only read. Nothing of it enters the conversation. See [docs/guide.md](docs/guide.md#side-conversations).
+- **`/import`** brings MCP servers, hooks, rules, memories and chats from Claude Code. It shows a list and asks before it writes. See [docs/import.md](docs/import.md).
+- **Signing in to MCP servers** with OAuth: `/mcp login <name>` and `/mcp logout <name>`. See [docs/mcp.md](docs/mcp.md).
+- **Ollama and Amazon Bedrock** as providers. See [docs/configuration.md](docs/configuration.md).
+- **Commands in a terminal of their own.** The model can start a program that asks for input, such as a debugger or a shell, and type into it with `writeStdin`.
+- **The model can look at images:** with `viewImage`, and those that MCP tools answer with.
+- `/export` writes the conversation as Markdown, `/rename` gives it a title, and `/recap` says where it stands.
+- Sharp images in terminals that can draw them, with `"imageProtocol": "auto"` in `config.json`.
+- `-m` is short for `--model`.
+
+### Changed
+- `PreToolUse` hooks for `Bash` also hear what the model types into a running command, with the whole line as `command`.
+- A permission question shows more of a change, and the command in it can always be seen in full before you answer.
+- An undo saves what it removes before the conversation changes, so that nothing is lost when Gambit is killed meanwhile.
+- `usage` and `total_cost_usd` of `gambit -p --output-format json` and `stream-json` are those of the whole run: agents, workflows, teams, searches and summaries are in there. Before, what agents did was left out, so a run with agents looked much cheaper than it was. What the conversation had cost before a run with `-c` or `--resume` is still left out. The amount below a review of a pull request is now the full one, too. (#93)
+
+### Fixed
+- A base URL that is not encrypted, or is no address at all, is refused at once. Before, Gambit tried it four times over 14 seconds and more. (#94)
+- `http://[::1]`, all of `127.0.0.0/8` and `http://LOCALHOST` count as this computer. (#94)
+- What a workflow paid for web searches of its own script was in no book: `/cost` did not show it, and limits did not count it. (#93)
+- When a script or a workflow of the model fails, it says how many of its calls ran. Before, calls that were not allowed to begin counted too, so the model was told that something may have changed when nothing had run. (#92)
+
+## 0.28.1 — 2026-12-29
+
+### Security
+- A `.env` file in a folder can no longer say where your keys are sent (`OPENROUTER_BASE_URL`, `LMSTUDIO_BASE_URL`) or where your settings are (`GAMBIT_DATA_HOME`). Before, starting Gambit in a folder from somebody else could send your provider key to their server, or run a program of theirs, without a question. Set these variables in your environment instead; Gambit tells you when it ignores one.
+- The same goes for `PROJECT_DOC_FALLBACK_FILENAMES`. Before, such a file could have any other file of yours sent to your provider as part of the instructions.
+- Nor can it say in which folder Gambit works (`WORKSPACE_ROOT`). Before, that could be your home folder, with everything in it.
+- An `AGENTS.md` or `system.prompt.md` that is a link to a file outside of the project is only read when you trust the folder. Before, a repository could have such a link to a private file of yours, which then went to your provider.
+
 ## 0.28.0 — 2026-12-29
 
 ### Added

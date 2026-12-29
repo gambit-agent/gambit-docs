@@ -1,13 +1,19 @@
 # Permissions
 
-Gambit starts in **Auto** in a folder you trust, and in **Normal** in any other. `Shift+Tab` goes through Auto, Normal and Plan. `/mode` changes to any of the four, and `--permission-mode` sets it at the start. `gambit -p` runs in Auto unless you set another, and refuses what it would have to ask.
+Three things decide what Gambit may do. **Modes** say how much it asks. **Rules** allow, ask about or forbid single things, in every mode. The optional [sandbox](sandbox.md) confines what a command can do once it runs.
 
-| Mode | Edits files | Runs commands |
-|---|---|---|
-| Normal | Asks | Asks |
-| Accept edits | Without asking | Asks |
-| Plan | No. Gambit looks around and hands you a plan first | Only those that just read, such as `git log` |
-| Auto | Without asking | Without asking |
+## Modes
+
+Gambit starts in **Auto** in a folder you trust, and in **Normal** in any other. `Shift+Tab` goes through Auto, Normal and Plan. `/mode` changes to any of the four, and `--permission-mode` sets it at the start. `gambit -p` runs in Auto unless you set another, and refuses what it would have to ask. Editors start in Normal.
+
+| Mode | Edits files | Runs commands | Name for `/mode` and `--permission-mode` |
+|---|---|---|---|
+| Normal | Asks | Asks | `Normal` |
+| Accept edits | Without asking | Asks, except for those that just read | `acceptEdits` |
+| Plan | No. Gambit looks around and hands you a plan first | Only those that just read, such as `git log` | `Plan` |
+| Auto | Without asking | Without asking | `Auto-accept` |
+
+Reading and searching files never asks. Loading web pages, searching the web and tools of MCP servers ask in every mode but Auto.
 
 ![In Normal mode Gambit shows a change and asks before it edits the file](images/permission.png)
 
@@ -15,33 +21,28 @@ In Plan mode you read the plan before anything happens:
 
 ![A plan in four steps, to approve or reject](images/plan.png)
 
-Rules, below, come before the mode. Nothing here is a sandbox: a command that runs can do what you can do.
-
-## Trusted folders
-
-![The question whether to trust a folder](images/trust.png)
-
-The first time you open a repository, Gambit asks whether you trust it. Until you do, its hooks and plugins do not run and the session starts in Normal mode, which asks before edits and commands. The answer covers the whole repository and is stored in `~/.gambit/trusted-folders.json`; remove an entry there to be asked again. With `-p`, pass `--trust` to run the hooks of a folder you have not trusted. Editors using `gambit acp` follow the stored answer.
-
 ## Rules
 
 Rules decide what may run without asking, what always asks, and what never runs. They come before the permission mode and also apply in Auto: deny first, then ask, then allow. Agents and `gambit -p` follow them, too.
 
 When Gambit asks, press `A` to always allow that kind of call in this project. The prompt shows the exact rule it would add. Or manage them yourself:
 
-```text
-/permissions                                     list the rules
-/permissions deny Bash(git push:*) everywhere    in every project
-/permissions ask Bash(npm publish:*)             in this project
-/permissions allow Edit(docs/**)
-/permissions remove Edit(docs/**)
-```
+| Command | Does |
+|---|---|
+| `/permissions` | List the rules |
+| `/permissions deny Bash(git push:*) everywhere` | Forbid pushing in every project |
+| `/permissions ask Bash(npm publish:*)` | Always ask about publishing in this project |
+| `/permissions allow Edit(docs/**)` | Change files in `docs` without asking |
+| `/permissions remove Edit(docs/**)` | Take a rule away |
+
+A change counts from the next call on, also while Gambit works.
 
 | Rule | Covers |
 |---|---|
 | `Bash(git push:*)` | The command with any arguments. `Bash(npm test)` allows exactly that. |
+| `WriteStdin(rm:*)` | [Text typed into a program](#text-typed-into-a-program). `Bash(...)` rules cover it, too |
 | `Edit(src/**)` | Every way to change files there, also `write` and `patchFile` |
-| `Read(.env)` | Reading, and results of `grep`, `glob` and `lsp`. Without a slash, the name counts in any folder; with one, the path starts at the workspace root, `~/` or the root of the disk. |
+| `Read(.env)` | Reading, `viewImage`, and results of `grep`, `glob` and `lsp`. Without a slash, the name counts in any folder; with one, the path starts at the workspace root, `~/` or the root of the disk. |
 | `mcp__github`, `mcp__github__create_issue` | A server, or one of its tools |
 | `plugin__jira`, `plugin__jira__find` | A plugin, or one of its tools |
 | `Agent`, `Agent(reviewer)` | Starting agents, or that one |
@@ -50,7 +51,53 @@ When Gambit asks, press `A` to always allow that kind of call in this project. T
 
 - **Allow is strict.** It covers a single simple command. `Bash(git add:*)` does not allow `git add . && rm x`, pipes or redirects.
 - **Deny and ask are not.** They also find the command in chains, in `$(…)`, behind `sudo` and in `bash -c "…"`.
-- **They are guard rails, not a sandbox.** A script can still do what a rule forbids typing, and `Read(.env)` does not stop `cat .env`. Add a `Bash` rule for that, or use a separate account.
+- **They are guard rails, not a sandbox.** A script can still do what a rule forbids typing, and `Read(.env)` does not stop `cat .env`. The [sandbox](sandbox.md) limits where commands write and whether they use the network, but they can still read everything you can. For code you do not trust, use a container or a separate account.
+- **Leaving the sandbox always asks**, also in Auto, unless a rule names that command. See [Running a command outside](sandbox.md#running-a-command-outside).
 - Allow rules do not apply in Plan mode where it forbids something.
+- For an agent in a worktree, deny and ask rules hold for its folder and for the project. Allow rules cover what they cover in the project.
+
+### Text typed into a program
+
+Gambit can start [a program in a terminal](guide.md#programs-that-ask-for-something) and type into it. The modes treat what it types like a command. Only reading what the program says never asks.
+
+- `Bash(...)` rules see the whole line, also when it is typed in pieces. So `deny Bash(rm:*)` also stops `rm` in an open shell.
+- Once there is a deny or ask rule about commands, only plain text, Enter, Ctrl+C and Ctrl+D pass without a question. Other keys, such as Tab or the arrows, and letters such as `é` ask, because each program makes something else of them.
+- **Rules see only what is typed.** In an open shell, `!!` runs the last command again, and an alias or a variable can stand for anything. The same goes for what Python does with its input. For a guarantee, use a container or a separate account.
+
+### Where rules are
 
 Your rules are in `~/.gambit/permission-rules.json`. A repository can share its own in `.gambit/permissions.json`, with `allow`, `ask` and `deny` lists. Its allow rules only count when you [trust the folder](#trusted-folders). Changing that file, or the project's hooks and plugins, always asks. If a rules file cannot be read, Gambit asks about everything until it is fixed.
+
+## Auto-review
+
+In Normal and Accept edits mode, Gambit asks about many calls that are plainly harmless. With auto-review, a model looks at each of them first, and only the doubtful ones reach you. It is off by default:
+
+```text
+/auto-review on
+```
+
+`/auto-review` shows whether it is on, and `/auto-review off` turns it off. Both choices are saved.
+
+The reviewing model answers with **allow**, **ask** or **deny** and a reason. Allowed calls run, and denied ones do not. You see a line for each with the reason, and everything else asks you as before.
+
+![Auto-review allows running the tests and a commit, and denies a push](images/auto-review.png)
+
+- **It only stands in front of a question.** In Auto mode there are none, so it does nothing there. What a rule or a hook wants you to decide still comes to you, and so does everything in Plan mode. Text [typed into a program](#text-typed-into-a-program) is never judged by the reviewer either.
+- **`/approve`** allows the call it denied last, once. It runs when the model tries exactly that call again.
+- **When in doubt, you are asked:** when the answer makes no sense, the request fails or takes longer than 30 seconds, or the call is longer than 32 KB. After three denials in one turn you are asked as well. With `gambit -p`, where nobody can answer, such a call is refused.
+- **What it sees:** the call with all its arguments, the working folder and your last five messages, without attached files. It looks for calls that delete things, leave the folder, send data out, change accounts or settings, publish something, or do what you did not ask for.
+- **What it costs:** one request for each call it looks at. They count toward the conversation and its limit, under Auto-review in `/cost`. A cheaper model can do it, with `"autoReviewModel": "<model-id>"` in `~/.gambit/config.json`.
+
+A model can be wrong. Forbid with a [rule](#rules) what must never happen.
+
+## Trusted folders
+
+![The question whether to trust a folder](images/trust.png)
+
+The first time you open a repository, Gambit asks whether you trust it. Until you do:
+
+- Gambit starts in Normal mode, which asks before edits and commands.
+- Its hooks, plugins and allow rules do not count, and [language servers](lsp.md) do not start.
+- An `AGENTS.md` or `system.prompt.md` that is a link to a file outside of the project is not read.
+
+The answer covers the whole repository and is stored in `~/.gambit/trusted-folders.json`; remove an entry there to be asked again. With `-p`, pass `--trust` to trust the folder for that run. Editors using `gambit acp` follow the stored answer.

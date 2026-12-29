@@ -23,13 +23,28 @@ export const docGroups: { label: string; pages: DocPage[] }[] = [
         source: "docs/guide.md",
         title: "Using Gambit",
         description:
-          "Commands, keys, undo, loops, memory, context, costs and tools.",
+          "Commands, keys, side conversations, undo, loops, memory, costs and images.",
       },
       {
         slug: "permissions",
         source: "docs/permissions.md",
         title: "Permissions",
-        description: "Modes, trusted folders, and rules for what may run.",
+        description:
+          "Modes, rules, auto-review and trusted folders: what Gambit may do.",
+      },
+      {
+        slug: "sandbox",
+        source: "docs/sandbox.md",
+        title: "Sandbox",
+        description:
+          "Confine commands to your project, and keep them off the network.",
+      },
+      {
+        slug: "import",
+        source: "docs/import.md",
+        title: "Moving from Claude Code",
+        description:
+          "What /import brings along: servers, commands, rules, memories, chats.",
       },
     ],
   },
@@ -76,7 +91,8 @@ export const docGroups: { label: string; pages: DocPage[] }[] = [
         slug: "mcp",
         source: "docs/mcp.md",
         title: "MCP",
-        description: "Connect servers that bring more tools.",
+        description:
+          "Connect servers that bring more tools, and sign in to them.",
       },
       {
         slug: "language-servers",

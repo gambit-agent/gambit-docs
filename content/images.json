@@ -3,17 +3,21 @@
     "width": 1710,
     "height": 860
   },
+  "auto-review.png": {
+    "width": 1698,
+    "height": 938
+  },
   "changes.png": {
     "width": 1710,
     "height": 370
   },
   "commands.png": {
-    "width": 1710,
-    "height": 1110
+    "width": 1698,
+    "height": 1094
   },
   "connect.png": {
-    "width": 1000,
-    "height": 540
+    "width": 990,
+    "height": 652
   },
   "context.png": {
     "width": 1120,
@@ -30,6 +34,10 @@
   "hook.png": {
     "width": 1710,
     "height": 385
+  },
+  "import.png": {
+    "width": 1698,
+    "height": 964
   },
   "language-server.png": {
     "width": 1570,
@@ -51,9 +59,21 @@
     "width": 1710,
     "height": 800
   },
+  "recap.png": {
+    "width": 1698,
+    "height": 990
+  },
   "review.png": {
     "width": 1710,
     "height": 560
+  },
+  "side.png": {
+    "width": 1698,
+    "height": 652
+  },
+  "terminal.png": {
+    "width": 1362,
+    "height": 1068
   },
   "themes.png": {
     "width": 800,
