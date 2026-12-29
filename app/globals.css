@@ -325,7 +325,7 @@
   .knight-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.2rem;
+    gap: 0 clamp(0.7rem, 3vw, 1.2rem);
     margin-block: 0.4rem 0.6rem;
   }
   .knight-controls button {
@@ -547,6 +547,23 @@
   }
   .chart-help span {
     color: var(--color-link);
+  }
+
+  .real-run {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1.8rem 2rem;
+    margin-bottom: 1.6rem;
+  }
+  .real-run dt {
+    font-size: 3.4rem;
+  }
+  .real-run > :first-child dt {
+    color: var(--color-red);
+  }
+  .real-run dd {
+    margin-top: 0.4rem;
+    color: var(--color-soft);
   }
 
   .crowd > li {

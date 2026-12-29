@@ -31,7 +31,7 @@ it is built, and links to other files lead to GitHub.
 |---|---|
 | `app/page.tsx` | Start page |
 | `lib/features.ts` | The wall of features. Look through it after a release |
-| `scripts/measure/`, `public/measurements.json` | Measures two release programs on Linux. All figures of speed and memory on the site come from its result, by way of `lib/measured.ts` |
+| `scripts/measure/`, `public/measurements.json` | Measures two release programs on Linux. All figures of speed and memory on the site come from its result, by way of `lib/measured.ts`, which also names the versions |
 | `lib/docs.ts` | Pages and side navigation |
 | `lib/markdown.ts` | From Markdown to a page: headings, links, code, text for the search |
 | `next.config.ts` | Where old addresses lead |
