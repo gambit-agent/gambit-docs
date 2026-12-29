@@ -1,11 +1,11 @@
 /**
- * One run with real agents, on 2026-12-28. It is not part of scripts/measure: a real provider is a little
+ * One run with real agents, on 2026-12-28 with 0.28.0. It is not part of scripts/measure: a real provider is a little
  * faster or slower every time.
  */
 const FACTS = [
-  { value: "34 s", what: "until all 1,000 were done, 64 at once" },
-  { value: "$1.50", what: "about, for all of them together" },
-  { value: "127 MB", what: "of memory at most" },
+  { value: "28 s", what: "until all 1,000 were done, 64 at once" },
+  { value: "121 MB", what: "of memory at most" },
+  { value: "1", what: "message to Gambit started them all" },
   { value: "998", what: "answers passed a simple check" },
 ]
 

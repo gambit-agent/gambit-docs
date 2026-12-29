@@ -166,20 +166,23 @@ export default function Home() {
               And for real
             </h2>
             <p>
-              Then we asked a real model. Each of 1,000 agents read a piece of
-              Gambit&apos;s own code with a tool, up to 60 lines, and said in
-              one line what it does.
+              Then we asked a real model: one agent for each of 1,000 pieces of
+              Gambit&apos;s own code. Each read its piece with a tool and said
+              in one line what it does.
+            </p>
+            <p>
+              <a href="/real-run.txt">All 1,000 answers</a>
             </p>
           </div>
           <div>
             <RealRun />
             <p className="fine">
-              These were tiny tasks on a very fast host, so do not expect this
-              from real work. Gambit {NEW} on Windows, with
-              deepseek/deepseek-v4.1-flash-1214:nitro through OpenRouter, on 279
-              files. The check was a script: does the answer name something that
-              is really in the file? It does not say that the whole answer is
-              right.
+              One run, with tiny tasks on a very fast host, so do not expect
+              this from all real work. Gambit 0.28.0 on Windows, with
+              deepseek/deepseek-v4.1-flash-1214:nitro through OpenRouter, for
+              about $2. The pieces have up to 40 lines and come from 280 files.
+              The check was a script: is the name in the answer really in the
+              piece? It does not say that the whole answer is right.
             </p>
           </div>
         </section>
@@ -190,9 +193,9 @@ export default function Home() {
               Bring a crowd
             </h2>
             <p>
-              One agent on the side, a team that shares a task list, or a
-              workflow that goes through every module you have. You keep talking
-              to Gambit while they work.
+              One agent on the side, a workflow that goes through every module
+              you have, or a swarm that grows until the job is done. You keep
+              talking to Gambit while they work.
             </p>
             <p>
               <Link href="/docs/agents">How agents work</Link>
@@ -202,7 +205,7 @@ export default function Home() {
             <Crowd />
             <p className="fine">
               Every dot is one agent. Measured with a simulated model that
-              answers after half a second, so the figures show what Gambit
+              answers within half a second, so the figures show what Gambit
               itself needs, not how fast a real provider is.
             </p>
           </div>

@@ -6,16 +6,16 @@ const { new: workflow, session } = measured
 const COLUMNS = 100
 const RUNS = [
   {
-    count: 3,
-    size: 2.4,
-    name: "/swarm",
-    text: "Three explorers look at a problem from three sides before anything changes.",
-  },
-  {
     count: 50,
     size: 3,
     name: "A batch",
-    text: "Up to 50 like tasks, 8 at once unless you say otherwise.",
+    text: "Up to 50 different tasks, 16 at once, or 32 that only read.",
+  },
+  {
+    count: 1000,
+    size: 4.2,
+    name: "A list",
+    text: "Ask for something about every file. Each gets an agent of its own, up to 1,000, and you get the finished list.",
   },
   {
     count: 1000,
@@ -30,6 +30,13 @@ const RUNS = [
     name: "A session",
     text: "Workflows run side by side. Here are three of 1,000, with 192 agents at work at once.",
     measured: `${peakOf(session)} MB of memory at peak, all ${agentsOf(session).toLocaleString("en")} done in ${Math.round(secondsOf(session))} seconds`,
+  },
+  {
+    count: 10000,
+    size: 7,
+    name: "/swarm",
+    text: "A lead plans the job and starts specialists that write to each other. More come with every task they find, and others check the result. There is no limit: your computer decides how many work at once.",
+    measured: "350 MB of memory at peak with 10,000 agents and 50,000 tasks, 160 at once",
   },
 ]
 
