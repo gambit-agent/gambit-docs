@@ -142,6 +142,14 @@
     scrollbar-width: none;
     padding-bottom: 6px;
   }
+  /* Tabs that do not fit go to a second row, where nobody has to look for them. */
+  @media (width < 40rem) {
+    .tabs {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+      overflow-x: visible;
+    }
+  }
   .tabs button {
     position: relative;
     flex: none;
