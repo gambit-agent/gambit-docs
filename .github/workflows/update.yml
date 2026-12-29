@@ -1,0 +1,97 @@
+name: Update
+
+# Opens a pull request with the guides of a new release of Gambit. No secrets are needed, but the
+# setting "Allow GitHub Actions to create and approve pull requests" is.
+on:
+  schedule:
+    - cron: '53 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    if: github.repository_owner == 'gambit-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Look for a new release
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh api repos/gambit-agent/gambit/releases/latest --jq '.tag_name | ltrimstr("v")')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "This is no version: $version" >&2; exit 1; }
+          here=$(jq -r .version content/source.json)
+          if [ "$(printf '%s\n' "$here" "$version" | sort -V | tail -1)" = "$here" ]; then
+            echo "The site is at $here, and the latest release is $version."
+            exit 0
+          fi
+          # One that was closed stays closed, and one that is open may have changes by hand.
+          before=$(gh pr list -R "$GITHUB_REPOSITORY" --head "docs/gambit-$version" --state all --json url --jq '.[0].url // ""')
+          if [ -n "$before" ]; then
+            echo "There is a pull request for $version already: $before"
+            exit 0
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.look.outputs.version
+        with:
+          repository: gambit-agent/gambit
+          ref: v${{ steps.look.outputs.version }}
+          path: .gambit-source
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.look.outputs.version
+
+      - name: Copy the guides
+        if: steps.look.outputs.version
+        env:
+          VERSION: ${{ steps.look.outputs.version }}
+        run: |
+          bun install --frozen-lockfile
+          bun run --silent sync .gambit-source > "$RUNNER_TEMP/open.md"
+          [ "$(jq -r .version content/source.json)" = "$VERSION" ] || { echo "The changelog of $VERSION does not begin with it" >&2; exit 1; }
+          # Broken links do not hold up the pull request. They are named in it.
+          bun run --silent check-links >> "$RUNNER_TEMP/open.md" || [ $? = 2 ]
+          {
+            echo "Gambit $VERSION is out. These are its guides, pictures and changelog, copied by \`bun run sync\`."
+            echo
+            if [ -s "$RUNNER_TEMP/open.md" ]; then
+              echo "**To do before this is merged:**"
+              echo
+              cat "$RUNNER_TEMP/open.md"
+            else
+              echo "Every guide has a page here, and no link is broken."
+            fi
+            echo
+            echo "Not done by itself: what is new on the start page (\`lib/features.ts\`, \`app/page.tsx\`). See the [release](https://github.com/gambit-agent/gambit/releases/tag/v$VERSION)."
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open the pull request
+        if: steps.look.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.look.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "docs/gambit-$VERSION"
+          git add content public/images app/opengraph-image.png
+          git commit -m "docs: Gambit $VERSION"
+          gh auth setup-git
+          # Without a pull request, a branch can only be left over from a run that failed.
+          git push --force origin "docs/gambit-$VERSION"
+          gh pr create --head "docs/gambit-$VERSION" --title "docs: Gambit $VERSION" --body-file "$RUNNER_TEMP/body.md"

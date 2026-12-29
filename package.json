@@ -9,7 +9,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "sync": "bun scripts/sync.ts"
+    "sync": "bun scripts/sync.ts",
+    "check-links": "bun scripts/check-links.ts"
   },
   "dependencies": {
     "github-slugger": "^2.0.0",
