@@ -17,7 +17,8 @@ gambit
 | `Esc`, `Esc Esc` | Stop; undo the last message with its file changes |
 | `/review` | Have your changes checked before you commit |
 | `/goal make all tests pass` | Keep working until it is done |
-| `/team`, `/workflow`, `/loop 10m` | Have several agents work, or repeat something |
+| `/swarm`, `/team`, `/workflow` | Have several agents work |
+| `/loop 10m check the build` | Repeat something |
 | `Ctrl+G`, `Ctrl+B` | See what changed, and what is running |
 | `gambit -c`, `gambit -r` | Go on with the last conversation, or pick one |
 
