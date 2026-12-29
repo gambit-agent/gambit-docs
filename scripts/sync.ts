@@ -7,7 +7,14 @@
  * The site is built from the copies, so commit what this changes.
  */
 import { existsSync } from "node:fs"
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises"
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
 
@@ -28,6 +35,13 @@ const LANDING_IMAGES = [
 
 /** Parts of the README that make up /docs. The rest is on the landing page or a page of its own. */
 const OVERVIEW_PARTS = ["Start", "What Gambit may do", "Good to know"]
+
+/** Guides for people who work on Gambit itself. They are only on GitHub. */
+const NOT_HERE = [
+  "docs/architecture.md",
+  "docs/blood-migration.md",
+  "docs/blood-project-plan.md",
+]
 
 function section(markdown: string, heading: string): string {
   const parts = markdown.split(/^(?=## )/m)
@@ -103,6 +117,13 @@ await writeFile(
   JSON.stringify({ version: release[1], released: release[2] }, null, 2) + "\n"
 )
 
-console.log(
+const known = new Set([...NOT_HERE, ...allDocs.map((page) => page.source)])
+for (const file of (await readdir(path.join(gambit, "docs"))).sort())
+  if (file.endsWith(".md") && !known.has(`docs/${file}`))
+    console.log(
+      `- docs/${file} has no page here. Give it one in lib/docs.ts, or add it to NOT_HERE in scripts/sync.ts`
+    )
+
+console.error(
   `Gambit ${release[1]}: ${allDocs.length} pages, ${images.size} images`
 )
