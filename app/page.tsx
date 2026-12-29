@@ -7,12 +7,20 @@ import { DemoVideo } from "@/components/demo-video"
 import { Stamp } from "@/components/ink"
 import { Install } from "@/components/install"
 import { Knight, type Replay } from "@/components/knight"
+import { RealRun } from "@/components/real-run"
 import { Shot } from "@/components/shot"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Tabs } from "@/components/tabs"
 import { featureCount, wall } from "@/lib/features"
-import { FIRST_SCREEN, measured, peakOf, TIMES_SOONER } from "@/lib/measured"
+import {
+  FIRST_SCREEN,
+  measured,
+  NEW,
+  OLD,
+  peakOf,
+  TIMES_SOONER,
+} from "@/lib/measured"
 import { KNIGHT_HEIGHT, KNIGHT_WIDTH, knightDots } from "@/lib/knight"
 import { BLOOD_URL, REPO_URL, VERSION } from "@/lib/site"
 
@@ -20,14 +28,14 @@ import { BLOOD_URL, REPO_URL, VERSION } from "@/lib/site"
 const REPLAYS: Replay[] = [
   {
     id: "new",
-    name: "0.27 Blood",
+    name: `${NEW} Blood`,
     color: "#e8324c",
     glow: ["#ffe1dc", "#ffa9ad", "#ff6b7a"],
     run: measured.instant.new,
   },
   {
     id: "old",
-    name: "0.25 TypeScript",
+    name: `${OLD} TypeScript`,
     color: "#9a9791",
     glow: ["#f3efe6", "#d8d4cc", "#b8b4ad"],
     run: measured.instant.old,
@@ -122,7 +130,8 @@ export default function Home() {
             <p className="fine">
               Release programs on Linux x64 (WSL2, 32 threads). The middle one
               of 41 starts each, with a short rest between them. On other
-              systems 0.27 takes 11 to 14 MB on disk, and 0.25 took 149 to 180.
+              systems {NEW} takes 11 to 14 MB on disk, and {OLD} took 149 to
+              180.
             </p>
           </div>
         </section>
@@ -147,6 +156,30 @@ export default function Home() {
               Recorded on Linux x64 (WSL2, 32 threads). A simulated model
               answers every agent after half a second, so this shows what Gambit
               itself needs, not how fast a real provider is.
+            </p>
+          </div>
+        </section>
+
+        <section className="page rail" aria-labelledby="real">
+          <div>
+            <h2 id="real" className="display">
+              And for real
+            </h2>
+            <p>
+              Then we asked a real model. Each of 1,000 agents read a piece of
+              Gambit&apos;s own code with a tool, up to 60 lines, and said in
+              one line what it does.
+            </p>
+          </div>
+          <div>
+            <RealRun />
+            <p className="fine">
+              These were tiny tasks on a very fast host, so do not expect this
+              from real work. Gambit {NEW} on Windows, with
+              deepseek/deepseek-v4.1-flash-1214:nitro through OpenRouter, on 279
+              files. The check was a script: does the answer name something that
+              is really in the file? It does not say that the whole answer is
+              right.
             </p>
           </div>
         </section>

@@ -2,6 +2,8 @@ import {
   agentsOf,
   axisFor,
   measured,
+  NEW,
+  OLD,
   peakOf,
   secondsOf,
   type Run,
@@ -10,9 +12,6 @@ import {
 import { Chart, type Line } from "./chart"
 import { Stamp } from "./ink"
 import { Tabs } from "./tabs"
-
-const NEW = "0.27"
-const OLD = "0.25"
 
 /** Points of a run: time and finished agents, or time and memory. */
 const line = (

@@ -1,8 +1,8 @@
-import { measured } from "@/lib/measured"
+import { measured, NEW, OLD } from "@/lib/measured"
 
 const { new: now, old: before } = measured.start
 
-/** Gambit 0.27.0 in Blood against 0.25.0 in TypeScript, on Linux x64. Bars are drawn to scale. */
+/** Gambit in Blood against Gambit in TypeScript, on Linux x64. Bars are drawn to scale. */
 const ROWS = [
   { what: "First screen", key: "screen_ms", unit: "ms", digits: 1 },
   { what: "gambit --version", key: "version_ms", unit: "ms", digits: 1 },
@@ -19,16 +19,16 @@ export function Bench() {
     <div
       className="bench"
       role="table"
-      aria-label="Gambit 0.27.0 in Blood against 0.25.0 in TypeScript"
+      aria-label={`Gambit ${NEW} in Blood against ${OLD} in TypeScript`}
     >
       <div role="row" className="bench-head">
         <span role="columnheader">less is better</span>
         <span role="columnheader" className="bench-scale">
-          0.25 (100%)
+          {OLD} (100%)
         </span>
         <span role="columnheader">gain</span>
-        <span role="columnheader">0.27</span>
-        <span role="columnheader">0.25</span>
+        <span role="columnheader">{NEW}</span>
+        <span role="columnheader">{OLD}</span>
       </div>
       {ROWS.map(({ what, key, unit, digits }) => (
         <div role="row" key={what}>

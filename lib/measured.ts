@@ -1,10 +1,14 @@
 import measured from "@/public/measurements.json"
 
 /**
- * What scripts/measure/measure.py found, 0.27 as `new` and 0.25 as `old`. Every figure of speed and
+ * What scripts/measure/measure.py found, NEW as `new` and OLD as `old`. Every figure of speed and
  * memory on the site comes from here, so that they always fit each other and the last measurement.
  */
 export { measured }
+
+/** The versions that were measured. Change them together with the file. */
+export const NEW = "0.27.1"
+export const OLD = "0.25"
 
 export type Run = (typeof measured)["new"]
 
