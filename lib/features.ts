@@ -16,6 +16,8 @@ const guide = from("using-gambit")
 const agents = from("agents")
 const review = from("review")
 const rules = from("permissions")
+const sandbox = from("sandbox")
+const moving = from("import")
 const config = from("configuration")
 const skills = from("skills")
 const hooks = from("hooks")
@@ -40,14 +42,10 @@ export const wall: { title: string; features: Feature[] }[] = [
         "A shared task list, and members that talk",
         "agent-teams"
       ),
-      agents(
-        "/swarm",
-        "As many agents as the job takes",
-        "swarms"
-      ),
+      agents("/swarm", "As many agents as the job takes", "swarms"),
       agents(
         "64 at work",
-        "The most at one time, 16 unless you say so",
+        "The most in a batch or workflow, 16 unless you say so",
         batches
       ),
       agents(
@@ -119,7 +117,17 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Tests, builds and servers run on the side",
         "several-jobs-at-once"
       ),
-      rules("Plan mode", "Looks around, then hands you a plan"),
+      guide(
+        "/side",
+        "Ask something else while the work goes on",
+        "side-conversations"
+      ),
+      guide(
+        "Programs that ask",
+        "It types into a debugger, or answers npm init",
+        "programs-that-ask-for-something"
+      ),
+      rules("Plan mode", "Looks around, then hands you a plan", "modes"),
       guide("Todo list", "See the steps and where it is", "what-you-see"),
       guide(
         "Good questions",
@@ -143,6 +151,16 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Fork",
         "Try another way in a copy of the conversation",
         "commands"
+      ),
+      guide(
+        "/recap",
+        "What was asked, what is done and what is open",
+        "titles-recaps-and-exports"
+      ),
+      guide(
+        "/export",
+        "The conversation as Markdown, with its diffs",
+        "titles-recaps-and-exports"
       ),
       guide("Memory", "Remembers you, your wishes and the project", "memory"),
       guide(
@@ -215,7 +233,7 @@ export const wall: { title: string; features: Feature[] }[] = [
   {
     title: "Control",
     features: [
-      rules("Four modes", "Normal, Accept edits, Plan, Auto"),
+      rules("Four modes", "Normal, Accept edits, Plan, Auto", "modes"),
       rules(
         "Allow, ask, deny",
         "For commands, files, sites, tools and agents",
@@ -233,9 +251,23 @@ export const wall: { title: string; features: Feature[] }[] = [
       ),
       rules("Always allow", "Press A, and see the exact rule first", "rules"),
       rules("Team rules", "Commit them, and the whole team has them", "rules"),
+      rules(
+        "Auto-review",
+        "A model clears the harmless calls, when you turn it on",
+        "auto-review"
+      ),
+      sandbox(
+        "Sandbox",
+        "Commands write only in your project. For Linux, off at first"
+      ),
+      sandbox(
+        "No network",
+        "Sandboxed commands stay offline unless you say so",
+        "what-a-command-may-do"
+      ),
       hooks("Hooks", "Your commands before and after its own"),
       hooks("19 events", "From SessionStart to PostConnect", "events"),
-      hooks("Claude Code hooks", "Same format, copy them over"),
+      hooks("Claude Code hooks", "Same format, and /import brings them"),
       hooks(
         "Swap the model",
         "Choose another one for a single request",
@@ -255,7 +287,17 @@ export const wall: { title: string; features: Feature[] }[] = [
         "providers"
       ),
       config("Z.AI Coding Plan", "Works with the plan, too", "providers"),
-      config("LM Studio", "Models on your own computer, no key", "providers"),
+      config("Amazon Bedrock", "With a Bedrock or AWS key", "amazon-bedrock"),
+      config(
+        "Ollama",
+        "Models on your own computer, no key",
+        "models-on-your-own-computer"
+      ),
+      config(
+        "LM Studio",
+        "Models on your own computer, too",
+        "models-on-your-own-computer"
+      ),
       guide("Cost in view", "By conversation, agent and model", "costs"),
       guide("Spending limit", "Everything waits until you decide", "costs"),
       guide("/context", "What fills the window, and what to drop", "context"),
@@ -290,7 +332,16 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Ask Gambit how Gambit works",
         "where-they-are-found"
       ),
+      moving(
+        "/import",
+        "Brings servers, commands, rules and chats from Claude Code"
+      ),
       mcp("MCP servers", "Programs on your computer, or over HTTP"),
+      mcp(
+        "Sign in to servers",
+        "In the browser, with /mcp login",
+        "signing-in"
+      ),
       mcp(
         "Tools on demand",
         "Big servers do not fill every request",
@@ -299,7 +350,7 @@ export const wall: { title: string; features: Feature[] }[] = [
       mcp(
         "Long MCP tasks",
         "Waits for them, and can cancel them",
-        "tasks-extension"
+        "protocol-support"
       ),
       mcp(
         "Hide a tool",
@@ -322,10 +373,11 @@ export const wall: { title: string; features: Feature[] }[] = [
         "what-you-see"
       ),
       guide("Sidebar", "Todos, files, jobs and cost", "what-you-see"),
+      guide("Paste a picture", "Or drop a file on the terminal", "images"),
       guide(
-        "Paste a picture",
-        "Or drop a file on the terminal",
-        "what-you-see"
+        "Sharp images",
+        "With Kitty graphics or Sixel, when you ask for them",
+        "images"
       ),
       guide("Long pastes", "Fold into one piece you can move", "what-you-see"),
       guide(

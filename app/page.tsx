@@ -60,6 +60,12 @@ const LOOKS = [
     alt: "Three agents at work, and what the first one is doing",
   },
   {
+    id: "side",
+    label: "On the side",
+    name: "side.png",
+    alt: "A question asked beside the conversation, and its answer, while the main work goes on",
+  },
+  {
     id: "changes",
     label: "Changes",
     name: "changes.png",
@@ -237,7 +243,7 @@ export default function Home() {
               {featureCount} things it can do
             </h2>
             <p className="lead">
-              All of this is in one program of about 13&nbsp;MB. Pick one to
+              All of this is in one program of less than 20&nbsp;MB. Pick one to
               read how it works.
             </p>
           </div>
@@ -268,7 +274,9 @@ export default function Home() {
               starts in Auto mode: it edits files and runs commands without
               asking.{" "}
               <Link href="/docs/permissions">Other modes and rules</Link> hold
-              it back. They are guard rails, not a sandbox.
+              it back. They are guard rails. On Linux, a{" "}
+              <Link href="/docs/sandbox">sandbox</Link> can also confine what
+              commands do, once you turn it on.
             </li>
             <li>
               <b>Blood is a young language.</b> Nobody has audited its
