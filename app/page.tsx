@@ -12,8 +12,8 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Tabs } from "@/components/tabs"
 import { featureCount, wall } from "@/lib/features"
+import { FIRST_SCREEN, measured, peakOf, TIMES_SOONER } from "@/lib/measured"
 import { KNIGHT_HEIGHT, KNIGHT_WIDTH, knightDots } from "@/lib/knight"
-import measured from "@/public/measurements.json"
 import { BLOOD_URL, REPO_URL, VERSION } from "@/lib/site"
 
 /** The new way and the old one, for the knight. */
@@ -76,14 +76,15 @@ export default function Home() {
               Thousands <br />
               of agents. <br />
               <span className="whitespace-nowrap text-red">
-                Starts in 1.5 ms.
+                Starts in {FIRST_SCREEN} ms.
               </span>
             </h1>
             <p className="lead">
               Gambit is a coding agent for the terminal. It is written in Blood,
               a language that compiles to <Stamp>native code</Stamp> and has no
               garbage collector. So it is on your screen at once and has room
-              for a crowd: <Stamp>1,000 agents</Stamp> in 62 MB of memory.
+              for a crowd: <Stamp>1,000 agents</Stamp> in {peakOf(measured.new)}{" "}
+              MB of memory.
             </p>
             <Install />
             <p className="hero-links">
@@ -106,8 +107,8 @@ export default function Home() {
               Close to the machine
             </h2>
             <p>
-              Gambit is on your screen <Stamp>about 100 times</Stamp> faster
-              than it used to be.
+              Gambit is on your screen <Stamp>about {TIMES_SOONER} times</Stamp>{" "}
+              sooner than it used to be.
             </p>
             <p>
               Gambit used to be TypeScript. Version 0.27 is a complete rewrite
@@ -119,9 +120,9 @@ export default function Home() {
           <div>
             <Bench />
             <p className="fine">
-              Release programs on Linux x64 (WSL2, 32 threads). Times are the
-              median of 7 and 12 starts. On other systems 0.27 takes 11 to 14 MB
-              on disk, and 0.25 took 149 to 180.
+              Release programs on Linux x64 (WSL2, 32 threads). The middle one
+              of 41 starts each, with a short rest between them. On other
+              systems 0.27 takes 11 to 14 MB on disk, and 0.25 took 149 to 180.
             </p>
           </div>
         </section>

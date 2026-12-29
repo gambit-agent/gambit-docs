@@ -1,10 +1,18 @@
+import { measured } from "@/lib/measured"
+
+const { new: now, old: before } = measured.start
+
 /** Gambit 0.27.0 in Blood against 0.25.0 in TypeScript, on Linux x64. Bars are drawn to scale. */
 const ROWS = [
-  { what: "First screen", now: 1.5, before: 149, unit: "ms", times: "100×" },
-  { what: "gambit --version", now: 0.9, before: 99, unit: "ms", times: "110×" },
-  { what: "Memory at start", now: 13, before: 76, unit: "MB", times: "5.8×" },
-  { what: "Size on disk", now: 13, before: 180, unit: "MB", times: "13×" },
-]
+  { what: "First screen", key: "screen_ms", unit: "ms", digits: 1 },
+  { what: "gambit --version", key: "version_ms", unit: "ms", digits: 1 },
+  { what: "Memory at start", key: "memory_mb", unit: "MB", digits: 0 },
+  { what: "Size on disk", key: "size_mb", unit: "MB", digits: 0 },
+] as const
+
+/** Rounded down, so that the page never promises more than was measured. */
+const times = (ratio: number) =>
+  ratio < 10 ? Math.floor(ratio * 10) / 10 : Math.floor(ratio)
 
 export function Bench() {
   return (
@@ -22,20 +30,20 @@ export function Bench() {
         <span role="columnheader">0.27</span>
         <span role="columnheader">0.25</span>
       </div>
-      {ROWS.map(({ what, now, before, unit, times }) => (
+      {ROWS.map(({ what, key, unit, digits }) => (
         <div role="row" key={what}>
           <span role="rowheader">{what}</span>
           <span aria-hidden className="bench-bar">
-            <i style={{ width: `${(now / before) * 100}%` }} />
+            <i style={{ width: `${(now[key] / before[key]) * 100}%` }} />
           </span>
           <span role="cell" className="text-link">
-            {times}
+            {times(before[key] / now[key])}×
           </span>
           <span role="cell">
-            {now} {unit}
+            {now[key].toFixed(digits)} {unit}
           </span>
           <span role="cell" className="text-mute">
-            {before} {unit}
+            {before[key].toFixed(0)} {unit}
           </span>
         </div>
       ))}

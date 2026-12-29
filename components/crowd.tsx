@@ -1,4 +1,8 @@
 /** Agents drawn one dot each, all at the same size, so that the rows can be compared by eye. */
+import { agentsOf, measured, peakOf, secondsOf } from "@/lib/measured"
+
+const { new: workflow, session } = measured
+
 const COLUMNS = 100
 const RUNS = [
   {
@@ -18,14 +22,14 @@ const RUNS = [
     size: 4.2,
     name: "A workflow",
     text: "Up to 1,000 agents in steps, 16 at once by default and 64 at most.",
-    measured: "62 MB of memory at peak with 1,000 agents, 64 at once",
+    measured: `${peakOf(workflow)} MB of memory at peak with 1,000 agents, ${workflow.at_once} at once`,
   },
   {
     count: 3000,
     size: 5.6,
     name: "A session",
     text: "Workflows run side by side. Here are three of 1,000, with 192 agents at work at once.",
-    measured: "172 MB of memory at peak, all 3,000 done in 10 seconds",
+    measured: `${peakOf(session)} MB of memory at peak, all ${agentsOf(session).toLocaleString("en")} done in ${Math.round(secondsOf(session))} seconds`,
   },
 ]
 
