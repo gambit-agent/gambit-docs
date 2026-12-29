@@ -15,7 +15,13 @@ const RUNS = [
     count: 50,
     size: 3,
     name: "A batch",
-    text: "Up to 50 like tasks, 8 at once unless you say otherwise.",
+    text: "Up to 50 different tasks, 16 at once, or 32 that only read.",
+  },
+  {
+    count: 1000,
+    size: 4.2,
+    name: "A list",
+    text: "Ask for something about every file. Each gets an agent of its own, up to 1,000, and you get the finished list.",
   },
   {
     count: 1000,
