@@ -42,8 +42,8 @@ export const wall: { title: string; features: Feature[] }[] = [
       ),
       agents(
         "/swarm",
-        "Three explorers look before a fix",
-        "a-look-from-three-sides"
+        "As many agents as the job takes",
+        "swarms"
       ),
       agents(
         "64 at work",

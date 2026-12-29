@@ -193,9 +193,9 @@ export default function Home() {
               Bring a crowd
             </h2>
             <p>
-              One agent on the side, a team that shares a task list, or a
-              workflow that goes through every module you have. You keep talking
-              to Gambit while they work.
+              One agent on the side, a workflow that goes through every module
+              you have, or a swarm that grows until the job is done. You keep
+              talking to Gambit while they work.
             </p>
             <p>
               <Link href="/docs/agents">How agents work</Link>
@@ -205,7 +205,7 @@ export default function Home() {
             <Crowd />
             <p className="fine">
               Every dot is one agent. Measured with a simulated model that
-              answers after half a second, so the figures show what Gambit
+              answers within half a second, so the figures show what Gambit
               itself needs, not how fast a real provider is.
             </p>
           </div>
