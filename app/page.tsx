@@ -6,14 +6,37 @@ import { Crowd } from "@/components/crowd"
 import { DemoVideo } from "@/components/demo-video"
 import { Stamp } from "@/components/ink"
 import { Install } from "@/components/install"
-import { Knight } from "@/components/knight"
+import { Knight, type Replay } from "@/components/knight"
 import { Shot } from "@/components/shot"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Tabs } from "@/components/tabs"
 import { featureCount, wall } from "@/lib/features"
 import { KNIGHT_HEIGHT, KNIGHT_WIDTH, knightDots } from "@/lib/knight"
+import measured from "@/public/measurements.json"
 import { BLOOD_URL, REPO_URL, VERSION } from "@/lib/site"
+
+/** The new way and the old one, for the knight. */
+const REPLAYS: Replay[] = [
+  {
+    id: "new",
+    name: "0.27 Blood",
+    color: "#e8324c",
+    glow: ["#ffe1dc", "#ffa9ad", "#ff6b7a"],
+    run: measured.instant.new,
+  },
+  {
+    id: "old",
+    name: "0.25 TypeScript",
+    color: "#9a9791",
+    glow: ["#f3efe6", "#d8d4cc", "#b8b4ad"],
+    run: measured.instant.old,
+  },
+].map(({ run, ...more }) => ({
+  ...more,
+  atOnce: run.at_once,
+  points: run.points.map(([seconds, agents]) => [seconds, agents]),
+}))
 
 const LOOKS = [
   {
@@ -73,6 +96,7 @@ export default function Home() {
             dots={knightDots()}
             width={KNIGHT_WIDTH}
             height={KNIGHT_HEIGHT}
+            replays={REPLAYS}
           />
         </section>
 

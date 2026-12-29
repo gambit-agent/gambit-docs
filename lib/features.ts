@@ -347,6 +347,11 @@ export const wall: { title: string; features: Feature[] }[] = [
       editors("Zed", "And other editors that speak ACP", "configure-zed"),
       pulls("GitHub Actions", "One workflow file to add", "set-it-up"),
       install("Linux, macOS, Windows", "And WSL"),
+      install(
+        "Homebrew and Scoop",
+        "One command, and updates like your other programs",
+        "package-managers"
+      ),
       install("x64 and arm64", "Also Linux with musl", "update"),
       install(
         "gambit update",

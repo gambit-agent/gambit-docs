@@ -142,6 +142,14 @@
     scrollbar-width: none;
     padding-bottom: 6px;
   }
+  /* Tabs that do not fit go to a second row, where nobody has to look for them. */
+  @media (width < 40rem) {
+    .tabs {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+      overflow-x: visible;
+    }
+  }
   .tabs button {
     position: relative;
     flex: none;
@@ -295,10 +303,30 @@
     color: var(--color-mute);
     font-size: 0.84rem;
   }
+  .knight-clock {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .knight-clock > span {
+    min-width: 8.6rem;
+    font-family: var(--font-display);
+    font-size: 3.4rem;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+  .knight-clock small {
+    font-size: inherit;
+  }
+  .knight-clock b {
+    color: var(--color-text);
+  }
   .knight-controls {
     display: flex;
-    gap: 1.2rem;
-    margin-top: 0.3rem;
+    flex-wrap: wrap;
+    gap: 0 1.2rem;
+    margin-block: 0.4rem 0.6rem;
   }
   .knight-controls button {
     min-height: 2.5rem;

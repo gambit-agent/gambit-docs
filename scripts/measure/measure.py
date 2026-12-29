@@ -1,9 +1,13 @@
 """Measures two release programs of Gambit against each other on Linux, for the charts of the start page.
 
-    python3 measure.py NEW OLD OUT.json
+    python3 measure.py NEW OLD OUT.json [starts] [waiting] [instant]
 
 NEW and OLD are the programs, such as gambit-linux-x64 of 0.27.0 and 0.25.0. Each run has a home folder of
-its own and talks to model.py instead of a provider. Takes about a minute.
+its own and talks to model.py instead of a provider. Without names of parts, all are measured:
+
+starts   how often the program can be opened within a second
+waiting  1,000 agents, and 3,000, when the model takes half a second to answer
+instant  1,000 agents when the model answers at once, so that only the work of Gambit is left
 """
 import fcntl
 import json
@@ -104,9 +108,9 @@ def memory_of(pid):
     return total
 
 
-def run_agents(path, workflows, at_once, port):
+def run_agents(path, workflows, at_once, port, answer_seconds=0.5):
     """Points of [seconds, agents finished, memory in MB] while workflows of 1,000 agents run."""
-    model = subprocess.Popen([sys.executable, "-I", os.path.join(HERE, "model.py"), str(port)])
+    model = subprocess.Popen([sys.executable, "-I", os.path.join(HERE, "model.py"), str(port), str(answer_seconds)])
     try:
         time.sleep(0.6)
         with Program(path) as program:
@@ -124,7 +128,9 @@ def run_agents(path, workflows, at_once, port):
         model.kill()
         model.wait()
     answered = [at - began for at in stats["answered"]]
-    if process.returncode or len(answered) != workflows * 1000 or stats["most_working"] != workflows * at_once:
+    # Agents that are answered at once are hardly ever all at work in the same moment.
+    too_few = answer_seconds > 0 and stats["most_working"] != workflows * at_once
+    if process.returncode or len(answered) != workflows * 1000 or too_few:
         raise RuntimeError(f"incomplete run: {process.returncode}, {len(answered)}, {stats['most_working']}")
     memory = [sample for sample in memory if sample[1] > 0]
     end = memory[-1][0]
@@ -133,25 +139,44 @@ def run_agents(path, workflows, at_once, port):
         at, before = end * i / POINTS, end * (i - 1) / POINTS
         # The most since the last point, so that no peak gets lost.
         most = max((mb for t, mb in memory if before < t <= at), default=0)
-        points.append([round(at, 2), sum(t <= at for t in answered), round(most, 1)])
+        points.append([round(at, 3), sum(t <= at for t in answered), round(most, 1)])
     return {"at_once": workflows * at_once, "points": points}
 
 
+def finished_at(run):
+    points = run["points"]
+    return next(at for at, agents, _ in points if agents == points[-1][1])
+
+
+def instant(path, at_once, runs):
+    """The middle one of an odd number of runs."""
+    return sorted((run_agents(path, 1, at_once, 18403, 0) for _ in range(runs)), key=finished_at)[runs // 2]
+
+
 def main():
-    new, old, out = sys.argv[1:]
-    result = {"starts": {"new": starts_in_a_second(new), "old": starts_in_a_second(old)}}
-    # 0.25 mostly waits for half a minute, so the others run beside it on a computer with cores to spare.
-    beside = threading.Thread(target=lambda: result.update(old=run_agents(old, 1, 16, 18402)))
-    beside.start()
-    result["new"] = run_agents(new, 1, 64, 18401)
-    result["session"] = run_agents(new, 3, 64, 18401)
-    beside.join()
+    new, old, out, *parts = sys.argv[1:]
+    parts = parts or ["starts", "waiting", "instant"]
+    result = {}
+    if os.path.exists(out):
+        with open(out) as file:
+            result = json.load(file)
+    if "starts" in parts:
+        result["starts"] = {"new": starts_in_a_second(new), "old": starts_in_a_second(old)}
+    if "waiting" in parts:
+        # 0.25 mostly waits for half a minute, so the others run beside it on a computer with cores to spare.
+        beside = threading.Thread(target=lambda: result.update(old=run_agents(old, 1, 16, 18402)))
+        beside.start()
+        result["new"] = run_agents(new, 1, 64, 18401)
+        result["session"] = run_agents(new, 3, 64, 18401)
+        beside.join()
+    if "instant" in parts:
+        result["instant"] = {"new": instant(new, 64, 9), "old": instant(old, 16, 3)}
     with open(out, "w") as file:
         json.dump(result, file, separators=(",", ":"))
-    for name in ("new", "old", "session"):
-        points = result[name]["points"]
-        print(name, points[-1], "peak", max(p[2] for p in points), "MB")
-    print("starts", result["starts"]["new"][-1][1], "against", result["starts"]["old"][-1][1])
+    runs = {name: result[name] for name in ("new", "old", "session") if name in result}
+    runs.update({f"instant {name}": run for name, run in result.get("instant", {}).items()})
+    for name, run in runs.items():
+        print(name, "done after", finished_at(run), "s, peak", max(p[2] for p in run["points"]), "MB")
 
 
 main()
