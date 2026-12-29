@@ -34,7 +34,7 @@ export const wall: { title: string; features: Feature[] }[] = [
     title: "Agents",
     features: [
       agents("Workflows", "Up to 1,000 agents in steps", batches),
-      agents("Batches", "Up to 50 like tasks in one go", batches),
+      agents("Batches", "An agent for each file, up to 1,000", batches),
       agents(
         "Teams",
         "A shared task list, and members that talk",

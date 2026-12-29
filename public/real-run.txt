@@ -1,0 +1,1000 @@
+`pieces/0000-accounts-catalog-1.blood` - Caches provider model lists daily in ~/.gambit/cache - `LIST_LIFE_MS`
+`pieces/0001-accounts-catalog-41.blood` - Caches and refreshes a provider's model list, falling back to saved models - `Keys.known_models`
+`pieces/0002-accounts-catalog-81.blood` - Normalizes model IDs and matches models ignoring dates and route prefixes - `plain_name`
+`pieces/0003-accounts-catalog-121.blood` - Determines a model's context window from local override, catalog entry, twin, or default - `Keys.window`
+`pieces/0004-accounts-lib-1.blood` - Defines credential and key-lookup types for reading provider keys and logins - `Credential`
+`pieces/0005-accounts-lib-41.blood` - Stores, reads, connects and disconnects provider credentials in config settings. - `Keys.connect`
+`pieces/0006-accounts-lib-81.blood` - Builds provider credentials, access settings, and detects whether a provider is connected. - `typed_credential`
+`pieces/0007-accounts-lib_tests-1.blood` - Tests check key precedence, token parsing, connection state, config preservation - `Credential`
+`pieces/0008-accounts-lib_tests-41.blood` - Tests device sign-in polling and login renewal through fake HTTP server - `sign_in`
+`pieces/0009-accounts-lib_tests-81.blood` - Tests codex login file reading/saving and model context window and price lookups. - `save_codex`
+`pieces/0010-accounts-login-41.blood` - OAuth token fields; parses numbers; posts to issuer and returns status and body. - `number_in`
+`pieces/0011-accounts-login-81.blood` - Closes HTTP stream, encodes form bodies, starts OpenAI device-code sign-in - `begin_sign_in`
+`pieces/0012-accounts-login-121.blood` - Builds device sign-in state and polls for approved ChatGPT login - `SignIn.poll`
+`pieces/0013-accounts-login-201.blood` - Checks ChatGPT credential validity and resolves account id for login access - `is_good`
+`pieces/0014-accounts-login-241.blood` - Renews an expired ChatGPT login via the OAuth refresh token and guards it with a lock - `renew`
+`pieces/0015-accounts-login-281.blood` - Renews ChatGPT login credential under lock and reads codex tokens from file - `read_codex`
+`pieces/0016-accounts-login-361.blood` - Loads Codex login credentials from file, renews them if expired, returns login access - `renew_codex`
+`pieces/0017-accounts-package-1.blood` - Manifest declaring the gambit.accounts package, its capabilities and dependencies - `Package`
+`pieces/0018-acp-desk-1.blood` - Shared types and constants for the editor-reading task and its conversations - `LOOK_AGAIN_NS`
+`pieces/0019-acp-desk-81.blood` - Sends ACP session update notifications to the editor and waits for JSON-RPC replies - `Desk.tell`
+`pieces/0020-acp-desk-121.blood` - Handles waiting replies, setup config, and prompting in Desk - `Desk.take_reply`
+`pieces/0021-acp-desk-161.blood` - Manages desk conversation entries: claim prompts, await next, finish, stop, ending checks - `Desk.next`
+`pieces/0022-acp-desk_tests-1.blood` - Tests ACP desk handles one prompt per session through stop, finish, close - `Desk`
+`pieces/0023-acp-desk_tests-41.blood` - Tests reply matching and stopping a pending ask, then checks waiting queue is empty - `take_reply`
+`pieces/0024-acp-editor-1.blood` - Decides whether a tool call may run, asking the user when rules are unclear. - `judge_call`
+`pieces/0025-acp-editor-81.blood` - Handles user questions and answers from agents in editor sessions - `consult_user`
+`pieces/0026-acp-editor-121.blood` - Defines Editor layer rendering agent turn events and sending desk updates - `show`
+`pieces/0027-acp-editor-161.blood` - Handles notification variants and exposes methods delegating to session helpers - `judge_call`
+`pieces/0028-acp-mapping-41.blood` - Converts ACP prompt content blocks into text, typed text and pictures, and maps tool kinds to icons - `kind_of`
+`pieces/0029-acp-mapping-81.blood` - Maps agent tool calls into ACP session events like diffs, progress, plans, and model lookups - `ToolBegun`
+`pieces/0030-acp-mapping-121.blood` - Builds conversation config options (model, permission mode, reasoning effort) and available command descriptors. - `options_of`
+`pieces/0031-acp-mapping_tests-1.blood` - Tests ACP prompt reading, error messages, and model-name matching. - `read_prompt`
+`pieces/0032-acp-mapping_tests-41.blood` - Tests ACP call-to-event mapping, clipping, settings options, and commands - `plan_of`
+`pieces/0033-acp-package-1.blood` - Declares gambit.acp package manifest: capabilities and dependencies. - `Package`
+`pieces/0034-acp-serve-41.blood` - Handles slash-command model listing, selection and lookup - `choose_model`
+`pieces/0035-acp-serve-81.blood` - Resets conversation on forget, notifies hooks on leave, begins prompt execution - `forget`
+`pieces/0036-acp-serve-121.blood` - Handles ACP serve slash commands such as /help, /model, and /clear for a session - `gambit.launch.split_word`
+`pieces/0037-acp-serve-201.blood` - Runs agent turns for prompts in a conversation loop until closed - `run_prompt`
+`pieces/0038-acp-serve-241.blood` - Runs a conversation room: sets up state, queues, bells, MCP hub and language servers. - `host_room`
+`pieces/0039-acp-serve-281.blood` - Fork agent and LSP servers, run work, then join and release resources - `gambit.lsp.Hub`
+`pieces/0040-acp-serve-361.blood` - Lists ACP sessions and applies session options such as model - `list_sessions`
+`pieces/0041-acp-serve-401.blood` - Dispatches JSON-RPC requests (initialize, session new/resume/list) to the desk - `answer_request`
+`pieces/0042-acp-serve-441.blood` - Handles session close, config option, and prompt requests - `take_message`
+`pieces/0043-acp-serve-521.blood` - Reads lines, spawns room tasks, refuses oversized messages, joins tasks - `take_message`
+`pieces/0044-acp-wire-1.blood` - Defines structs for editor-sent ACP protocol version 1 request messages. - `Workspace`
+`pieces/0045-acp-wire-41.blood` - Defines JSON-serializable structs for ACP prompt blocks, resources, permissions, and hellos. - `PromptBlock`
+`pieces/0046-acp-wire-121.blood` - Defines JSON-serializable ACP wire structs for config, sessions, updates, content - `SessionInfo`
+`pieces/0047-acp-wire-161.blood` - Defines ACP wire JSON structs for tool content and tool call updates. - `ToolContent`
+`pieces/0048-acp-wire-201.blood` - Defines serializable ACP session-update structs: plan, usage, cost, and available commands - `PlanUpdate`
+`pieces/0049-agent-board-1.blood` - Defines task kinds, statuses, and limits for background work - `TaskKind`
+`pieces/0050-agent-board-41.blood` - Defines task status helpers and the Task struct describing a piece of work. - `TaskStatus.is_over`
+`pieces/0051-agent-board-81.blood` - Defines agent message enum and assignment struct - `AgentWork`
+`pieces/0052-agent-board-161.blood` - Defines board state type and trailing entry fields for mail, waiting, and cost. - `BoardState`
+`pieces/0053-agent-board-201.blood` - Defines agent board state, shared MCP/LSP hubs, and news records - `BoardState`
+`pieces/0054-agent-board-241.blood` - Defines agent tool-call ask and response types; binary-searches board entries. - `find_number`
+`pieces/0055-agent-board-321.blood` - Looks up a board task and its output, and stops a task with all descendants. - `Board.stop`
+`pieces/0056-agent-board-361.blood` - Stops board tasks, posts letters to agents or conversation, returns unread user mail - `Board.stop_all`
+`pieces/0057-agent-board-401.blood` - Reads or checks an agent's or board's mail letters - `Board.take`
+`pieces/0058-agent-board-481.blood` - Counts, detaches, forgets, pauses, and reopens tasks on an agent board - `LOOK_AGAIN_NS`
+`pieces/0059-agent-board-521.blood` - Writes to agents as user, reopening finished ones by resetting state, queueing - `Board.write_to`
+`pieces/0060-agent-board-561.blood` - Formats background task report and finishes board entries, starting next waiting task - `Board.finish`
+`pieces/0061-agent-board-641.blood` - Decides which queued work may begin now, respecting agent batch width limits and scribe - `take_place`
+`pieces/0062-agent-board-681.blood` - Writes waiting agents to disk, retries them; resets stale cost-save timers - `write_waiting`
+`pieces/0063-agent-board-721.blood` - Schedules queued agent-board work and handles agent questions and answers - `next_in_line`
+`pieces/0064-agent-board-801.blood` - Updates board entries' progress, usage, output, and stows shared prompt text. - `Board.note_progress`
+`pieces/0065-agent-board-841.blood` - Reads a board entry's work with current prompts, and stows agents' memory - `AWAKE`
+`pieces/0066-agent-board-881.blood` - Formats a Letter into the text a model reads - `letter_text`
+`pieces/0067-agent-board_tests-41.blood` - Tests agent board mail delivery to callers and followers - `with_board`
+`pieces/0068-agent-board_tests-81.blood` - Tests stopping cancelling dependent tasks silently and bounded batch concurrency waits - `TaskStatus.Cancelled`
+`pieces/0069-agent-board_tests-121.blood` - Tests agent board place ordering, stopping, prompt deduplication, and result shortening - `report_of`
+`pieces/0070-agent-cost-1.blood` - Records each request's cost and blocks spending past the configured limit - `LIMIT_QUESTION`
+`pieces/0071-agent-cost-41.blood` - Checks spending limit, asks frontend via tool call, returns stop message if declined - `LIMIT_QUESTION`
+`pieces/0072-agent-delegate-1.blood` - Defines isolation enum, agent spawn args, and batch/output limits - `SpawnAgentArgs`
+`pieces/0073-agent-delegate-81.blood` - Defines wait tool arguments, task summary, and delegation tool definitions - `WaitArgs`
+`pieces/0074-agent-delegate-121.blood` - Builds delegation tool definitions gated by depth; checks delegation names, reports interrupts. - `is_delegation`
+`pieces/0075-agent-delegate-161.blood` - Builds task summaries, generates task IDs, and waits for tasks - `TaskSummary`
+`pieces/0076-agent-delegate-241.blood` - Validates delegation config and builds an agent Task and work - `prepare_with`
+`pieces/0077-agent-delegate-281.blood` - Builds an agent task record and starts a delegated agent on the board. - `start_agent`
+`pieces/0078-agent-delegate-321.blood` - Spawns an agent task and waits for or reports its answer - `spawn_agent`
+`pieces/0079-agent-delegate-401.blood` - Waits for spawned agents, handling background, stop and interrupt results - `known_task`
+`pieces/0080-agent-delegate-441.blood` - Validates ownership and delivers a message to a running agent task - `CANCELLED_RESULT`
+`pieces/0081-agent-delegate-481.blood` - Reports task wait status and output, and starts shell commands on the board - `read_output`
+`pieces/0082-agent-delegate-561.blood` - Dispatches bash and agent delegation tools to handlers, returning results - `run_team_tool`
+`pieces/0083-agent-demand-1.blood` - Defines lazy tool-discovery argument structs, limits, and token-weight helpers for finding tools - `FindToolsArgs`
+`pieces/0084-agent-demand-41.blood` - Splits tools into directly sent and name-only lists by weight - `split_tools`
+`pieces/0085-agent-demand-121.blood` - Ranks tools by query words found in name and description - `search_tools`
+`pieces/0086-agent-demand-161.blood` - Resolves tools by name, finds similar tools, and describes unknown tools - `find_tools`
+`pieces/0087-agent-demand-201.blood` - Formats tool search results into bounded text parts with suggestions - `MAX_FOUND`
+`pieces/0088-agent-demand_tests-1.blood` - Tests tool splitting for on-demand servers, naming big servers, tool finding, and useTool unwrapping. - `split_tools`
+`pieces/0089-agent-dispatch-1.blood` - Renders agent progress, relays and archives events, and starts tool-call authorization - `write_down`
+`pieces/0090-agent-dispatch-41.blood` - Builds agent system prompt from role config, skills, and workspace tree - `agent_prompt`
+`pieces/0091-agent-dispatch-121.blood` - Launches a subagent: sets up changes, hooks, prompt, worktree, reports cutoff/error. - `finish_worktree`
+`pieces/0092-agent-dispatch-161.blood` - Runs an agent under a file lock so one Gambit works at a time - `run_locked`
+`pieces/0093-agent-dispatch-201.blood` - Dispatches requests, errands, loops, and saved work items while tracking execution - `carry_out`
+`pieces/0094-agent-dispatch-281.blood` - Dispatches queued board events by forking work, write-wait, and keep-time tasks. - `Board`
+`pieces/0095-agent-drafts-1.blood` - Tracks shared file changes and claims among agents - `Board.claim_files`
+`pieces/0096-agent-drafts-41.blood` - Claims file paths on a board and releases them, waking waiters. - `Board.release_files`
+`pieces/0097-agent-errands-1.blood` - Runs background script tool calls side by side via a dispatcher - `can_run_beside`
+`pieces/0098-agent-errands-41.blood` - Runs tool-call errands concurrently, settling each result on the board - `run_beside`
+`pieces/0099-agent-errands-81.blood` - Collects and removes finished errand results matching given numbers - `plain_failure`
+`pieces/0100-agent-lib-41.blood` - Defines turn events, tool call verdicts, and the frontend and model service interfaces. - `Verdict`
+`pieces/0101-agent-lib-81.blood` - Live model provider step over network; start of the Given struct - `Model.Live`
+`pieces/0102-agent-lib-121.blood` - Defines AgentConfig struct holding configuration for one agent run - `AgentConfig`
+`pieces/0103-agent-lib-161.blood` - Defines agent config fields and RunOutcome struct for run results - `RunOutcome`
+`pieces/0104-agent-lib-241.blood` - Runs pre-tool hooks and decides whether a tool call may proceed - `clear_call`
+`pieces/0105-agent-lib-281.blood` - Closes a tool call: runs post-hooks, merges notes, reports changed files - `close_call`
+`pieces/0106-agent-lib-321.blood` - Runs a model's tool call between hooks, routing scripts, plugins, and tools - `run_call`
+`pieces/0107-agent-lib-401.blood` - Runs stop hooks on turn end and reads mail letters for the agent - `read_mail`
+`pieces/0108-agent-lib-441.blood` - Builds offered tools, splits direct and waiting, begins change log, starts run_prompt - `offered_tools`
+`pieces/0109-agent-lib-481.blood` - Initializes an agent run's state, tool list, and opening tool call - `RunOutcome`
+`pieces/0110-agent-lib-561.blood` - Steps the model, records usage and spend, streams output, handles tool calls - `tell_answer`
+`pieces/0111-agent-lib-601.blood` - Handles agent loop reminders, late errors, team mail, and remaining work. - `left_to_do`
+`pieces/0112-agent-lib-641.blood` - Validates answer tool calls, reminds missing fields, and runs tool calls with frontend events - `missing_fields`
+`pieces/0113-agent-lib_tests-1.blood` - Tests extract_tool_preamble accepting one-line preambles and rejecting prose or structure - `extract_tool_preamble`
+`pieces/0114-agent-outside-1.blood` - Defines Outside service and lists web and MCP tools outside workspace - `known_tools`
+`pieces/0115-agent-outside-41.blood` - Builds an agent's outside reach: MCP tools, web tools, and LSP hub - `Reach`
+`pieces/0116-agent-outside-121.blood` - Dispatches tool calls to web search, language server, and MCP handlers. - `ToolResult`
+`pieces/0117-agent-package-1.blood` - Declares the gambit.agent package manifest, version, dependencies, and required capability sets - `Dep`
+`pieces/0118-agent-preamble-1.blood` - Checks whether assistant text has Markdown structure, disqualifying it as a preamble - `is_structured_prefix`
+`pieces/0119-agent-repeat-1.blood` - Defines loop scheduling types, tick constants, and the schedule tool definition - `TICK_NS`
+`pieces/0120-agent-repeat-41.blood` - Reads the clock and updates, ends, or announces loops on a board. - `clock_now`
+`pieces/0121-agent-repeat-81.blood` - Shows board loops, pending notices, mode state, check helper - `run_check`
+`pieces/0122-agent-repeat-161.blood` - Adds a scheduled loop to the board after validating prompt and limits - `add_loop`
+`pieces/0123-agent-repeat-201.blood` - Builds loop tasks and parses, validates and schedules time spans - `span_of`
+`pieces/0124-agent-repeat-241.blood` - Bounds a scheduled loop's start time and adds it as a task - `take_due`
+`pieces/0125-agent-repeat-321.blood` - Emits stop or fire ticks for loop entries, and detects whether another Gambit took over. - `keep_time`
+`pieces/0126-agent-repeat-361.blood` - Handles Stop and Fire ticks, cancelling tasks or advancing loops - `allow_check`
+`pieces/0127-agent-repeat-401.blood` - Decides whether a loop's bash check is allowed, asking permission if needed - `step_loop`
+`pieces/0128-agent-repeat_tests-1.blood` - Tests scheduled loop prompts: validation, waiting, firing once, and finishing - `fire_all`
+`pieces/0129-agent-repeat_tests-41.blood` - Tests a loop with a check sleeps until change and survives restart - `add_loop`
+`pieces/0130-agent-repeat_tests-81.blood` - Tests that restores and shared-state interruptions manage loop lifecycle and end runs - `with_board`
+`pieces/0131-agent-requests-1.blood` - Describes model request plans and maps turn failures to Claude Code status words - `RequestPlan`
+`pieces/0132-agent-requests-41.blood` - Asks hooks before a model request, applying model, effort, block, and note overrides. - `plan_request`
+`pieces/0133-agent-requests-81.blood` - Runs PostModel and stop-failure hooks with turn usage or error data - `tell_failure`
+`pieces/0134-agent-review-41.blood` - Starts review helpers, waits for them, then collects their results - `review_change`
+`pieces/0135-agent-review-81.blood` - Runs code reviews and fix verification, merging findings and checks - `carry_review`
+`pieces/0136-agent-review-121.blood` - Collects findings from earlier reviews and runs a review as a tool call - `seen_findings`
+`pieces/0137-agent-review-201.blood` - Runs an agent turn with pre-review and fix-checking, joining outcomes - `run_turn`
+`pieces/0138-agent-review_tests-1.blood` - Fake model plus test verifying structured answer collection - `ANSWER_TOOL`
+`pieces/0139-agent-review_tests-41.blood` - Tests that a review reports when nobody waits and fixes are checked once - `ONE_FINDING`
+`pieces/0140-agent-room-41.blood` - Formats task, running-work, and todo lines for the model's context - `Board.running_lines`
+`pieces/0141-agent-room-81.blood` - Assembles context from running tasks, todos, plan; defines summarize to shorten conversations. - `summarize`
+`pieces/0142-agent-room-121.blood` - Runs conversation compaction via model summary, honoring hooks and refusing on blocked/refused plans - `gambit.compaction.compact`
+`pieces/0143-agent-room-201.blood` - Auto-compacts long conversations, warning when hooks block compaction - `CompactOutcome`
+`pieces/0144-agent-room-241.blood` - Compacts conversation immediately and formats the summarized-message saving notice - `compact_now`
+`pieces/0145-agent-saved-1.blood` - Defines agent archive service, no-op layer, and SavedAgent struct for persisted tasks - `SavedAgent`
+`pieces/0146-agent-saved-81.blood` - Builds a saved task record and picks its data directory - `paper_of`
+`pieces/0147-agent-saved-121.blood` - Saves a task's snapshot to JSON and loads tasks from folders - `Board.save`
+`pieces/0148-agent-saved-161.blood` - restores saved tasks and loops to the board, marking cut-off tasks cancelled - `Board.restore`
+`pieces/0149-agent-saved-241.blood` - Takes and formats tasks cut off when a session or board closes - `cut_off_lines`
+`pieces/0150-agent-saved_tests-1.blood` - Tests agents and commands persist and reload after restart. - `kept_task`
+`pieces/0151-agent-saved_tests-41.blood` - Tests restoring saved board tasks, cut-off handling, and resuming an agent task - `saved_tasks`
+`pieces/0152-agent-script-41.blood` - Defines run_plain and helpers to execute one script tool call - `run_plain`
+`pieces/0153-agent-script-81.blood` - Handles script tool calls: store, questions, and dispatching with cost tracking - `ask_front`
+`pieces/0154-agent-script-121.blood` - Builds tool calls, validates them, then runs them in order or in parallel - `can_run_beside`
+`pieces/0155-agent-script-201.blood` - Runs plugin tools and scripts with metered cost tracking - `run_script`
+`pieces/0156-agent-script_tests-1.blood` - Tests script tool calls are gated, shown to user, hidden from model - `runScript`
+`pieces/0157-agent-script_tests-41.blood` - Tests plugin tool gating and hook events, plus ordered batched edits. - `use_plugin`
+`pieces/0158-agent-servers-1.blood` - Runs hooks before and after MCP server connections - `ask_about`
+`pieces/0159-agent-team-1.blood` - Defines data types and arguments for persistent agent teams and their tasks - `MemberArgs`
+`pieces/0160-agent-team-41.blood` - Defines structs and enums describing team tasks and lead and member actions. - `LeadAction`
+`pieces/0161-agent-team-121.blood` - Converts task inputs and looks up teams by session or agent membership - `find_team`
+`pieces/0162-agent-team-161.blood` - Optimistically edits a team, retrying when another agent changed it first - `replace_team`
+`pieces/0163-agent-team-201.blood` - Validates inputs and prepares members to start a team of agents. - `start_team`
+`pieces/0164-agent-team-281.blood` - Handles team member task actions: list, add, complete, claim, and release. - `member_tasks`
+`pieces/0165-agent-team-321.blood` - Handles lead team task actions: list, add, complete, release, stop. - `lead_tasks`
+`pieces/0166-agent-team-361.blood` - Sends team messages between members or the lead via the board - `message_team`
+`pieces/0167-agent-team-441.blood` - Handles a team member leaving and formats JSON task IDs as text - `leave_team`
+`pieces/0168-agent-team-481.blood` - Rewrites JSON id fields and dispatches team tool calls to handlers. - `run_team_tool`
+`pieces/0169-agent-team_tests-1.blood` - Tests team task sharing, member messaging, and single-report behavior on a board - `next_step`
+`pieces/0170-agent-team_tests-81.blood` - Tests team stop reassigning tasks, messaging stopped members, and hook refusal of completion - `with_board`
+`pieces/0171-agent-turn_tests-1.blood` - Fake model and print frontend for agent turn tests - `step`
+`pieces/0172-agent-turn_tests-41.blood` - Mock model issues 40 reads then returns first messages; prints compactions - `Model.Small`
+`pieces/0173-agent-turn_tests-121.blood` - Tests agent turn tool loop, stopping behavior, and streamed output - `run_prompt`
+`pieces/0174-agent-turn_tests-161.blood` - Tests agent turns: limits, interruptions, errors, skills - `run_prompt`
+`pieces/0175-agent-turn_tests-201.blood` - Tests that compaction keeps long turns in window; defines a permissive Frontend layer - `compact_now`
+`pieces/0176-agent-turn_tests-281.blood` - Tests agent questions reaching the front end and hooks altering tool calls - `run_prompt`
+`pieces/0177-agent-turn_tests-321.blood` - Tests that plugins hear requests and failures and choose model, answer, tool result - `DIARY`
+`pieces/0178-agent-turn_tests-361.blood` - Tests agent turns: hook blocks, failures, limits, and compaction plugins. - `compact_now`
+`pieces/0179-agent-wire-1.blood` - Sends a queued chat request asynchronously, streaming provider events back - `send_request`
+`pieces/0180-agent-wire-41.blood` - Queues a model request and waits until its full answer arrives - `ask_model`
+`pieces/0181-agent-wire_tests-1.blood` - Tests streaming events are heard while an answer arrives and stop cancels - `a_request`
+`pieces/0182-agent-workflow-41.blood` - Defines workflow tool state and splits agent answer JSON - `FlowState`
+`pieces/0183-agent-workflow-81.blood` - Starts a workflow agent: validates options, limits, budget, then prepares its config. - `AgentArgs`
+`pieces/0184-agent-workflow-121.blood` - Registers agent hands on the board and yields next open hand replies - `next`
+`pieces/0185-agent-workflow-201.blood` - Runs a board workflow script: announces it, provides tools, board, crew context - `carry_flow`
+`pieces/0186-agent-workflow-241.blood` - Finalizes a workflow run: reports outcome, stops idle hands, runs workflows as tools - `flow_answer`
+`pieces/0187-agent-workflow-281.blood` - Starts a workflow task, waits for it, returns output or runs it in background - `FlowWork`
+`pieces/0188-app-main-41.blood` - Dispatches CLI subcommands: acp, update, install, version, help, TUI, or agent CLI. - `wants_screen`
+`pieces/0189-app-package-1.blood` - Defines the gambit app package manifest, capabilities, and its dependencies - `Package`
+`pieces/0190-bell-lib-1.blood` - Defines Clapper, Place and Bell types with constructor for a broadcast bell - `Bell`
+`pieces/0191-bell-lib-81.blood` - Coordinates sleeping waiters and releases wake-up calls for a notification primitive - `Place.sleep`
+`pieces/0192-bell-lib_tests-1.blood` - Tests Bell ringing repeatedly without extra wakeups and isolated wait_one - `Bell`
+`pieces/0193-bell-lib_tests-41.blood` - Tests bell notifications: assert no lost ring and timed waits - `wait_one_since`
+`pieces/0194-changes-lib-1.blood` - Records file contents before Gambit edits so they can be restored - `MAX_BYTES`
+`pieces/0195-changes-lib-41.blood` - Defines change tracking types and folder helpers - `Redo`
+`pieces/0196-changes-lib-81.blood` - Hashes and stores compressed file content by hash - `keep`
+`pieces/0197-changes-lib-161.blood` - Records file changes in an undo log, appending hashed entries - `Log.note`
+`pieces/0198-changes-lib-201.blood` - Lists unique changed files and reverts one file to its state before a given time - `undo_file`
+`pieces/0199-changes-lib-241.blood` - Reverts tracked file changes made since a given time, then supports redoing them - `undo_since`
+`pieces/0200-changes-lib-321.blood` - Formats git diff patches and deletes inactive conversation folders older than a month - `tidy`
+`pieces/0201-changes-lib_tests-1.blood` - Tests undoing and redoing file changes, including new files and deletions - `undo_since`
+`pieces/0202-changes-lib_tests-41.blood` - Tests undo, redo, and listing for changes to files - `undo_since`
+`pieces/0203-changes-lib_tests-81.blood` - Test: undoing a deleted script restores its executable permission - `undo_since`
+`pieces/0204-cli-events-1.blood` - Defines JSON event structs for the CLI's json and stream-json output - `InitEvent`
+`pieces/0205-cli-events-41.blood` - Defines JSON-serializable structs for CLI stream delta, tool-use, tool-result, and text events. - `DeltaEvent`
+`pieces/0206-cli-events-81.blood` - Defines JSON-serializable structs for CLI assistant and result events - `AssistantEvent`
+`pieces/0207-cli-headless-41.blood` - Headless frontend: prints and saves agent events, auto-denying prompts with no user. - `Headless`
+`pieces/0208-cli-headless-81.blood` - Formats agent events as console text and streaming JSON lines - `show_text`
+`pieces/0209-cli-input-1.blood` - Undoes Git Bash Windows mangling of slash commands in text - `undo_path`
+`pieces/0210-cli-main-41.blood` - Runs an interactive agent session, handling compaction, turns, mail, and waiting for background agents - `gambit.agent.run_turn`
+`pieces/0211-cli-main-81.blood` - Sets up shared state, channels, MCP hub, and LSP resources for a run - `run_with_agents`
+`pieces/0212-cli-main-121.blood` - Runs agent turn loop with LSP and MCP, then tears down - `run_turns`
+`pieces/0213-cli-main-201.blood` - Launches a CLI session, emits init events, and dispatches answered, compact, or turn input - `RunSettings`
+`pieces/0214-cli-main-241.blood` - Loads images, begins turn, runs agents, ends session, reports outcome - `answered`
+`pieces/0215-cli-main-281.blood` - Prints assistant stream output and a final JSON result event - `ResultEvent`
+`pieces/0216-cli-main_tests-1.blood` - Tests CLI argument parsing, invalid-option rejection, and JSON event serialization - `ResultEvent`
+`pieces/0217-cli-main_tests-41.blood` - Tests CLI main helpers: command parsing, path undo, headless auth - `RunSettings`
+`pieces/0218-cli-options-1.blood` - Defines the gambit CLI options struct and its flags - `Options`
+`pieces/0219-cli-options-81.blood` - Parses and validates CLI options: permission mode, spending limit, prompt text, help, start. - `wants_help`
+`pieces/0220-cli-package-1.blood` - Defines package manifest gambit.cli declaring its capabilities and dependencies for headless CLI prompt execution - `Dep`
+`pieces/0221-commands-lib-1.blood` - Declares command catalog types, constants and errors for slash command discovery - `Command`
+`pieces/0222-commands-lib-81.blood` - Collects installed markdown commands from shelves; resolves command by id or name. - `installed`
+`pieces/0223-commands-lib-121.blood` - Builds a budgeted model command catalog and splits quoted arguments - `catalog`
+`pieces/0224-commands-lib-161.blood` - Expands $ARGUMENTS and positional $N placeholders in a command body - `Command.fill`
+`pieces/0225-commands-lib-241.blood` - Parses text into parts, splitting shell commands from plain text. - `parts_of`
+`pieces/0226-commands-lib_tests-1.blood` - Tests loading, finding, catalog listing, argument filling, shell-part parsing of commands - `installed`
+`pieces/0227-compaction-gather-1.blood` - Collects user requests from older messages, bounding length for compaction carry-over - `collect_requests`
+`pieces/0228-compaction-gather-81.blood` - Collects changed files and last-read skill blocks, deduplicating and trimming to limits - `collect_skills`
+`pieces/0229-compaction-gather-121.blood` - Builds compacted transcript text, mapping tool results to names and truncating middles - `transcript_of`
+`pieces/0230-compaction-gather-161.blood` - Compacts older messages into a truncated plain note counting tool calls by name - `plain_note`
+`pieces/0231-compaction-lib-1.blood` - Summarizes conversations by replacing older messages with notes - `NoteRequest`
+`pieces/0232-compaction-lib-41.blood` - Defines kept compaction result and token-counting and middle-truncation helpers - `tokens_of`
+`pieces/0233-compaction-lib-81.blood` - Helpers that classify messages and find where to keep history within a token budget - `keep_from`
+`pieces/0234-compaction-lib-161.blood` - Selects a message to pin and begins compacting a conversation to fit a token limit - `MAX_STATE`
+`pieces/0235-compaction-lib-201.blood` - Prepares compaction: keeps recent messages, shrinks oversized ones, gathers older summaries and pinned request - `keep_from`
+`pieces/0236-compaction-lib-241.blood` - Builds compacted conversation summary with sectioned notes, pinned request, and recent messages - `restore`
+`pieces/0237-compaction-lib_tests-41.blood` - Tests compaction: token limits, pairing, arg truncation, summary constraints - `compact`
+`pieces/0238-compaction-lib_tests-81.blood` - Tests session compaction: summaries, previous notes, touched files, single summary - `compact`
+`pieces/0239-compaction-lib_tests-121.blood` - Tests compaction: summarizes messages, restores saved summaries, cuts text in middle - `cut_middle`
+`pieces/0240-config-lib-1.blood` - Declares config namespace and env key constants for CLI configuration loading. - `ENV_KEYS`
+`pieces/0241-config-lib-41.blood` - Defines CLI config struct and user config file struct for merged runtime settings - `CliConfig`
+`pieces/0242-config-lib-81.blood` - Writes model-selection, theme, and sidebar settings to Gambit config files - `write_model_selection`
+`pieces/0243-config-lib-161.blood` - Trims env/config values and leniently parses JSON config files into defaults - `parse_user_config`
+`pieces/0244-config-lib-201.blood` - Loads and merges environment and config files into one CliConfig - `load_config`
+`pieces/0245-config-lib-241.blood` - Assembles CLI config from env and files in a given data directory - `assemble_with_dir`
+`pieces/0246-config-lib-321.blood` - Builds CliConfig from user settings, selection and environment - `CliConfig`
+`pieces/0247-config-lib_tests-1.blood` - Tests config merging for provider keys, malformed files, and model precedence - `merge_config`
+`pieces/0248-config-lib_tests-41.blood` - Tests config loading and merging: thinking flag, .env, env precedence, model selection - `load_config`
+`pieces/0249-config-lib_tests-121.blood` - Tests config persistence: model selection, theme saving, project doc env limits - `write_theme`
+`pieces/0250-files-header-1.blood` - Parses YAML front-matter headers into Document fields and body; read_map reads nested maps - `Document`
+`pieces/0251-files-header-41.blood` - Parses YAML headers into fields, removing quotes and falling back to plain lines - `read_yaml`
+`pieces/0252-files-header-121.blood` - Parses headers and provides helpers for spotting added tools and splitting tool lists - `is_added_tool`
+`pieces/0253-files-lib-1.blood` - File helpers: check existence, read, atomically save, replace, collapse whitespace, shorten text - `save`
+`pieces/0254-files-lib_tests-1.blood` - Tests parsing frontmatter headers, tool lists, and saving/reading files - `split_tools`
+`pieces/0255-files-recent-41.blood` - Records a written file in the recent-files cache, evicting old entries to respect size limits - `MAX_FILE_BYTES`
+`pieces/0256-files-recent_tests-1.blood` - Test: Recent cache keeps few files, drops changed ones, tracks bytes - `Recent`
+`pieces/0257-hooks-config-1.blood` - Defines hooks.json config types, event list, and time limits - `Hook`
+`pieces/0258-hooks-config-81.blood` - Extracts hook fields and validates a command hook configuration entry - `read_hook`
+`pieces/0259-hooks-config-121.blood` - Validates hook arguments, timeout, shell, and condition, then builds Hook - `Hook`
+`pieces/0260-hooks-config-161.blood` - Parses hook config JSON, validating event names and reporting problems - `parse`
+`pieces/0261-hooks-config-241.blood` - Loads user and trusted project hooks, deduplicates them, and prepares env - `load`
+`pieces/0262-hooks-config-281.blood` - Checks whether hooks exist for an event and formats the /hooks listing - `Hooks.describe`
+`pieces/0263-hooks-lib-1.blood` - Declares hook event and outcome structs plus limits for the hooks library - `MAX_SENT_BACK`
+`pieces/0264-hooks-lib-81.blood` - Matches tool-call patterns and unwraps/rewraps nested MCP arguments - `matches_call`
+`pieces/0265-hooks-lib-121.blood` - Matches hook subjects and translates tool argument aliases - `matches_subject`
+`pieces/0266-hooks-lib-161.blood` - Defines hook Answer struct, clips text, checks which events can block - `Answer`
+`pieces/0267-hooks-lib-241.blood` - Parses hook output into context, arguments, results, and decisions - `can_block`
+`pieces/0268-hooks-lib-281.blood` - Combines multiple hook outcomes into one, merging flags, reasons, and metadata - `combine`
+`pieces/0269-hooks-lib-321.blood` - Merges hook results, quotes shell words, tidies old hook files - `tidy`
+`pieces/0270-hooks-lib-401.blood` - Runs one hook, interpreting exit codes, timeouts and warnings - `run_one`
+`pieces/0271-hooks-lib-441.blood` - serializes hook input and runs matching hooks in sequence - `told_about`
+`pieces/0272-hooks-lib-481.blood` - Runs hook listeners, combines outcomes, wraps context text - `context_text`
+`pieces/0273-hooks-lib_tests-41.blood` - Tests hook trust, tool matchers, and Claude Code exit-code/JSON semantics - `matches_tool`
+`pieces/0274-hooks-lib_tests-81.blood` - Tests hook output limits and tool argument name mapping in project hooks - `hook_input`
+`pieces/0275-hooks-lib_tests-121.blood` - Tests hook failure, timeout, and async pass-over behavior in Hooks.run - `Hooks`
+`pieces/0276-hooks-plugins-1.blood` - Defines hook plugin event response fields and a plugin question type - `fields_of`
+`pieces/0277-hooks-plugins-41.blood` - Defines plugin replay state, asker service, and question_of helper for dialog questions - `question_of`
+`pieces/0278-hooks-plugins-81.blood` - Answers plugin tool calls from stored replies, pausing at first unknown. - `Caller.Replay`
+`pieces/0279-hooks-plugins-161.blood` - Validates and extracts listener JSON hook responses - `wrong_kind`
+`pieces/0280-hooks-plugins-201.blood` - Validates hook model output, collecting context, warnings, and PreToolUse decisions. - `takes_notes`
+`pieces/0281-hooks-plugins-241.blood` - Merges hook tool input and parses plugin responses into outcomes - `tell_plugin`
+`pieces/0282-hooks-plugins-321.blood` - Lists plugins and their parts; expands plugin slash commands - `Hooks.expand_command`
+`pieces/0283-hooks-plugins_tests-1.blood` - Tests Lua PreToolUse hooks blocking, asking, rewriting args, warning - `with_plugin`
+`pieces/0284-hooks-plugins_tests-41.blood` - Tests plugin hooks, plugin commands, trust, and event validation - `expand_command`
+`pieces/0285-hooks-plugins_tests-121.blood` - Tests plugin store persistence and server connection hook behavior - `COUNTER`
+`pieces/0286-hooks-plugins_tests-161.blood` - Tests that a plugin command asks questions and continues with the answers - `deploy`
+`pieces/0287-launch-begin-1.blood` - Defines structs for hook messages, prompt context, and turn begin state - `HeldBack`
+`pieces/0288-launch-begin-81.blood` - Assembles prior context and starts a turn by running hooks - `begin_turn`
+`pieces/0289-launch-begin-121.blood` - Runs prompt hooks, builds notes and context, begins session; ends sessions - `end_session`
+`pieces/0290-launch-begin-161.blood` - Compaction messages, end-of-turn repo snapshots, hook trust, and untrusted command files - `untrusted_files`
+`pieces/0291-launch-begin_tests-41.blood` - Tests hooks and begin_turn: injecting context, blocking prompts, reporting changes - `begin_turn`
+`pieces/0292-launch-context-1.blood` - Defines context-window parts and their display names for /context - `Part`
+`pieces/0293-launch-context-41.blood` - Defines request-size types Sized and Breakdown, plus token-count and tool-result helpers. - `Breakdown`
+`pieces/0294-launch-context-121.blood` - Tallies token sizes of messages by role and category. - `measure_messages`
+`pieces/0295-launch-context-161.blood` - Measures a session's context breakdown: request sizes, last usage count, and unasked MCP servers. - `measure`
+`pieces/0296-launch-context-201.blood` - Measures token usage of an agent launch context into a Breakdown - `Breakdown`
+`pieces/0297-launch-context-281.blood` - Formats breakdown details and advice as Markdown sections - `Breakdown.details`
+`pieces/0298-launch-context_tests-1.blood` - Tests breakdown of a launch context into parts and its compaction advice - `take_apart`
+`pieces/0299-launch-context_tests-41.blood` - Tests launch-context advice reporting provider token count and unrequested MCP servers - `take_apart`
+`pieces/0300-launch-custom-41.blood` - Matches @name mentions to installed command templates and resolves agents named in text - `agents_named`
+`pieces/0301-launch-custom-81.blood` - Builds a note telling the model which agents a message names and how to delegate to them - `agent_note`
+`pieces/0302-launch-custom_tests-1.blood` - Tests slash-command expansion, prompt templates, and @agent mentions - `start_message`
+`pieces/0303-launch-goal-1.blood` - Parses /goal arguments and describes goals for slash-command handling - `parse_goal`
+`pieces/0304-launch-goal_tests-1.blood` - Tests parsing /goal commands and setting, running, and clearing goals - `parse_goal`
+`pieces/0305-launch-input-1.blood` - Defines turn inputs, prompt and skill starting helpers, and usage texts - `TurnStart`
+`pieces/0306-launch-input-41.blood` - Handles launch inputs: start a team, run a bang command, save a hash note - `start_team`
+`pieces/0307-launch-lib-1.blood` - Loads config, workspace, skills and memory to start Gambit for any front end - `prepare_in`
+`pieces/0308-launch-lib-41.blood` - Builds workspace, judge, hooks, briefing; returns Ready with agent configuration. - `Workspace`
+`pieces/0309-launch-lib-81.blood` - Builds session prompts, language servers, and board state - `Ready.brief`
+`pieces/0310-launch-package-1.blood` - Declares gambit.launch package metadata, capabilities, and dependencies - `Package`
+`pieces/0311-launch-repeat-1.blood` - Defines `/loop` command inputs, usage text, and loop description helper - `LOOP_USAGE`
+`pieces/0312-launch-repeat-41.blood` - Handles the /loop command: lists, stops, and parses loop checks - `read_loop`
+`pieces/0313-launch-repeat-121.blood` - Parses a prompt command and dispatches it to the matching handler - `start_review`
+`pieces/0314-launch-repeat_tests-1.blood` - Tests that text following /loop is parsed as users write it - `read_loop`
+`pieces/0315-launch-repeat_tests-41.blood` - Tests loop parsing, timing, and starting runs as prompts, commands, or teams. - `start_run`
+`pieces/0316-launch-review_tests-1.blood` - Tests /review help, Plan-mode refusal, non-git refusal, and request filtering. - `start_review`
+`pieces/0317-launch-rewind-1.blood` - Formats file lists and skipped paths for undoing a message and redo - `list_skipped`
+`pieces/0318-launch-rewind-41.blood` - Stops recent tasks, then rewinds session to before last user message, restoring files - `rewind`
+`pieces/0319-launch-rewind_tests-1.blood` - Tests rewind and redo of session messages and file changes - `go_back_and_forth`
+`pieces/0320-launch-rewind_tests-41.blood` - Builds agent hubs and board, runs go_back_and_forth, cleans up channels, asserts success - `go_back_and_forth`
+`pieces/0321-launch-role-1.blood` - Applies a named agent role's instructions, skills, tools, rules and model to a launch - `run_as`
+`pieces/0322-launch-rules-1.blood` - Lists permission rules and handles /permissions allow, ask, deny, remove commands. - `answer_rules`
+`pieces/0323-launch-rules-41.blood` - Adds, removes or lists permission rules from the rule store - `RULES_USAGE`
+`pieces/0324-launch-rules_tests-1.blood` - Tests `/permissions` rule changes apply to the next tool call. - `answer_rules`
+`pieces/0325-launch-typed-1.blood` - Lists all terminal UI commands with descriptions - `COMMANDS`
+`pieces/0326-launch-typed-41.blood` - Defines typed command enum and helpers for listing MCP servers, splitting words, handling memory commands - `split_word`
+`pieces/0327-launch-typed-81.blood` - Reads typed input without a terminal: !command, #memory note, or /command - `read_typed`
+`pieces/0328-launch-typed_tests-1.blood` - Tests built-in skill docs mention every command and offered tool. - `offered_tools`
+`pieces/0329-launch-workflow-1.blood` - Parses /workflow commands into say, stop, or model turn inputs - `read_workflow`
+`pieces/0330-launch-workflow_tests-1.blood` - Tests /workflow slash command parsing and editing latest workflow script - `read_workflow`
+`pieces/0331-loops-lib-41.blood` - Defines loop run, outcome, and state types plus text shortening helper. - `shorten`
+`pieces/0332-loops-lib-81.blood` - Handles loop scheduling: age expiry, due checks, phase advancement, and recording check results - `Loop.come_due`
+`pieces/0333-loops-lib-121.blood` - Handles loop check results, missed or skipped runs, and starting due runs - `Loop.begin`
+`pieces/0334-loops-lib-201.blood` - Builds one-line status description for a loop, including schedule and run counts - `Loop.describe`
+`pieces/0335-loops-lib_tests-1.blood` - Tests parsing and formatting of spans, intervals, times, and loop scheduling - `parse_span`
+`pieces/0336-loops-lib_tests-41.blood` - Tests loop phases, describe output, check wakeups, and single-run completion - `come_due`
+`pieces/0337-loops-times-41.blood` - Parses duration spans and splits a prefix interval like "5m" off text - `split_interval`
+`pieces/0338-loops-times-81.blood` - Parses time strings into timestamps, handling HH:MM, dates and relative "every" spans - `parse_time`
+`pieces/0339-loops-times-121.blood` - Computes loop schedule times and formats spans, times, and slash commands - `next_time`
+`pieces/0340-lsp-hub-1.blood` - Defines shared LSP server config, timeouts, and state types. - `START_MS`
+`pieces/0341-lsp-hub-41.blood` - Defines structs for LSP hub links, reports, and file watches - `Link`
+`pieces/0342-lsp-hub-81.blood` - Defines LSP hub state structs and shared handles - `HubState`
+`pieces/0343-lsp-hub-161.blood` - Checks whether an LSP server is available for a project root - `Hub.is_useful`
+`pieces/0344-lsp-hub-201.blood` - Reuses or creates a server link with cooldown, then queues document sync - `HubState.sync`
+`pieces/0345-lsp-hub-241.blood` - Notifies LSP servers when files change or vanish - `Hub.note_change`
+`pieces/0346-lsp-hub-321.blood` - Waits for reports on changed files and sends unseen errors - `SETTLE_MS`
+`pieces/0347-lsp-hub-361.blood` - Adapts link patience from wait timings and formats diagnostics - `problem_line`
+`pieces/0348-lsp-hub-401.blood` - Tracks new language-server errors per watch and asks servers for responses - `MAX_TOLD_PER_FILE`
+`pieces/0349-lsp-hub-481.blood` - Closes language server hub, awaits program exit, describes server status - `Hub.close`
+`pieces/0350-lsp-hub-521.blood` - Formats text listing language server status, missing servers, and config path. - `state.missing`
+`pieces/0351-lsp-keep-1.blood` - Hub state helpers and intake of LSP server messages (state changes, reports, replies). - `Hub.take`
+`pieces/0352-lsp-keep-81.blood` - Runs a language server loop: relays messages, handles initialize and shutdown - `START_MS`
+`pieces/0353-lsp-keep-121.blood` - Spawns per-server tasks and joins them when queue closes - `keep_servers`
+`pieces/0354-lsp-lib_tests-1.blood` - Defines a sample Bash LSP server and helper that writes it to disk - `sample_in`
+`pieces/0355-lsp-lib_tests-81.blood` - Tests LSP hub change notifications, hover/references queries, and server config parsing - `read_servers`
+`pieces/0356-lsp-lib_tests-121.blood` - Tests URI/path conversion, LSP response parsing, and server discovery. - `uri_of`
+`pieces/0357-lsp-package-1.blood` - Declares gambit.lsp package manifest and its dependencies - `gambit.lsp`
+`pieces/0358-lsp-servers-41.blood` - Maps file extensions to LSP language IDs and extracts settings - `language_of`
+`pieces/0359-lsp-servers-81.blood` - Reads LSP server config, merges entries and records problems. - `read_servers`
+`pieces/0360-lsp-servers-121.blood` - Builds LSP server config entries and checks marker files exist - `is_marked`
+`pieces/0361-lsp-tool-41.blood` - Finds names in lines and resolves their line/column positions - `place_of`
+`pieces/0362-lsp-tool-81.blood` - Collects link/definition locations and formats them with trimmed source lines - `describe_places`
+`pieces/0363-lsp-tool-121.blood` - Formats LSP hover text and renders document symbols with kinds - `hover_text`
+`pieces/0364-lsp-tool-201.blood` - Handles LSP tool requests: problems, symbols, search, definition, references, implementation, hover - `MAX_SYMBOLS`
+`pieces/0365-lsp-tool-241.blood` - Sends LSP requests and waits for diagnostics reports. - `Hub.problems_of`
+`pieces/0366-lsp-wire-1.blood` - Encodes JSON fields and file URIs for LSP messages - `uri_of`
+`pieces/0367-lsp-wire-81.blood` - Parses LSP wire messages and diagnostics into a Heard enum - `read_message`
+`pieces/0368-lsp-wire-121.blood` - Handles LSP requests and notifications, producing JSON-RPC replies - `read_problems`
+`pieces/0369-markdown-canvas-1.blood` - Defines a canvas grid of linked cells for drawing lines and letters - `Canvas`
+`pieces/0370-markdown-canvas-81.blood` - Draws box borders, clears canvas areas, and renders box-drawing joints - `Canvas.frame`
+`pieces/0371-markdown-canvas-121.blood` - Collects canvas rows into trimmed, tinted text spans, stripping trailing empty space - `Canvas.lines`
+`pieces/0372-markdown-code-1.blood` - Maps syntax tones to tints and lexes code lines into coloured spans - `Highlighter`
+`pieces/0373-markdown-diagram-1.blood` - Renders Mermaid diagrams as terminal lines, falling back to source when undrawable - `draw_diagram`
+`pieces/0374-markdown-diagram_bench_tests-1.blood` - Benchmarks drawing large and usual markdown diagrams - `bench_large_chart`
+`pieces/0375-markdown-diagram_tests-1.blood` - Tests rendering markdown diagrams as ASCII art within column limits - `drawn`
+`pieces/0376-markdown-graph-1.blood` - Measures diagram text labels in fixed-width cells for markdown graph layout - `CellMeasure`
+`pieces/0377-markdown-graph-41.blood` - Defines structs for graph links, legs, frames and layered channel layout - `Leg`
+`pieces/0378-markdown-graph-81.blood` - Computes diagram polyline crossings and assigns track keys to channel legs - `cross_at`
+`pieces/0379-markdown-graph-161.blood` - Assigns leg tracks, maps arrowheads and node shapes to box-drawing glyphs, defines Turn - `head_glyph`
+`pieces/0380-markdown-graph-201.blood` - Defines turn grid helpers and renders Mermaid flowcharts as text lines. - `draw_graph`
+`pieces/0381-markdown-graph-241.blood` - Lays out flowchart nodes into grid boxes for rendering - `layout_flowchart`
+`pieces/0382-markdown-graph-321.blood` - Adjusts link endpoints and builds frames around subgraphs in a layout scene - `Frame`
+`pieces/0383-markdown-graph-361.blood` - Lays out diagram layers and channels, grouping links into track-sharing legs - `Leg`
+`pieces/0384-markdown-graph-401.blood` - Lays out layered graph ranks: track positions, gaps, and bounds. - `assign_tracks`
+`pieces/0385-markdown-graph-481.blood` - Draws routed edge lines and arrowheads between graph box layers - `head_glyph`
+`pieces/0386-markdown-graph-521.blood` - Draws graph labels, arrowheads, and box nodes on canvas, marking terminal nodes - `width_of`
+`pieces/0387-markdown-graph-561.blood` - Draws a framed box with centered label lines and loop markers - `corners_of`
+`pieces/0388-markdown-lib-41.blood` - Layout helpers for list nesting, blank lines, and bare URLs - `bare_address`
+`pieces/0389-markdown-lib-81.blood` - Accumulates styled inline markdown spans and appends readable link addresses - `Inliner`
+`pieces/0390-markdown-lib-121.blood` - Converts markdown inline events into styled, wrapped text spans for chat rendering - `inline_spans`
+`pieces/0391-markdown-lib-201.blood` - Aligns table columns by width and renders rows, falling back to a list - `put_table_as_list`
+`pieces/0392-markdown-lib-241.blood` - Renders Markdown tables as labeled lists and manages list item markers - `put_table_as_list`
+`pieces/0393-markdown-lib-281.blood` - Renders markdown blocks like quotes, headings, lists, and code into layout - `take_block`
+`pieces/0394-markdown-lib_tests-1.blood` - Tests markdown rendering: text output, spacing, styles - `find`
+`pieces/0395-markdown-lib_tests-41.blood` - Tests markdown rendering of code blocks, tables, text wrapping, partial replies. - `Tint`
+`pieces/0396-markdown-package-1.blood` - Declares gambit.markdown package with dependencies for marking down - `Dep`
+`pieces/0397-markdown-sequence-41.blood` - Lays out mermaid sequence diagram participant lanes and wraps labels - `draw_sequence`
+`pieces/0398-markdown-sequence-81.blood` - Computes lane offsets and padding needed to place diagram note labels without overlap - `widest_of`
+`pieces/0399-markdown-sequence-121.blood` - Draws mermaid sequence lanes, aborting when too wide for columns - `draw_lanes`
+`pieces/0400-markdown-sequence-201.blood` - Draws sequence-diagram headers and arrows onto a canvas - `paint`
+`pieces/0401-markdown-sequence-241.blood` - Draws hook, note and framed block box-drawing elements with dividers - `width_of`
+`pieces/0402-markdown-spans-1.blood` - Defines text style variants and a styled text span for caller colouring - `Tint`
+`pieces/0403-markdown-spans-41.blood` - Defines styled text spans and lines; joins text, measures width, slices spans - `Span`
+`pieces/0404-mcp-gate-1.blood` - Defines MCP connection gate hooks deciding refusal, env, headers, and tools - `Gate`
+`pieces/0405-mcp-gate-41.blood` - Checks the gate hook, merges env and headers, admits or refuses the server - `Hub.ask_gate`
+`pieces/0406-mcp-gate-81.blood` - Manages server links: admits tools, marks failures, warns, hides tools - `Hub.admit_tools`
+`pieces/0407-mcp-gate_tests-41.blood` - Tests of MCP gate hook filtering and server env/header admission - `admitted`
+`pieces/0408-mcp-hub-1.blood` - Defines MCP server connection timeouts, states, and link structures - `START_MS`
+`pieces/0409-mcp-hub-41.blood` - Defines hub state structs and helpers for links and tickets. - `HubState`
+`pieces/0410-mcp-hub-121.blood` - Manages Hub link state: waits for programs to end, updates and stops links, delivers replies. - `Hub.await_end`
+`pieces/0411-mcp-hub-161.blood` - Looks up link state, waits until MCP server ready, queues program requests - `Hub.await_ready`
+`pieces/0412-mcp-hub-201.blood` - Waits for a server reply, cancels on timeout, returns result or error - `find_link`
+`pieces/0413-mcp-hub-281.blood` - Repeats MCP requests for input or follows started tasks, then cancels tasks - `Hub.request_done`
+`pieces/0414-mcp-hub-321.blood` - Polls a server task until completion, failure, cancellation, or timeout. - `Hub.follow_task`
+`pieces/0415-mcp-hub-361.blood` - Collects tools from enabled servers, briefly waiting for them to start - `Hub.tools`
+`pieces/0416-mcp-lib_tests-1.blood` - Tests MCP server config, message parsing, tool naming, and result formatting - `read_servers`
+`pieces/0417-mcp-lib_tests-41.blood` - Tests MCP server client: parsing, tool calls, resources, sessions - `parse_uri`
+`pieces/0418-mcp-lib_tests-81.blood` - Tests MCP hub shutdown, late tool discovery, error reporting, cleanup - `await_end`
+`pieces/0419-mcp-program-1.blood` - Manages stdio MCP server programs: sending requests, reading and routing messages. - `program_of`
+`pieces/0420-mcp-program-41.blood` - Greets an MCP server, lists its tools across pages, and relays its program's messages - `Pipe.greet`
+`pieces/0421-mcp-program-81.blood` - Runs an MCP server connection: handshake, tool listing, and message passing. - `pass_messages`
+`pieces/0422-mcp-remote-1.blood` - Posts MCP messages to remote servers, encoding headers and extracting subjects - `subject_of`
+`pieces/0423-mcp-remote-41.blood` - Sends an MCP request over streamable HTTP with protocol headers and parses the streamed or plain response - `http.ClientRequest`
+`pieces/0424-mcp-remote-81.blood` - Reads HTTP response body or SSE answer events, checking for cancellation - `read_events`
+`pieces/0425-mcp-remote-161.blood` - Keeps hub links running, routing each to local program or remote connection - `keep_links`
+`pieces/0426-mcp-results-1.blood` - Decodes MCP server results and formats them as readable text for the model - `describe_content`
+`pieces/0427-mcp-results-41.blood` - Formats MCP resource descriptions and decoded tool call results - `read_call_result`
+`pieces/0428-mcp-sample_tests-1.blood` - A bash mock MCP test server answering JSON-RPC messages with recorded replies. - `SAMPLE`
+`pieces/0429-mcp-sample_tests-41.blood` - Answers mock MCP server requests for tests - `text_of`
+`pieces/0430-mcp-servers-1.blood` - Defines types for MCP server entries in the mcp-servers file - `Server`
+`pieces/0431-mcp-servers-81.blood` - Reads JSON file and extracts valid MCP server configs - `read_servers`
+`pieces/0432-mcp-servers-121.blood` - Updates MCP server config files atomically and looks up servers by name - `write_server`
+`pieces/0433-mcp-tools-1.blood` - Defines MCP server management tool argument structs serializable to JSON - `ServerArgs`
+`pieces/0434-mcp-tools-81.blood` - Defines MCP management tool definitions and URI parsing helpers. - `management_defs`
+`pieces/0435-mcp-tools-121.blood` - Paginates MCP list requests, accumulating entries across pages while following next cursors - `enabled_server`
+`pieces/0436-mcp-tools-161.blood` - Selects named JSON fields and calls an MCP tool - `Hub.call`
+`pieces/0437-mcp-tools-241.blood` - Implements MCP handlers for listing, reading, calling tools, resources, prompts, and servers - `list_text`
+`pieces/0438-mcp-tools-281.blood` - Dispatches MCP server tool calls: add-mcp-server, remove-mcp-server, toggle-mcp-server. - `ToggleArgs`
+`pieces/0439-mcp-wire-1.blood` - Builds modern and legacy MCP request envelopes and handshake metadata. - `envelope`
+`pieces/0440-mcp-wire-81.blood` - Parses MCP JSON-RPC replies; defines RemoteTool and mcp__server__tool identifiers. - `RemoteTool`
+`pieces/0441-mcp-wire-121.blood` - Parses paginated MCP tool listings and builds tool definitions for discovered servers. - `read_tools`
+`pieces/0442-memory-describe-1.blood` - Formats and budgets saved memories for system prompts - `Store.describe`
+`pieces/0443-memory-lib-1.blood` - Defines memory kinds, constants, and helpers for Gambit's saved memory files - `Kind.name`
+`pieces/0444-memory-lib-41.blood` - Defines memory records, error, project store, and a slug helper - `Memory`
+`pieces/0445-memory-lib-81.blood` - Builds URL slug from name and parses memory note file - `parse_memory`
+`pieces/0446-memory-lib-161.blood` - Renders memory markdown, writes the memory index, and picks free filenames - `header_value`
+`pieces/0447-memory-lib-201.blood` - Saves a memory, replacing same-name one, reporting whether it is new - `Store.save`
+`pieces/0448-memory-lib-241.blood` - Names memories from content and removes a memory by name or file - `Store.remove`
+`pieces/0449-memory-lib_tests-41.blood` - Tests memory store saving, markdown loading, and note deduplication - `slug`
+`pieces/0450-memory-lib_tests-81.blood` - Tests that describe inlines designated memories fully and truncates others within budget - `BUDGET`
+`pieces/0451-mentions-complete-1.blood` - Lists workspace files and detects a mention being typed at the cursor - `typing_at`
+`pieces/0452-mentions-lib-1.blood` - Finds @mentions in text, returning the names as typed - `named`
+`pieces/0453-mentions-lib-41.blood` - Resolves workspace file mentions, trimming trailing sentence punctuation to find the file - `find_named`
+`pieces/0454-mentions-lib-81.blood` - Turns mentioned file names in text into attached file previews - `expand`
+`pieces/0455-mentions-lib_tests-1.blood` - Tests expanding @ mentions into attached file context with limits - `split_attached`
+`pieces/0456-mentions-lib_tests-41.blood` - Tests mention detection, suggestion, and mention formatting at cursor - `typing_at`
+`pieces/0457-pack-main-1.blood` - Generates blood/skills/texts.blood embedding .agents/skills files as Blood source code - `source_of`
+`pieces/0458-paths-lib-1.blood` - Host-aware path utilities: slash conversion, resolve, join, contains, same - `GIT_BASH`
+`pieces/0459-paths-lib-41.blood` - Path utilities: compare, display, and locate working and home directories - `display_in`
+`pieces/0460-paths-lib-81.blood` - Finds home dir, project root (walking up for .git), and Git's bash program - `project_root`
+`pieces/0461-paths-lib_tests-41.blood` - Tests home directory lookup, project root detection, and bash program compatibility - `project_root`
+`pieces/0462-permissions-allowed-1.blood` - Lists allowed tools for a run or skill and judges whether calls are allowed - `listed_tools`
+`pieces/0463-permissions-allowed-41.blood` - Checks if a tool call violates permission bounds, returning a denial reason - `Judge.outside_bounds`
+`pieces/0464-permissions-command_rules-1.blood` - Defines command-rule permission matching: wrappers, shells, careful commands, wildcards - `wildcard`
+`pieces/0465-permissions-command_rules-41.blood` - Checks whether an allow rule pattern covers a single normalized command - `is_covered`
+`pieces/0466-permissions-command_rules-81.blood` - Matches command word-prefix patterns against words, letting options consume extra values - `starts_with_words`
+`pieces/0467-permissions-command_rules-161.blood` - Suggests safe always-allow rule syntax for a command - `suggest_command`
+`pieces/0468-permissions-lib-1.blood` - Decides whether a tool call is allowed, denied, or needs an ask. - `decide`
+`pieces/0469-permissions-lib-41.blood` - Combines permission rulings with hook advice and structures a workspace judge - `heed`
+`pieces/0470-permissions-lib_tests-1.blood` - Tests permission rule evaluation and precedence for tool calls - `ruled`
+`pieces/0471-permissions-lib_tests-41.blood` - Tests permission path matching for deny/allow rules and symlinks. - `matches_path`
+`pieces/0472-permissions-lib_tests-81.blood` - Tests permission rules, read guards, invalid rule diagnostics, and permission mode decisions - `ReadGuard`
+`pieces/0473-permissions-lib_tests-161.blood` - Tests permission rule loading, trust scoping, and unreadable rules handling - `is_trusted`
+`pieces/0474-permissions-lib_tests-201.blood` - Tests permission rules for edits, plan mode, web fetches, MCP tools - `CallFacts`
+`pieces/0475-permissions-lib_tests-241.blood` - Tests Agent(worker) permission rules match spawnAgent, runAgents, startTeam calls - `evaluate`
+`pieces/0476-permissions-mode-41.blood` - Decides permission mode allow, deny, or ask for tool calls - `Mode.decide`
+`pieces/0477-permissions-package-1.blood` - Declares gambit.permissions package, modes, caps, and dependencies. - `Package`
+`pieces/0478-permissions-read_only-1.blood` - Lists read-only commands and arguments safe in plan mode - `HARMLESS`
+`pieces/0479-permissions-read_only-81.blood` - Checks which git commands only read and when sed only prints - `git_reads`
+`pieces/0480-permissions-read_only-121.blood` - Checks whether a shell command is guaranteed read-only, allowing harmless output redirects. - `is_read_only`
+`pieces/0481-permissions-rules-1.blood` - Defines user and project permission rule types and paths - `PROJECT_RULES`
+`pieces/0482-permissions-rules-81.blood` - Validates permission rules and maps agent, skill and memory tool aliases to tools - `explain_invalid`
+`pieces/0483-permissions-rules-121.blood` - Builds a PathRule matching files by glob pattern, with its folder contents - `PathRule.new`
+`pieces/0484-permissions-rules-161.blood` - Checks whether file names and resolved real paths match permission path rules - `matches_path`
+`pieces/0485-permissions-rules-241.blood` - Matches permission rules and defines ReadGuard file-read restrictions. - `ReadGuard`
+`pieces/0486-permissions-rules-281.blood` - Shorten permission rules: read guard checks, suggests allow rules - `ReadGuard.allows`
+`pieces/0487-permissions-shell-1.blood` - Defines shell command reading types and word-splitting helpers - `Piece`
+`pieces/0488-permissions-shell-81.blood` - Splits shell source into words and operators, handling quotes, escapes, blanks - `end_word`
+`pieces/0489-permissions-shell-121.blood` - Parses shell source into words, redirects and separators, flagging plain commands - `simple_commands`
+`pieces/0490-permissions-shell-161.blood` - Checks for single shell commands and derives program names from words - `program_name`
+`pieces/0491-permissions-shell_tests-1.blood` - Tests read-only command checks and single-command permission coverage - `is_read_only`
+`pieces/0492-permissions-shell_tests-41.blood` - Tests that command-rule matching stops git push wherever it runs - `may_run`
+`pieces/0493-permissions-shell_tests-81.blood` - Tests suggest_command suggestion rules and coverage for various shell commands - `suggest_command`
+`pieces/0494-permissions-store-41.blood` - Reads, writes, and validates JSON permission rule files - `read_json`
+`pieces/0495-permissions-store-81.blood` - Loads user and project permission rules, filtering project allows when untrusted. - `RuleStore.load`
+`pieces/0496-permissions-store-121.blood` - Manages user permission rules: adds, removes, and persists allow/ask/deny entries - `RuleStore.add`
+`pieces/0497-pictures-lib-1.blood` - Reads images from files and clipboard, and draws them with half blocks - `Preview`
+`pieces/0498-pictures-lib-41.blood` - Validates and normalizes image bytes, base64-encoding them for providers - `from_bytes`
+`pieces/0499-pictures-lib-81.blood` - Parses dropped terminal paths and builds scaled picture previews - `preview`
+`pieces/0500-pictures-lib_tests-1.blood` - Tests picture decoding, preview, and PNG encoding - `flag`
+`pieces/0501-pipes-lib-1.blood` - Defines types and limits for starting programs and exchanging framed messages - `Framing`
+`pieces/0502-pipes-lib-41.blood` - Finds programs and builds safe Windows command lines for running scripts - `find_program`
+`pieces/0503-pipes-lib-81.blood` - Builds process commands, spawns piped programs, and aborts children - `start`
+`pieces/0504-pipes-lib-161.blood` - Reads pipe stdout and stderr within a time limit, returns complete messages - `Pipe.hear`
+`pieces/0505-pipes-lib_tests-1.blood` - Tests pipe library: Windows argument quoting, sized message framing, program communication - `script_line`
+`pieces/0506-plugins-lib-1.blood` - Declares gambit.plugins constants and Listener, Tool, Command, Theme structs for plugins - `TOOL_PREFIX`
+`pieces/0507-plugins-lib-81.blood` - Parses JSON plugin parameter schemas and validates plain names - `schema_of`
+`pieces/0508-plugins-lib-121.blood` - Builds a JSON schema describing tool parameters from field definitions - `id_of`
+`pieces/0509-plugins-lib-161.blood` - Parses a theme and reads a plugin from its code, validating names and colors - `read_theme`
+`pieces/0510-plugins-lib-241.blood` - Loads Lua plugins from folders, reporting old files and duplicates - `old_files_in`
+`pieces/0511-plugins-lib-281.blood` - Registers plugins, rejecting duplicate command names; resolves plugin tools and commands by ID or name - `find_tool`
+`pieces/0512-plugins-lib-321.blood` - Calls a plugin's listener, tool and command entry points - `Plugin.tell`
+`pieces/0513-plugins-lib_tests-1.blood` - Tests reading Lua plugins: listeners, commands, tool schemas and validation errors - `problem_of`
+`pieces/0514-plugins-lib_tests-41.blood` - Tests plugin directory loading and errors, plus concurrent in-memory JSON store counting. - `count_up`
+`pieces/0515-plugins-package-1.blood` - Declares the gambit.plugins package, its capabilities, tests, and dependencies - `caps`
+`pieces/0516-plugins-prelude-41.blood` - Defines plugin, run, ask and confirm helpers for user interaction. - `plugin.theme`
+`pieces/0517-plugins-prelude-81.blood` - Defines plugin store get/set/update helpers and plugin introspection - `store.update`
+`pieces/0518-plugins-store-1.blood` - Defines per-plugin JSON storage paths and helpers for serving store requests - `StoreAsked`
+`pieces/0519-prompt-builtin-1.blood` - Defines the BUILTIN string: the system prompt instructions listing tools every session starts with. - `BUILTIN`
+`pieces/0520-prompt-builtin-41.blood` - Agent system prompt covering skills, background jobs, delegation, memory, and MCP tools. - `spawnAgent`
+`pieces/0521-prompt-builtin-81.blood` - Gambit prompt text giving editing and permission guidelines for code work - `patchFile`
+`pieces/0522-prompt-builtin-161.blood` - System prompt fragment on plan mode, with constants for reference prompt start and length - `ORIGINAL_START`
+`pieces/0523-prompt-environment-1.blood` - Gathers machine and project facts for the model, including date and git status - `local_day`
+`pieces/0524-prompt-environment-41.blood` - Builds environment prompt section with platform, shell, date and git snapshot - `describe_environment`
+`pieces/0525-prompt-lib-41.blood` - Collects AGENTS.md docs from ancestor folders up to the project root, bounded by a byte limit - `project_docs`
+`pieces/0526-prompt-lib-81.blood` - Defines a Briefing struct with constructor, refresh and environment lookup - `Briefing`
+`pieces/0527-prompt-lib-121.blood` - Builds a system prompt from instructions, docs, goal, memory and environment - `Briefing.text`
+`pieces/0528-prompt-lib_tests-41.blood` - Tests project docs, git summary, and briefing text composition - `describe_git`
+`pieces/0529-prompt-next-1.blood` - Extracts the first suggested next-step message from the final bold heading of a reply. - `offered_message`
+`pieces/0530-prompt-next_tests-1.blood` - Tests prompt next-step offering: parses offered messages and checks briefing sections. - `offered_message`
+`pieces/0531-providers-answers_tests-1.blood` - Tests OpenAI/ChatGPT Responses API request bodies and streamed replies - `body_of`
+`pieces/0532-providers-answers_tests-41.blood` - Tests parsing Responses errors and Anthropic Claude request and stream format - `ResponsesReader`
+`pieces/0533-providers-answers_tests-81.blood` - Tests Anthropic streaming tool-use parsing and serves scripted HTTP answers - `answer_all`
+`pieces/0534-providers-chat-1.blood` - Defines the chat completions request body struct for multiple providers - `ChatBody`
+`pieces/0535-providers-chat-41.blood` - Defines JSON serializable chat message, text, image, and switch struct types - `ChatMessage`
+`pieces/0536-providers-chat-81.blood` - Builds chat messages with caching and reasoning passthrough - `cache_points`
+`pieces/0537-providers-chat-161.blood` - Encodes request body and reassembles OpenRouter thinking details - `join_text`
+`pieces/0538-providers-chat-201.blood` - Merges streaming chat detail chunks; parses chat usage and cost - `add_detail`
+`pieces/0539-providers-chat-241.blood` - Parses streaming chat delta events into a draft response - `ChatReader.take`
+`pieces/0540-providers-chat_tests-1.blood` - Test helpers building chat requests and parsing provider responses - `ask`
+`pieces/0541-providers-chat_tests-41.blood` - Tests OpenRouter, Claude, LM Studio and Z.AI chat request serialization - `ChatRequest`
+`pieces/0542-providers-chat_tests-81.blood` - Tests reassembling streamed chat answers, usage costs, and reasoning replay per provider - `ChatRequest`
+`pieces/0543-providers-chat_tests-161.blood` - Tests model and host parsing and image encoding across providers - `parse_models`
+`pieces/0544-providers-efforts-1.blood` - Orders model thinking-effort levels and picks the nearest supported effort. - `EFFORT_ORDER`
+`pieces/0545-providers-efforts-41.blood` - Parses Claude model IDs into version structs and checks adaptive thinking support - `ClaudeVersion`
+`pieces/0546-providers-efforts-121.blood` - Computes which reasoning effort levels a model supports, per provider - `efforts_of`
+`pieces/0547-providers-lib-1.blood` - Defines provider-agnostic usage and function-call models plus usage summing. - `Usage`
+`pieces/0548-providers-lib-41.blood` - Defines provider tool-call and message types - `ToolCall`
+`pieces/0549-providers-lib-121.blood` - Defines model tool, chat request, provider access types - `ToolDef`
+`pieces/0550-providers-lib-161.blood` - Defines chat error types, streaming events, and finished turn - `ChatError`
+`pieces/0551-providers-lib-201.blood` - Defines streaming draft and partial tool call structs with say and think helpers - `PartialCall`
+`pieces/0552-providers-messages-1.blood` - Defines Anthropic messages request body and signed thinking configuration. - `MessagesBody`
+`pieces/0553-providers-messages-41.blood` - Declares JSON structs for Claude thinking, tool use, tool results, and output config. - `ClaudeThinking`
+`pieces/0554-providers-messages-81.blood` - Computes Claude context limits, models base64 image types, and converts messages to cached exchanges. - `claude_room`
+`pieces/0555-providers-messages-161.blood` - Builds Anthropic Messages API request body, configuring adaptive or budgeted thinking - `messages_body`
+`pieces/0556-providers-messages-201.blood` - Maps Anthropic Messages API response part types and request beta headers - `messages_betas`
+`pieces/0557-providers-messages-241.blood` - Parses Messages API content blocks and deltas into text, thinking, and tool_use drafts - `MessagesReader`
+`pieces/0558-providers-messages-321.blood` - Handles provider message stream events and finishes drafted messages - `MessagesReader.finish`
+`pieces/0559-providers-messages-361.blood` - Encodes thinking blocks and tool calls into draft items, appending whole JSON. - `ToolUse`
+`pieces/0560-providers-models-1.blood` - Defines provider model metadata: pricing, context length, and effort levels, plus model lookup - `ModelInfo`
+`pieces/0561-providers-models-81.blood` - Decodes JSON pricing entries and collects tiered token prices - `prices_from`
+`pieces/0562-providers-models-121.blood` - Resolves model reasoning efforts and filters non-chat OpenAI models. - `is_for_chat`
+`pieces/0563-providers-models-161.blood` - Parses a provider's model list, filtering invalid entries and sorting them. - `parse_models`
+`pieces/0564-providers-models-241.blood` - Fetches each provider's model list and checks whether an API key works - `list_models`
+`pieces/0565-providers-models-281.blood` - Fetches LM Studio model context windows and merges them into listed models - `with_windows`
+`pieces/0566-providers-models-321.blood` - Parses OpenRouter model endpoint JSON into deduplicated, sorted hosts with pricing - `parse_hosts`
+`pieces/0567-providers-registry-1.blood` - Defines Provider, Entrance and Definition types describing AI providers and how to connect - `Provider`
+`pieces/0568-providers-registry-41.blood` - Lists /connect provider definitions in display order - `definitions`
+`pieces/0569-providers-registry-81.blood` - Finds provider definitions and parses model names by provider prefix. - `model_name`
+`pieces/0570-providers-registry-161.blood` - Classifies providers for model naming and included cost - `Provider.is_included`
+`pieces/0571-providers-responses-1.blood` - Defines request body structs for OpenAI responses API with streaming and tools - `ResponsesBody`
+`pieces/0572-providers-responses-41.blood` - Defines JSON structs for Responses API tool and message types - `ResponsesTool`
+`pieces/0573-providers-responses-121.blood` - Counts text letters and converts chat messages into Responses API input arrays - `responses_input`
+`pieces/0574-providers-responses-161.blood` - Builds and JSON-encodes an OpenAI Responses API request body - `responses_body`
+`pieces/0575-providers-responses-201.blood` - Reads responses events, tracking open calls and summarizing thought text - `ResponsesReader`
+`pieces/0576-providers-responses-281.blood` - Parses Responses API items into draft output - `read_responses_usage`
+`pieces/0577-providers-responses-321.blood` - Parses Responses API stream events into draft text, tool calls, model, usage - `ResponsesReader.take`
+`pieces/0578-providers-responses-361.blood` - Handles stream error events and formats usage-limit failure messages - `usage_limit`
+`pieces/0579-providers-stream-41.blood` - Routes streaming events by API form and adds provider auth headers - `Reader.take`
+`pieces/0580-providers-stream-81.blood` - Builds provider HTTP requests and configures streaming transport for LLM API calls. - `build_request`
+`pieces/0581-providers-stream-121.blood` - Adds provider stream headers and timeouts, then parses provider error responses - `read_error`
+`pieces/0582-providers-stream-201.blood` - Sends HTTP chat request, streams response draft, classifies retryable errors - `is_passing`
+`pieces/0583-providers-stream-241.blood` - Streams a chat completion with retries, stopping on refusal of reasoning or user stop - `stream_chat`
+`pieces/0584-providers-stream-281.blood` - Retries failures without originals, stepping driver with hinted wait until done - `ChatRequest`
+`pieces/0585-review-findings-41.blood` - Defines verdict arg types and JSON parsing helpers - `VerdictArgs`
+`pieces/0586-review-findings-81.blood` - Parses reviewer JSON findings, keeping valid items and counting unreadable ones. - `read_answer`
+`pieces/0587-review-findings-121.blood` - Extracts meaningful words to build dedup keys and compare review findings - `telling_words`
+`pieces/0588-review-findings-201.blood` - Groups findings by file into bounded checker batches - `group_for_check`
+`pieces/0589-review-findings-241.blood` - Collects checker verdicts into a Checks record and starts concluding a review - `Checks.add`
+`pieces/0590-review-findings-281.blood` - Processes review findings, assigning verdicts, reasons, and merging duplicates - `finding_id`
+`pieces/0591-review-findings-361.blood` - Builds review result record and filters confirmed important findings to fix - `Result.to_fix`
+`pieces/0592-review-git-1.blood` - Runs git commands to read repository changes, reporting failures as GitTrouble errors - `GitTrouble`
+`pieces/0593-review-git-41.blood` - Git helpers querying refs and accumulating file line changes from diffs - `ask_git`
+`pieces/0594-review-git-121.blood` - Lists untracked files and finds the default branch and repository state - `default_branch`
+`pieces/0595-review-git-161.blood` - Captures git branch state and hashes of changed working tree files - `snapshot`
+`pieces/0596-review-git-201.blood` - Lists files changed since a snapshot and builds the uncommitted git patch - `changed_since`
+`pieces/0597-review-lib-1.blood` - Defines core data types for code review results and targets - `Target`
+`pieces/0598-review-lib-41.blood` - Declares data structs for code review state, rules, plans, and findings - `Rules`
+`pieces/0599-review-lib-81.blood` - Defines review outcome types: a finding in short and the overall review result - `Mention`
+`pieces/0600-review-lib_tests-41.blood` - Tests the review logic: concluding reviews, parsing /review words, reading fix verifications - `conclude`
+`pieces/0601-review-lib_tests-81.blood` - Tests skipping unreadable files and finding a repo's review target - `skip_reason`
+`pieces/0602-review-lib_tests-121.blood` - Tests find_target resolves review targets and changed_since detects changed files - `find_target`
+`pieces/0603-review-package-1.blood` - Declares gambit.review package: capabilities and dependencies - `Package`
+`pieces/0604-review-prompts-41.blood` - Builds review prompt text: target files and per-reviewer focus assignments - `MAX_FILES`
+`pieces/0605-review-prompts-81.blood` - Builds review prompts and serializes findings for a checker prompt. - `show_findings`
+`pieces/0606-review-prompts-121.blood` - Defines types and prompt builder for verifying code review fixes - `verify_prompt`
+`pieces/0607-review-prompts-201.blood` - Builds verification results from check output, flagging missing findings - `text_at`
+`pieces/0608-review-report-1.blood` - Defines review help text, untrusted-code warning, and /review request parsing - `read_request`
+`pieces/0609-review-report-41.blood` - Parses review request flags and formats a review result as text - `Result.text`
+`pieces/0610-review-report-121.blood` - Formats review summaries and guidance for reporting or fixing findings - `Result.summary`
+`pieces/0611-review-since-1.blood` - Defines types and reads git status to summarize repository changes between turns - `Standing`
+`pieces/0612-review-since-41.blood` - Parses git porcelain status output and quickly queries repository state - `ask_quickly`
+`pieces/0613-review-since-121.blood` - Lists files reverted to committed version, truncating the list with an overflow count - `MAX_LISTED`
+`pieces/0614-review-since_tests-1.blood` - Tests for Git review: parsing status and detecting changes since snapshots - `read_standing`
+`pieces/0615-review-target-1.blood` - Defines footer constants and helpers for detecting generated files and review size limits - `has_generated_mark`
+`pieces/0616-review-target-81.blood` - Sums changed lines, skips files, rejects oversized review targets listing largest files - `skip_reason`
+`pieces/0617-review-target-121.blood` - Builds a review target label and git diff command, then parses commit ranges. - `split_range`
+`pieces/0618-review-target-161.blood` - Parses git review targets and rules; resolves range and commit targets - `range_target`
+`pieces/0619-roles-lib-1.blood` - Defines agent role constants, tool sets, limits, and reviewer instructions. - `AGENT_TOOLS`
+`pieces/0620-roles-lib-41.blood` - Defines role config and checks tool limits and offerings - `Role.is_limited`
+`pieces/0621-roles-lib-81.blood` - Narrows an agent's tool list to those its parent allows, dropping unavailable tools - `narrow`
+`pieces/0622-roles-lib-161.blood` - Builds ordered role search shelves and parses tool-name entries - `shelves`
+`pieces/0623-roles-lib-201.blood` - Maps tool names to tool IDs and parses a role's allowed tools - `AGENT_TOOLS`
+`pieces/0624-roles-lib-241.blood` - Filters allowed and disallowed tools for a role, noting unsupported permissions - `AGENT_TOOLS`
+`pieces/0625-roles-lib-321.blood` - Parses role settings and loads custom role files from shelves, deduplicating by name - `custom`
+`pieces/0626-roles-lib-361.blood` - Builds custom agent role catalog, finds roles by name, describes them - `catalog`
+`pieces/0627-roles-lib-401.blood` - Formats custom agent roles into listing lines with settings and notes - `std.text.join`
+`pieces/0628-roles-lib_tests-41.blood` - Tests worktree cleanup and role tool permission narrowing - `create_worktree`
+`pieces/0629-roles-worktree-1.blood` - Defines worktree types and a git helper for isolated agent checkouts - `Worktree`
+`pieces/0630-roles-worktree-41.blood` - Creates a git worktree for an agent, then removes it if unchanged. - `create_worktree`
+`pieces/0631-script-flow-41.blood` - Defines Lua helpers that script ask and agent requests and wait for replies asynchronously - `wait_any`
+`pieces/0632-script-flow-81.blood` - Runs agent asks concurrently and starts a pipeline over items - `pipeline`
+`pieces/0633-script-flow-121.blood` - Runs steps per item, pausing for async asks then resuming on replies. - `go_on`
+`pieces/0634-script-flow_tests-1.blood` - Defines mock Crew agent service returning capped, LIFO scripted test replies - `Crew.Test`
+`pieces/0635-script-flow_tests-41.blood` - Tests agent, pipeline and error-message behavior in script flow - `pipeline`
+`pieces/0636-script-function-1.blood` - Evaluates Lua sources in fresh VM and calls a global function - `call_function`
+`pieces/0637-script-lib-41.blood` - Defines the Caller service, progress tracking, and tool-call validation helpers for Lua scripts. - `wanted`
+`pieces/0638-script-lib-81.blood` - Runs script calls with limits and converts replies to Lua tables - `as_table`
+`pieces/0639-script-lib-121.blood` - Lua host functions call and call_all dispatch tool calls and format replies - `FUNCTIONS`
+`pieces/0640-script-lib-201.blood` - Runs Lua scripts, formats printed output and result, truncates long text - `MAX_ANSWER`
+`pieces/0641-script-lib_tests-1.blood` - Tests a script tool-calling library with fake caller - `Caller.Test`
+`pieces/0642-script-lib_tests-41.blood` - Tests scripts' error messages, call limits, and pcall handling - `pcall`
+`pieces/0643-script-values-41.blood` - Converts Lua values to JSON and JSON back to Lua values. - `from_json`
+`pieces/0644-script-values-81.blood` - Converts JSON object and list values into Lua tables, else nil - `from_json`
+`pieces/0645-session-goal-1.blood` - Reads, formats, and stores hidden conversation goal records - `goal_in`
+`pieces/0646-session-inputs-41.blood` - Reads recent session input files, filters user lines, sorts by time, returns last inputs - `InputLog.keep`
+`pieces/0647-session-lib-1.blood` - Defines saved conversation session types and JSON transcript record structures - `Session`
+`pieces/0648-session-lib-41.blood` - Session metadata fields and helpers for creating and saving conversations - `is_id`
+`pieces/0649-session-lib-121.blood` - Adds hidden, notice and event records to a session transcript - `Session.add_hidden`
+`pieces/0650-session-lib-161.blood` - Reads and parses a JSONL transcript file, skipping damaged lines - `read_records`
+`pieces/0651-session-lib-201.blood` - Loads a session or fails, with text-cleaning and summary helpers - `summarize`
+`pieces/0652-session-lib_tests-1.blood` - Tests session transcript saving and provider message conversion - `to_messages`
+`pieces/0653-session-lib_tests-41.blood` - Tests session message conversion and project conversation listing - `to_messages`
+`pieces/0654-session-lib_tests-81.blood` - Tests session persistence: id validation, result truncation, compaction replay - `saved_result`
+`pieces/0655-session-lib_tests-161.blood` - Tests session event records converting to messages, including pictures and script calls - `to_messages`
+`pieces/0656-session-package-1.blood` - Declares the gambit.session package manifest with capabilities and dependencies - `Package`
+`pieces/0657-session-record-1.blood` - Defines saved transcript line records and converts them to model messages - `pictures_of`
+`pieces/0658-session-record-81.blood` - Defines session record types plus helpers to build records and truncate saved results - `new_record`
+`pieces/0659-session-record-121.blood` - Maps an agent event to its transcript record, or None for progress. - `record_of`
+`pieces/0660-session-record-161.blood` - Converts agent messages and compacted summaries into replayable session records with metadata helpers. - `replayed_result`
+`pieces/0661-session-record-241.blood` - Converts session records into provider messages, grouping tool results under owning assistant - `to_messages`
+`pieces/0662-session-record-281.blood` - Rebuilds conversation messages from session records, sealing messages, restoring compactions, handling user/system notices. - `seal`
+`pieces/0663-session-rewind-1.blood` - Finds where the user's last turn starts, to rewind a session - `last_start`
+`pieces/0664-session-rewind-81.blood` - Restores removed transcript content and forks a session copy - `Session.bring_back`
+`pieces/0665-session-rewind-121.blood` - Renders project conversation tree, placing forked sessions beneath their parent conversations - `add_branch`
+`pieces/0666-session-rewind_tests-1.blood` - Tests undoing and restoring session conversation turns message by message - `keep_removed`
+`pieces/0667-skills-builtin-1.blood` - Defines built-in Gambit skill files, their shelf, and text lookup - `BUILT_IN_FILES`
+`pieces/0668-skills-builtin-41.blood` - Builds built-in skills from embedded texts and unpacks their files to disk. - `built_in`
+`pieces/0669-skills-lib-1.blood` - Defines skill-discovery types and constants for Agent Skills catalog - `Scope`
+`pieces/0670-skills-lib-81.blood` - Collects installed skills and renders a size-bounded catalog. - `catalog`
+`pieces/0671-skills-lib-121.blood` - Finds a skill by name and collects its bundled resource files - `find`
+`pieces/0672-skills-lib-161.blood` - Builds the instruction text for a skill, including body, directory and resources - `Skill.instructions`
+`pieces/0673-skills-lib_tests-41.blood` - Tests built-in skills loading, cataloging, and file extraction - `BUILT_IN_FILES`
+`pieces/0674-teams-lib-1.blood` - Defines constants and types for a team of agents sharing tasks - `TeamTask`
+`pieces/0675-teams-lib-41.blood` - Defines team member and task data types for a team library - `Member`
+`pieces/0676-teams-lib-121.blood` - Team task/member lookup helpers and team construction - `Task.member_of`
+`pieces/0677-teams-lib-161.blood` - Validates and appends new tasks to a team; checks pending prerequisites and availability. - `Team.add`
+`pieces/0678-teams-lib-201.blood` - Tracks team board tasks: finds, claims, holds, and checks task claims. - `Team.claim_next`
+`pieces/0679-teams-lib-281.blood` - Returns a task to pending, logs a refusal, then computes members' next steps. - `Team.next_for`
+`pieces/0680-teams-lib-321.blood` - Assigns tasks to idle team members, wakes them on messages, warns stalled ones - `Team.settle`
+`pieces/0681-teams-lib-361.blood` - Handles a team member finishing, releases its tasks, reports if last - `Team.end_member`
+`pieces/0682-teams-lib_tests-41.blood` - Tests team task scheduling, settling, member ends, and final report - `settle`
+`pieces/0683-teams-text-1.blood` - Formats team task list lines and member state words for team messages - `TeamTask.line`
+`pieces/0684-teams-text-41.blood` - Formats team status, task assignments, and steers members to their next task. - `Team.assignment`
+`pieces/0685-teams-text-121.blood` - Formats team member last words and answers task add/claim/complete/release results - `answer_claim`
+`pieces/0686-tools-args-1.blood` - Defines argument structs for tools with doc-comment descriptions - `ReadArgs`
+`pieces/0687-tools-args-41.blood` - Defines JSON argument structs and todo status enum for glob, grep, and todos tools. - `GrepArgs`
+`pieces/0688-tools-ask-1.blood` - Defines ask/plan tool descriptions and Choice, Question structs - `ASK_DESCRIPTION`
+`pieces/0689-tools-ask-41.blood` - Defines user-question and plan-mode tool argument types and registration helpers - `AskArgs`
+`pieces/0690-tools-ask-81.blood` - Validates ask-tool questions; formats question answers for the model - `read_questions`
+`pieces/0691-tools-dialog-1.blood` - Defines types for plugin question dialogs and their fields - `Dialog`
+`pieces/0692-tools-dialog-41.blood` - Validates and parses plugin dialog questions and encodes answers as JSON - `read_dialog`
+`pieces/0693-tools-drafts-1.blood` - Declares Drafts service coordinating concurrent file edits, plus a no-op Alone layer - `Drafts`
+`pieces/0694-tools-files-41.blood` - Defines path access checks, pagination, and a folder listing helper - `readable`
+`pieces/0695-tools-files-81.blood` - Reads files or lists directories with paginated, line-numbered, truncated text output and metadata tags - `read_path`
+`pieces/0696-tools-files-121.blood` - Reads and writes files, with paged output, drafts, and error handling - `read_text`
+`pieces/0697-tools-knowledge-1.blood` - Defines memory tools plus skill activation that returns instructions and tool limits - `write_memory`
+`pieces/0698-tools-knowledge-41.blood` - Resolves slash commands, replacing shell parts with placeholders or running them - `SHELL_LIMIT_NS`
+`pieces/0699-tools-lib-1.blood` - Defines tool names, argument structs, and result types the model can call - `Workspace`
+`pieces/0700-tools-lib-81.blood` - canonicalizes tool names and dispatches tool calls - `canonical_id`
+`pieces/0701-tools-lib-121.blood` - Dispatches tool calls and formats completion messages for todo lists. - `execute`
+`pieces/0702-tools-lib-161.blood` - Truncates text at a boundary and describes what a call touches - `CallFacts`
+`pieces/0703-tools-lib-201.blood` - Parses tool call arguments into facts like paths and commands - `call_facts`
+`pieces/0704-tools-lib_tests-41.blood` - Tests tool argument validation, file reading with paging, directory listing, and workspace confinement. - `MemFs`
+`pieces/0705-tools-lib_tests-81.blood` - Tests workspace sandbox path checks and file write creation - `Workspace`
+`pieces/0706-tools-lib_tests-121.blood` - Tests edit, glob and grep tools against an in-memory filesystem - `std.sys.MemFs`
+`pieces/0707-tools-lib_tests-201.blood` - Tests tools library: bash timeouts, output truncation, previews, memory and skill tool definitions - `tool_defs`
+`pieces/0708-tools-lib_tests-241.blood` - Tests tool definitions, memory write/delete, skill activation, and todo counting - `writeMemory`
+`pieces/0709-tools-package-1.blood` - Declares gambit.tools package with its capabilities and dependencies - `Package`
+`pieces/0710-tools-patch-41.blood` - Normalizes patch lines and splits a patch into per-file sections - `split_patch`
+`pieces/0711-tools-patch-81.blood` - Splits diff into file patches, parses headers and hunk start lines - `hunk_start`
+`pieces/0712-tools-patch-121.blood` - Parses patch hunks into Hunk records - `parse_hunks`
+`pieces/0713-tools-patch-201.blood` - Applies patch hunk lines to a text buffer and joins output. - `ToolError`
+`pieces/0714-tools-patch_tests-1.blood` - Tests patch application and matching hunk context - `patch_text`
+`pieces/0715-tools-patch_tests-41.blood` - Tests splitting unified diffs into files and applying, moving, deleting patches atomically - `split_patch`
+`pieces/0716-tools-patch_tool-1.blood` - Collects patch targets and plans per-file changes for atomic patch application - `patch_targets`
+`pieces/0717-tools-patch_tool-41.blood` - Handles patch file create, update, and move/rename changes. - `patch_text`
+`pieces/0718-tools-patch_tool-81.blood` - Applies file changes in order, rolling back earlier ones on failure - `commit`
+`pieces/0719-tools-plain-1.blood` - Tools returning plain script-readable text, listing folders and capping large files. - `MAX_PLAIN`
+`pieces/0720-tools-plain-41.blood` - Runs script bash commands and file tools, returning clipped output - `run_bash_plain`
+`pieces/0721-tools-plain-81.blood` - Handles read tool output and converts glob/grep results into plain results - `read_plain`
+`pieces/0722-tools-preview-1.blood` - Previews a file change as a unified diff before the user approves it - `preview`
+`pieces/0723-tools-search-1.blood` - Lists workspace files for glob and grep search, skipping binary and ignored files. - `each_file`
+`pieces/0724-tools-search-41.blood` - Finds files matching a glob pattern and compiles search patterns into line matchers - `LineSearch`
+`pieces/0725-tools-search-121.blood` - Searches non-binary files under a path, collecting matches and clipping output. - `search_text`
+`pieces/0726-tools-shell-1.blood` - Implements the bash tool that runs a shell command and captures its output. - `ShellOutput`
+`pieces/0727-tools-shell-41.blood` - Runs a command with timeout, stop signal, and output capture; tracks stream reads - `after_read`
+`pieces/0728-tools-shell-121.blood` - Validates shell command input and runs it, streaming output, with timeouts - `run_command`
+`pieces/0729-tools-shell-161.blood` - Runs shell commands, capturing stdout, stderr, exit codes, timeouts, and detached processes - `run_with_input`
+`pieces/0730-tools-shell-201.blood` - Writes optional input to child stdin, closes it, then detaches the child process - `ToolError`
+`pieces/0731-tui-ask-41.blood` - Asks the user to decide whether a tool call is permitted. - `gambit.permissions.decide`
+`pieces/0732-tui-ask-81.blood` - Handles user permission replies and reviews Plans before leaving Plan mode - `review_plan`
+`pieces/0733-tui-ask-121.blood` - Asks the user to raise, lift or stop the spending limit - `Desk.at_limit`
+`pieces/0734-tui-assist-1.blood` - Fetches model lists and provider rows for the TUI sidebar - `tell_models`
+`pieces/0735-tui-assist-41.blood` - Handles TUI provider connection: credential verification, saving, and status reporting - `keep_connection`
+`pieces/0736-tui-assist-81.blood` - Lists changed files, measures context window, and looks up provider accounts - `changed_files`
+`pieces/0737-tui-assist-161.blood` - Handles TUI chores: signing retry and clipboard, path, image actions - `tell`
+`pieces/0738-tui-assist-201.blood` - Routes TUI command messages to handlers for prompts, sessions, providers, costs, and context - `measure_window`
+`pieces/0739-tui-assist-241.blood` - Handles sign-in start, stop, and provider disconnect TUI messages - `begin_sign_in`
+`pieces/0740-tui-calls-41.blood` - Extracts display details from tool call records for TUI summaries - `agents_in`
+`pieces/0741-tui-calls-81.blood` - Computes a short subject label for a tool call - `subject_of`
+`pieces/0742-tui-calls-121.blood` - Builds the user-facing question text describing a tool call - `question_for`
+`pieces/0743-tui-calls-201.blood` - Maps tool names to activity categories and summarizes them in one line - `summarize_calls`
+`pieces/0744-tui-calls-241.blood` - Maps tool call names to display labels - `detail_row`
+`pieces/0745-tui-calls-281.blood` - Builds heading, detail and file-change rows for a tool call display - `call_rows`
+`pieces/0746-tui-calls-361.blood` - Builds display rows and cleaned output lines for TUI tool-call views - `output_of`
+`pieces/0747-tui-calls-401.blood` - Builds TUI rows for a tool call: preamble, script preview, output, diff - `SCRIPT_ROWS`
+`pieces/0748-tui-changes-1.blood` - Defines types and constants for unified diff lines and rows - `ChangeLine`
+`pieces/0749-tui-changes-81.blood` - Marks changed segments within replaced lines and appends normalized lines to files - `mark_changes`
+`pieces/0750-tui-changes-121.blood` - Finds word-aligned differing regions between two strings; highlights byte ranges in pieces - `differing_parts`
+`pieces/0751-tui-changes-161.blood` - Styles changed code lines with syntax colors and change markers - `code_pieces`
+`pieces/0752-tui-chart-1.blood` - Allocates proportional bar cells per window part and maps parts to colors - `part_ink`
+`pieces/0753-tui-chart-41.blood` - Builds context-usage chart rows with bar and legend - `chart_rows`
+`pieces/0754-tui-clicks-1.blood` - Defines clickable UI targets and starts handling clicks in menus and dialogs. - `Hit`
+`pieces/0755-tui-clipboard-1.blood` - Copies text to the clipboard using system programs or terminal fallback - `copy_text`
+`pieces/0756-tui-clipboard-41.blood` - Detects clipboard method, hands text to terminal, reads system clipboard text or images - `read_clipboard`
+`pieces/0757-tui-clipboard-81.blood` - Reads clipboard output, decodes base64 text or loads pasted image, returning either - `PASTE_LIMIT_NS`
+`pieces/0758-tui-composer-41.blood` - Replaces pasted-text labels with their original text in one pass - `set_draft`
+`pieces/0759-tui-composer-81.blood` - Handles paste insertion and arrow-key input history browsing - `browse_history`
+`pieces/0760-tui-composer-121.blood` - Records input history and searches it for previous messages matching a query. - `remember_input`
+`pieces/0761-tui-composer_tests-1.blood` - Tests composer paste placeholders and Ctrl+R history search - `handle_key`
+`pieces/0762-tui-composer_tests-41.blood` - Tests composer set-aside, command/agent suggestions, and command submission - `refresh_mention`
+`pieces/0763-tui-composer_tests-81.blood` - Tests composer image attachments: labels, preview, submit, dropped-file handling. - `apply_msg`
+`pieces/0764-tui-connect-1.blood` - Defines the /connect dialog state: provider list rows and dialog pages. - `ProviderRow`
+`pieces/0765-tui-connect-41.blood` - Handles opening the connect screen and selecting providers - `open_connect`
+`pieces/0766-tui-connect-81.blood` - Handles connect dialog transitions, failure reporting, and sending typed credentials - `connect_failed`
+`pieces/0767-tui-connect-161.blood` - Draws connect popup provider rows, wrapped text, and handles disconnect input. - `draw_provider_rows`
+`pieces/0768-tui-connect-201.blood` - Renders the TUI connect-provider overlay: title, provider list, hints, credential input - `draw_provider_rows`
+`pieces/0769-tui-connect-241.blood` - Draws TUI popup text and buttons for connection testing, sign-in, disconnect - `draw_words`
+`pieces/0770-tui-connect_tests-41.blood` - Tests TUI /connect provider flows and welcome hints - `Chore.Disconnect`
+`pieces/0771-tui-connect_tests-81.blood` - TUI sign-in flow and multi-provider model list assertions - `apply_msg`
+`pieces/0772-tui-crew-1.blood` - Manages agent and background command views in the TUI - `drop_old_views`
+`pieces/0773-tui-crew-81.blood` - Handles TUI stream events, updating conversation blocks for messages, tools, notices - `put_problems`
+`pieces/0774-tui-crew-121.blood` - Handles agent letters and switches the displayed agent conversation - `show_agent`
+`pieces/0775-tui-crew-161.blood` - Manages TUI agent state: sending text, querying tasks, computing agents cost - `write_to_agent`
+`pieces/0776-tui-crew-241.blood` - Builds an agent screen heading: status mark and task details - `agent_heading`
+`pieces/0777-tui-crew_tests-1.blood` - TUI tests for queued messages and auto-started turns - `fresh`
+`pieces/0778-tui-crew_tests-41.blood` - Tests TUI drawer and per-agent conversation zoom and navigation - `show_agent`
+`pieces/0779-tui-crew_tests-121.blood` - TUI tests for permission prompts, team task sidebar, and loop scheduling - `sidebar_rows`
+`pieces/0780-tui-crew_tests-161.blood` - Tests dropping old views, drawer task search, language server error notices - `drop_old_views`
+`pieces/0781-tui-drawer-1.blood` - Defines activity drawer UI types and opening logic - `Drawer`
+`pieces/0782-tui-drawer-81.blood` - Handles drawer key events for search, navigation, and closing - `drawer_key`
+`pieces/0783-tui-drawer-121.blood` - Handles TUI drawer key presses: filters tasks, stops, copies, edits search - `search_drawer`
+`pieces/0784-tui-drawer-161.blood` - Builds TUI rows rendering a task's kind, title, elapsed time and progress - `heading_row`
+`pieces/0785-tui-drawer-241.blood` - Builds drawer rows: task metadata, progress, wrapped errors, live and output lines - `heading_row`
+`pieces/0786-tui-drawer-281.blood` - Counts tasks by status and draws the scrolled task drawer list - `draw_drawer`
+`pieces/0787-tui-drawer-321.blood` - Renders TUI activity drawer overlay with goal, task list, and status details. - `detail_rows`
+`pieces/0788-tui-drawer-401.blood` - Draws task list and details rows, border, and key hints for drawer panel - `draw_row`
+`pieces/0789-tui-form-1.blood` - Defines TUI form state for model questions, drafts, pages, and answers - `Form`
+`pieces/0790-tui-form-41.blood` - Builds TUI form state and drafts from questions or plugin dialogs. - `Form.of_plugin`
+`pieces/0791-tui-form-121.blood` - Collects form answers and restores the form state - `Form.answers`
+`pieces/0792-tui-form-161.blood` - Keeps typed form input, auto-selects changed options, and advances or submits answers. - `keep_typed`
+`pieces/0793-tui-form-201.blood` - Handles form option selection and page advancement - `pick_option`
+`pieces/0794-tui-form-281.blood` - Handles TUI form key events and draft editing - `form_key`
+`pieces/0795-tui-form-321.blood` - Handles keyboard input for a TUI form: navigation, option picking, notes - `pick_option`
+`pieces/0796-tui-form-361.blood` - Handles form key input and paste, scrolls form view - `paste_into_form`
+`pieces/0797-tui-form_tests-41.blood` - Tests TUI form: question options, number answers, preview, rewritten description, typed answer - `store_question`
+`pieces/0798-tui-form_tests-81.blood` - Tests multi-answer form input, validation, shortcuts, and scrolling - `hit_key`
+`pieces/0799-tui-form_tests-121.blood` - Tests TUI dialog keyboard navigation, mouse clicks, and menu scrolling - `click_on`
+`pieces/0800-tui-form_tests-201.blood` - Tests TUI trust prompt and plugin question form rendering, key handling - `trust_key`
+`pieces/0801-tui-form_view-1.blood` - Defines form drawing structures, help texts, and wrapped text row helper - `text_rows`
+`pieces/0802-tui-form_view-41.blood` - Renders form text-field rows with cursor and wraps option rows - `field_rows`
+`pieces/0803-tui-form_view-81.blood` - Builds TUI form field and review rows, tracking selection hit regions - `review_rows`
+`pieces/0804-tui-form_view-161.blood` - Renders form row click handlers and the focused option's preview rows - `preview_rows`
+`pieces/0805-tui-form_view-201.blood` - Draws TUI form layout: help, review, preview split, popup widths - `draw_form`
+`pieces/0806-tui-form_view-241.blood` - Lays out form question rows, options, preview and scroll for TUI form view. - `option_rows`
+`pieces/0807-tui-images-1.blood` - Defines types for showing images and pastes in the TUI - `Shown`
+`pieces/0808-tui-images-41.blood` - Builds chat image labels, preview rows, and display rows for the terminal UI - `picture_rows`
+`pieces/0809-tui-images-81.blood` - Builds image rows and opens peek view of attached or last-sent images - `open_peek`
+`pieces/0810-tui-keys-1.blood` - Defines TUI key constants and slash-command menu filtering helpers - `menu_open`
+`pieces/0811-tui-keys-41.blood` - TUI key handling: wrap-around list movement, stop-turn cleanup, permissions mode change - `moved`
+`pieces/0812-tui-keys-81.blood` - Handles TUI key events, double Ctrl+C quit, and mode/form routing - `handle_key`
+`pieces/0813-tui-keys-161.blood` - Handles TUI key shortcuts, mentions, escape, paging, then composer input - `composer_key`
+`pieces/0814-tui-keys-201.blood` - Handles Escape stop/rewind, yes/no/always prompt keys, page scrolling, and @agent matching - `escape`
+`pieces/0815-tui-keys-241.blood` - Refreshes mention suggestions in the TUI input; handles menu navigation keys - `refresh_mention`
+`pieces/0816-tui-keys-321.blood` - Handles terminal key events in the composer and submits or edits input - `submit`
+`pieces/0817-tui-keys-361.blood` - Handles submitting TUI composer input: commands, memory notes, shell commands, queued text and images - `remember_input`
+`pieces/0818-tui-keys-401.blood` - Starts turns, records input, and handles /skill and /team commands - `begin_turn`
+`pieces/0819-tui-keys-481.blood` - Dispatches slash commands like /help, /model, /compact and /swarm - `run_command`
+`pieces/0820-tui-keys-521.blood` - Dispatches slash commands like /workflow, /review, /goal, /loop to handlers - `begin_turn`
+`pieces/0821-tui-keys-561.blood` - Dispatches slash commands to TUI actions, changing mode or opening pickers - `change_mode`
+`pieces/0822-tui-main-1.blood` - Passes UI state changes, replies, letters, and take-backs to the worker over channels - `pass_on`
+`pieces/0823-tui-main-41.blood` - Drains and reroutes pending work on shutdown; reads header clock; shortens paths. - `read_clock`
+`pieces/0824-tui-main-81.blood` - Starts the TUI: parses permission mode, loads themes, asks for folder trust - `run_tui`
+`pieces/0825-tui-main-161.blood` - Shows startup notices, sets branch, opens picker, initializes TUI runtime and channels - `open_picker`
+`pieces/0826-tui-main-201.blood` - Spawns MCP, LSP and agent workers, then runs the TUI event loop - `gambit.agent.Board`
+`pieces/0827-tui-main-241.blood` - Handles terminal events, passes them on, then shuts down resources - `handle_key`
+`pieces/0828-tui-main-321.blood` - Parses CLI options and launches the terminal UI, reporting errors - `run`
+`pieces/0829-tui-model-1.blood` - Defines terminal UI state types and how worker messages update them - `BlockKind`
+`pieces/0830-tui-model-41.blood` - Defines the Job enum for agent worker tasks and a chart field - `Job`
+`pieces/0831-tui-model-121.blood` - Defines TUI message types for sidebar, context, sign-in, and user question prompts. - `Reply`
+`pieces/0832-tui-model-161.blood` - Declares TUI message enum and state fields for agent events - `Msg`
+`pieces/0833-tui-model-201.blood` - Defines TUI model event variants carrying updates to the terminal interface - `ConnectFailed`
+`pieces/0834-tui-model-281.blood` - Defines TUI application state struct holding session, theme, and job fields - `AppState`
+`pieces/0835-tui-model-321.blood` - Defines TUI state fields: form, plan, scrolling, menu, clipboard. - `form_input`
+`pieces/0836-tui-model-361.blood` - Defines TUI model fields for composer input, mentions, history, pastes, images, tasks, agents - `history_pos`
+`pieces/0837-tui-model-441.blood` - Defines TUI app state, theme switching, asked-state check, state constructor. - `AppState`
+`pieces/0838-tui-model-481.blood` - Appends notice, failure, streaming and tool-call blocks to a TUI block list - `stream`
+`pieces/0839-tui-model-521.blood` - Finishes pending tool call, stamps answer time, and finds last offered next step - `end_call`
+`pieces/0840-tui-model-601.blood` - Handles TUI events, updating model state for turns, questions, dialogs, modes, models - `apply_click`
+`pieces/0841-tui-model-641.blood` - Handles TUI update events for models, providers, connections, sessions, and goal - `take_hosts`
+`pieces/0842-tui-model-681.blood` - Handles state-changing events in the TUI model, updating blocks, context, and history - `count_changes`
+`pieces/0843-tui-model-761.blood` - Builds TUI message blocks for thinking, tool calls, user text, notices - `spoken_text`
+`pieces/0844-tui-model_tests-1.blood` - Test helpers building TUI app state, screens, and simulating key presses - `handle_key`
+`pieces/0845-tui-model_tests-41.blood` - Tests TUI welcome, message, and status rendering. - `apply_msg`
+`pieces/0846-tui-model_tests-121.blood` - Tests TUI rendering, folding, errors, and multiline input - `apply_msg`
+`pieces/0847-tui-model_tests-161.blood` - Tests command menu filtering, completion, execution, and file mentions - `press`
+`pieces/0848-tui-model_tests-201.blood` - Tests TUI mention autocomplete, compacting indicator, and user shell command output - `screen`
+`pieces/0849-tui-model_tests-281.blood` - Tests Escape and Ctrl+C turn stop, double Ctrl+C quit, and permission prompts - `handle_key`
+`pieces/0850-tui-model_tests-321.blood` - Tests TUI model: mode switch settles questions; model picker loads, filters, picks effort. - `handle_key`
+`pieces/0851-tui-model_tests-361.blood` - Tests TUI model picker: host choice, fastest option, effort, and price text - `apply_msg`
+`pieces/0852-tui-model_tests-441.blood` - Tests page scrolling, follow mode, and key release handling - `tap`
+`pieces/0853-tui-model_tests-481.blood` - Tests TUI model: lock keys, MCP question text, and streaming markdown layout - `lay_out`
+`pieces/0854-tui-model_tests-521.blood` - TUI tests for viewport row eviction, goal commands, and Tab completion - `lay_out`
+`pieces/0855-tui-model_tests-601.blood` - Tests theme colors, terminal color caps, and script message ordering. - `is_blue`
+`pieces/0856-tui-model_tests-641.blood` - Tests plugin themes: validating errors, colors, and theme picker selection - `all_themes`
+`pieces/0857-tui-mouse-1.blood` - Handles mouse scrolling, folding, and text selection for copying. - `WHEEL_LINES`
+`pieces/0858-tui-mouse-81.blood` - TUI scrolling, mouse hit-testing, and copying selected transcript text - `selected_text`
+`pieces/0859-tui-mouse-121.blood` - Handles TUI mouse clicks: drags scrollbar and toggles folding of groups and blocks - `toggle_at`
+`pieces/0860-tui-mouse-161.blood` - Routes mouse scroll and press events to the right pane or selection - `handle_mouse`
+`pieces/0861-tui-mouse_tests-1.blood` - Test helpers and wheel/scrollbar test for TUI mouse scrolling - `place_of`
+`pieces/0862-tui-mouse_tests-41.blood` - Tests mouse wheel, scrollbar drag, and click folding in a TUI - `MOUSE_SCROLL_UP`
+`pieces/0863-tui-mouse_tests-81.blood` - Tests mouse text copy and picker wheel scrolling - `placed_of`
+`pieces/0864-tui-overlays-1.blood` - Draws TUI overlay dialogs: picker rows and key hints - `choice_rows`
+`pieces/0865-tui-overlays-41.blood` - Draws a TUI picker overlay for picking models, options, sessions or themes - `draw_picker`
+`pieces/0866-tui-overlays-81.blood` - Draws picker overlay rows for model selection, errors, loading, and option prompts - `draw_options`
+`pieces/0867-tui-overlays-161.blood` - Renders a TUI permission-required overlay with allow, deny and always options - `draw_row`
+`pieces/0868-tui-package-1.blood` - Declares the gambit.tui package manifest, version, capabilities, and dependencies - `Package`
+`pieces/0869-tui-paint-1.blood` - Defines styled text pieces and rows, with theme lookup and paint helpers - `theme_index`
+`pieces/0870-tui-paint-81.blood` - Validates theme syntax colors, builds default syntax palettes, and blends ink colors. - `syntax_of`
+`pieces/0871-tui-paint-121.blood` - Maps theme ink names to colors and forces truecolor on Windows consoles - `with_colors`
+`pieces/0872-tui-paint-161.blood` - Blends RGB colors by share and maps theme colors to TUI widget styles - `widget_theme`
+`pieces/0873-tui-paint-241.blood` - Fits styled pieces into a column width, trimming the last, and creates space strings - `blanks`
+`pieces/0874-tui-pickers-1.blood` - Formats prices and model descriptions for TUI picker dialogs - `price_text`
+`pieces/0875-tui-pickers-41.blood` - Builds model and host picker choices and labels for TUI - `model_choices`
+`pieces/0876-tui-pickers-121.blood` - Populates picker items for model, session, theme and options pickers - `picker_rows`
+`pieces/0877-tui-pickers-161.blood` - Filters picker items by fuzzy query and chooses a model with options - `choose_model`
+`pieces/0878-tui-pickers-201.blood` - Handles TUI picker selection, key input, theme preview and applying model options - `apply_options`
+`pieces/0879-tui-pieces-1.blood` - Defines chess piece surface profiles for dot rendering - `SurfacePoint`
+`pieces/0880-tui-pieces-41.blood` - Revolves an outline around an axis, optionally leaving toothed gaps; samples rectangle faces. - `revolve`
+`pieces/0881-tui-pieces-81.blood` - Builds chess piece surface mesh points - `piece_points`
+`pieces/0882-tui-plan_view-1.blood` - Shows the model's plan for approval; keys settle it or scroll it. - `PlanReview`
+`pieces/0883-tui-plan_view-41.blood` - Renders a scrollable plan review popup with approve and reject key hints - `markdown_rows`
+`pieces/0884-tui-render-1.blood` - Draws TUI screen sections: header, welcome or conversation, composer, status line - `draw_header`
+`pieces/0885-tui-render-81.blood` - Renders TUI welcome scene rows as styled brightness-grouped spans - `scene_spans`
+`pieces/0886-tui-render-121.blood` - Renders centered composer text and defines menu title, suggestion scroll, and agent description helpers. - `first_suggestion`
+`pieces/0887-tui-render-161.blood` - Builds composer menu rows for mention suggestions and commands - `menu_rows`
+`pieces/0888-tui-render-241.blood` - Renders TUI prompt input and formats clock, duration, model text - `clock_text`
+`pieces/0889-tui-render-281.blood` - Builds the status line: mode, branch, session, busy state - `status_pieces`
+`pieces/0890-tui-render-321.blood` - Builds TUI status bar pieces and scrollbar cell ranges - `bar_cells`
+`pieces/0891-tui-render-401.blood` - Draws TUI body rows, sidebar, composer, footer status, drawer, and picker - `draw_composer`
+`pieces/0892-tui-render-441.blood` - Draws dialogs over everything else: question, plan and form overlays - `draw_dialogs`
+`pieces/0893-tui-scene-1.blood` - Defines braille-drawn start-screen scene data: lit turning chess piece, stars - `DOT_BITS`
+`pieces/0894-tui-scene-81.blood` - Sets up a TUI scene layout with falloff and power helpers - `smooth_step`
+`pieces/0895-tui-scene-121.blood` - Rotates, projects, and depth-culls shaded 3D points into a TUI scene - `draw_piece`
+`pieces/0896-tui-scene-161.blood` - Computes surface lighting, wraps and draws stars, starts clearing scene buffers - `draw_stars`
+`pieces/0897-tui-scene_tests-1.blood` - Tests TUI scene painting: keeps text area clear, deterministic rotation, star-only small terminals - `drawn`
+`pieces/0898-tui-scene_tests-41.blood` - Tests scene paint draw limits across terminal sizes and piece geometry normals - `piece_points`
+`pieces/0899-tui-sidebar-1.blood` - Sidebar helpers extracting todo lists from updateTodos tool calls and conversation blocks. - `todos_of`
+`pieces/0900-tui-sidebar-81.blood` - Formats sidebar rows: end-aligned pieces, diff counts, titled change rows - `change_rows_of`
+`pieces/0901-tui-sidebar-121.blood` - Builds TUI sidebar rows for changed files, team todos, running tasks, and loops. - `running_rows`
+`pieces/0902-tui-sidebar-161.blood` - Builds sidebar rows for task timings, cost and goal - `cost_rows`
+`pieces/0903-tui-sidebar-201.blood` - Builds sidebar rows with click targets for state sections - `sidebar_lines`
+`pieces/0904-tui-themes-1.blood` - Defines semantic colour role enum Ink for TUI themes - `Ink`
+`pieces/0905-tui-themes-41.blood` - Defines theme ink names and arrays mapping ink variants to plugin-visible names - `INK_NAMES`
+`pieces/0906-tui-themes-81.blood` - Defines theme colour names and syntax colour struct with setter - `Syntax`
+`pieces/0907-tui-themes-161.blood` - Defines TUI color palette entries for editor themes - `Palette`
+`pieces/0908-tui-themes-201.blood` - Defines multiple TUI color theme palettes with IDs, names, and color arrays - `Palette`
+`pieces/0909-tui-themes-241.blood` - Defines dark TUI color palettes, notably Dark Blood, with hex colors and syntax colors - `Palette`
+`pieces/0910-tui-transcript-41.blood` - Formats transcript rows: inset padding and word-wrapping plain user text into styled rows - `inset`
+`pieces/0911-tui-transcript-81.blood` - Folds long user rows, draws accent bars, renders markdown lines and blocks - `markdown_rows`
+`pieces/0912-tui-transcript-121.blood` - Renders TUI transcript blocks (assistant, reasoning, tool, page, notice, report) into rows - `markdown_rows`
+`pieces/0913-tui-transcript-201.blood` - Groups finished calls into collapsible summary lines for TUI transcript - `put_group`
+`pieces/0914-tui-transcript-241.blood` - Groups transcript blocks into rows, folding hidden reasoning and quiet calls - `MAX_ROWS`
+`pieces/0915-tui-transcript-281.blood` - Finds last safe cut in growing markdown, skipping code fences and gaps - `last_cut`
+`pieces/0916-tui-transcript-361.blood` - Lays out transcript blocks into cached rows, trimming oldest beyond row limit. - `Placed`
+`pieces/0917-tui-transcript-401.blood` - Returns laid-out transcript rows within a line range. - `rows_between`
+`pieces/0918-tui-transcript-441.blood` - Computes visible marked scrollback rows, clamping scroll and maintaining follow - `visible_rows`
+`pieces/0919-tui-trust-1.blood` - Handles trust prompt keys: y trusts, n restricts, ctrl-c quits - `trust_key`
+`pieces/0920-tui-trust-41.blood` - Draws a TUI folder-trust dialog with trust and restrict choices - `draw_trust`
+`pieces/0921-tui-trust-81.blood` - Runs a standalone terminal prompt asking the user to trust a project root and its files. - `ask_trust`
+`pieces/0922-tui-viewer-41.blood` - Builds TUI diff view rows, pairing removed and added lines side by side. - `pair_up`
+`pieces/0923-tui-viewer-81.blood` - Requests, counts, and applies changed-file lists, and opens a viewer at a chosen file. - `read_changes`
+`pieces/0924-tui-viewer-121.blood` - Updates viewer state and handles keyboard navigation in the TUI viewer - `Viewer.file_count`
+`pieces/0925-tui-viewer-201.blood` - Builds viewer diff rows and pieces, padding each change line to fixed width - `line_pieces`
+`pieces/0926-tui-viewer-241.blood` - Builds diff viewer rows for gaps and split sides, then draws the viewer - `draw_viewer`
+`pieces/0927-tui-viewer-281.blood` - Builds TUI changes viewer: file list sidebar and selected file diff pane - `draw_pieces`
+`pieces/0928-tui-viewer_tests-1.blood` - Tests diff parsing into files and intra-line changed spans - `read_change`
+`pieces/0929-tui-viewer_tests-41.blood` - Tests TUI viewer row layout, change display, and sidebar counting - `view_rows`
+`pieces/0930-tui-viewer_tests-81.blood` - Tests Esc handling: stop, rewind, draft clear - `apply_msg`
+`pieces/0931-tui-worker-41.blood` - Worker controls, UI line and screen layer turning agent events into messages - `mode_before_plan`
+`pieces/0932-tui-worker-81.blood` - Translates agent events into terminal messages and answers agent tool calls - `watch_agents`
+`pieces/0933-tui-worker-121.blood` - Dispatches UI asks to desk consult/judge; formats local times and git branch - `local_time`
+`pieces/0934-tui-worker-201.blood` - Runs one agent turn, reports its outcome, begins compaction - `compact`
+`pieces/0935-tui-worker-241.blood` - Compacts conversation for a turn and notifies the TUI of changes - `tell_known`
+`pieces/0936-tui-worker-281.blood` - Runs own slash commands as bash tool calls, then invokes answer_loop for /loop - `run_own_command`
+`pieces/0937-tui-worker-361.blood` - Runs a due agent loop, handling start failures and reporting completion - `run_loop`
+`pieces/0938-tui-worker-401.blood` - Runs queued conversation starts (say, compact, turn), reporting progress and session state - `show_again`
+`pieces/0939-tui-worker-441.blood` - Runs the TUI worker loop: dispatching requests, replies, hooks and session setup. - `work`
+`pieces/0940-tui-worker-521.blood` - Dispatches assistant commands like swarm, team, review and goal to launch turns or messages - `run_turn`
+`pieces/0941-tui-worker-561.blood` - Dispatches UI command variants to handlers for turns, loops, shell, memory, model settings - `answer_loop`
+`pieces/0942-tui-worker-601.blood` - Handles TUI commands: theme, sidebar, roles, sessions, rewind, redo, fork - `show_again`
+`pieces/0943-update-download-1.blood` - Downloads updates with retries, speed thresholds, redirects, and limits, surviving slow or dead connections. - `ATTEMPTS`
+`pieces/0944-update-download-41.blood` - Fetches a URL over HTTP, resuming partial downloads and following safe redirects - `fetch_rest`
+`pieces/0945-update-download-81.blood` - Streams an HTTP download, aborting on slow or broken transfers - `download`
+`pieces/0946-update-lib-1.blood` - Defines CLI `gambit update` command options and release manifest types - `Options`
+`pieces/0947-update-lib-41.blood` - Defines update settings, release wishes, and decides whether to install or stay - `choose`
+`pieces/0948-update-lib-81.blood` - Decides whether to keep current version or install a release - `read_manifest`
+`pieces/0949-update-lib-161.blood` - Atomically replaces the running program binary, retrying renames and restoring on failure - `replace_program`
+`pieces/0950-update-lib-201.blood` - Fetches release manifests and parses releases to find newer versions. - `find_release`
+`pieces/0951-update-lib-241.blood` - Finds the next release and installs it with progress - `install`
+`pieces/0952-update-lib-321.blood` - Detects which package manager installed Gambit and directs updates there - `keeper`
+`pieces/0953-update-lib-361.blood` - Resolves requested update version, then installs or delegates the release - `UpdateError`
+`pieces/0954-update-lib-401.blood` - CLI entry point parsing options, running update, reporting errors - `UpdateError`
+`pieces/0955-update-lib_tests-41.blood` - Tests release lookup fallback and retrying slow HTTP connections against mock server - `find_next`
+`pieces/0956-update-lib_tests-81.blood` - Tests that Gambit detects package managers, update hints, and manifests - `read_manifest`
+`pieces/0957-update-lib_tests-121.blood` - Receives HTTP responses, then trickles update download bytes slowly to test resumable updates - `reply`
+`pieces/0958-update-place-1.blood` - Defines the gambit install command, copying the program and adding its directory to PATH - `InstallOptions`
+`pieces/0959-update-place-41.blood` - Appends PATH export line to shell config files when adding a folder - `add_to_path`
+`pieces/0960-update-place-81.blood` - Copies the program to a folder and runs gambit install - `place_program`
+`pieces/0961-update-place_tests-1.blood` - Tests adding folders to shell PATH and copying the program - `place_program`
+`pieces/0962-update-versions-1.blood` - Parses version strings like 1.2.3 or 1.2.3-blood.1 into Version structs - `parse_version`
+`pieces/0963-update-versions-41.blood` - Parses preview versions and compares them for order - `Version.is_newer`
+`pieces/0964-usage-lib-41.blood` - Defines structs for tracking token usage, costs, and totals - `Totals`
+`pieces/0965-usage-lib-81.blood` - Records usage entries and resolves daily usage file paths - `entry_of`
+`pieces/0966-usage-lib-121.blood` - Appends lines to a usage book and reads and records request entries - `entries_in`
+`pieces/0967-usage-lib-201.blood` - Checks book spend against limits and sets limits - `Book.reached`
+`pieces/0968-usage-lib-241.blood` - Sums usage over recent days and computes a conversation's own usage excluding agent tasks - `own_usage`
+`pieces/0969-usage-lib_tests-1.blood` - Tests usage bookkeeping: recording costs, daily totals, and spending limits per conversation - `Book`
+`pieces/0970-usage-lib_tests-81.blood` - Tests Tally tracking spending, bytes, and limits per book - `Tally.new`
+`pieces/0971-usage-report-1.blood` - Formats money and token counts, parses amount inputs for /cost - `parse_amount`
+`pieces/0972-usage-report-41.blood` - Formats usage report groups into ranked Markdown table rows - `rank`
+`pieces/0973-usage-report-121.blood` - Builds cost report text and handles /cost limit setting - `answer_cost`
+`pieces/0974-usage-tally-1.blood` - Caches conversation usage totals, re-reading the book file only when its length changes - `Tally`
+`pieces/0975-usage-tally-41.blood` - Tracks conversation spend from usage entries and checks the limit - `Tally.reached`
+`pieces/0976-web-address-41.blood` - Formats address site hosts and parses site patterns for address matching - `SitePattern`
+`pieces/0977-web-address-81.blood` - Parses and matches site patterns against web addresses by host and port. - `matches_site`
+`pieces/0978-web-fetch-1.blood` - Fetches one web address, following redirects, with size, timeout, and redirect limits. - `MAX_REDIRECTS`
+`pieces/0979-web-fetch-81.blood` - Parses media type, charset, and detects text responses - `is_text`
+`pieces/0980-web-fetch-121.blood` - Decodes a fetched HTTP response, converts HTML to text, and checks status - `read_page`
+`pieces/0981-web-lib-1.blood` - Defines webFetch and webSearch tools, their argument and result types - `WebError`
+`pieces/0982-web-lib-81.blood` - Collapses whitespace and paginates page text by offset - `show_page`
+`pieces/0983-web-lib-121.blood` - Formats fetched web page text and exposes web fetch and search helpers - `last_break`
+`pieces/0984-web-lib-161.blood` - Web search via OpenRouter, returning formatted results with cost. - `ask_openrouter`
+`pieces/0985-web-lib_tests-41.blood` - Tests address parsing, site matching, search answers, and page reading. - `matches_site`
+`pieces/0986-web-package-1.blood` - Declares the gambit.web package manifest with version, capabilities, and dependencies - `Package`
+`pieces/0987-web-search-1.blood` - Defines data types and limits for cheap-model web searches through OpenRouter - `SEARCH_MODELS`
+`pieces/0988-web-search-81.blood` - Defines web search data types and helpers that build requests and parse responses. - `search_body`
+`pieces/0989-web-search-121.blood` - Extracts deduplicated web citations from OpenRouter answers and queries OpenRouter search. - `ask_openrouter`
+`pieces/0990-web-text-1.blood` - Defines types, tag constants, and writer helpers for Markdown text extraction - `Writer`
+`pieces/0991-web-text-81.blood` - Writer helpers that put text back and extract output since a start, plus ending types - `Writer.put_back`
+`pieces/0992-web-text-121.blood` - Tracks HTML-to-text reader state and closes page elements - `Reader.end`
+`pieces/0993-web-text-161.blood` - Converts HTML heading, row, code, and link events into Markdown text - `one_line`
+`pieces/0994-web-text-241.blood` - HTML reader methods closing tags and rendering void elements like br, hr, img - `close_from`
+`pieces/0995-web-text-281.blood` - Handles opening an HTML tag, emitting Markdown separators, headings and list markers - `Reader.begin`
+`pieces/0996-web-text-321.blood` - Handles HTML start tags, choosing title, hidden, wanted or shown handling - `start_tag`
+`pieces/0997-web-text-401.blood` - Parses HTML tag attributes and finds closing tag position - `find_end`
+`pieces/0998-web-text-441.blood` - Scans HTML source into tags, attributes, and text events - `Reader.read`
+`pieces/0999-web-text-481.blood` - Converts HTML to plain text, tidying lines and keeping only main content - `html_to_text`
