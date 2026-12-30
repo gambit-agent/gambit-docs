@@ -50,6 +50,7 @@ Type `/` for the list.
 | `/auto-review [on\|off]`, `/approve` | [Have a model judge calls](permissions.md#auto-review) before you are asked; allow the one it denied last |
 | `/sandbox` | Show whether commands run in a [sandbox](sandbox.md) |
 | **Setup** | |
+| `/settings [name] [value]` | [Everything you can choose](configuration.md#settings), with a model for each kind of agent |
 | `/connect [provider]`, `/model [id]`, `/themes` | Choose a [provider](configuration.md#providers), a [model](configuration.md#choosing-a-model) and how hard it thinks, the [colours](themes.md) |
 | `/cost`, `/cost limit` | Show what the conversation cost, or [set a limit](#costs) |
 | `/memory`, `/memory forget <name>` | Show saved [memories](#memory), or forget one |
@@ -112,6 +113,7 @@ A **prompt template** is a Markdown file in `~/.gambit/prompts/` or `.gambit/pro
 | `Ctrl+O` | Show or fold what tools did |
 | `Ctrl+B` | Activity: agents, commands, loops |
 | `Ctrl+G` | Changes |
+| `Ctrl+N` | Install the newer release that the notice in the top right corner is about, also after it went away. `Esc` skips that release while the notice is there |
 | `Ctrl+T` | In a [side conversation](#side-conversations): put its last answer into the composer |
 | `PageUp` / `PageDown`, wheel, `Ctrl+Home` / `Ctrl+End` | Scroll |
 | Drag | Copy text |
@@ -131,6 +133,7 @@ A **prompt template** is a Markdown file in `~/.gambit/prompts/` or `.gambit/pro
   ![The view of all changes, with one file open](images/changes.png)
 
   ![The same change with both versions side by side](images/changes-side-by-side.png)
+- **New releases.** A notice in the top right corner says when there is one, for a few seconds or until you type. `Ctrl+N` installs it. See [Update](../INSTALL.md#update).
 
 - **Pasting.** Long text appears as `[Pasted text #1 +120 lines]` where the cursor is. It moves and deletes as one piece. `Ctrl+Y` shows what is in it.
 - **Files.** A file of the project that you drop on the terminal is mentioned with `@`, an image is attached. See [Images](#images).
@@ -248,7 +251,7 @@ When a conversation fills 85% of the model's context window, Gambit replaces the
 
 The footer, or the sidebar when it is open, shows what the conversation has cost: every request of the conversation and its agents, side conversations, web searches, summaries, recaps and [auto-review](permissions.md#auto-review). `/cost` breaks it down by purpose, agent and model, with the totals of today and the last 30 days.
 
-With OpenRouter, these are the amounts it charged. For Anthropic, OpenAI and Amazon Bedrock, Gambit works them out from the list prices in OpenRouter's public model catalog and marks them with `~`; discounts and taxes are not in there. Requests you interrupt are estimated as well. ChatGPT Plus/Pro, Z.AI Coding Plan, LM Studio and Ollama count as $0.00.
+With OpenRouter, these are the amounts it charged. For Anthropic, OpenAI and Amazon Bedrock, Gambit works them out from the list prices in OpenRouter's public model catalog and marks them with `~`; discounts and taxes are not in there. For a [custom provider](configuration.md#custom-provider) they are what the server reports, or else worked out from its own list; both have a `~`, because Gambit does not tell them apart. Requests without a known price are not in the total and do not count for a limit; `/cost` says how many there are, and counts those of a custom provider's free models among them. Requests you interrupt are estimated as well. ChatGPT Plus/Pro, Z.AI Coding Plan, LM Studio and Ollama count as $0.00.
 
 | Command | Does |
 |---|---|
@@ -310,7 +313,7 @@ The agent can load pages with `webFetch` and search with `webSearch`. Both ask f
 | `viewImage` | Open an [image](#images) and see it. Only for models that can see images |
 | `glob`, `grep` | Find files by name; search in them with a regular expression |
 | `lsp` | Ask a [language server](lsp.md) for definitions, uses and problems, when one is installed |
-| `edit`, `write`, `patchFile` | Replace exact text; write a whole file; apply a unified diff to one or more files |
+| `edit`, `write`, `patchFile` | Replace exact text, in several places of a file at once; write a whole file; apply a unified diff to one or more files |
 | `bash` | Run a command from the workspace folder. Stops after 10 minutes unless `timeoutMs` says otherwise; `background: true` returns at once. With `tty: true` as well, it runs in [a terminal of its own](#programs-that-ask-for-something) |
 | `writeStdin` | Type into such a program, and read what it has printed since |
 | `runScript` | Run a small Lua script that calls other tools |
@@ -328,4 +331,4 @@ The agent can load pages with `webFetch` and search with `webSearch`. Both ask f
 | `schedule` | Get a prompt later, or again and again. Only in the terminal UI |
 | `findTools`, `useTool` | Load and call tools that are only listed by name |
 
-Tools change files only inside the workspace, and never what is in `.git`. A few tools, such as those for teams and for managing MCP servers, are only listed by name until the model needs them; see [Tools on demand](mcp.md#tools-on-demand).
+Tools read and change files only inside the workspace, and never change what is in `.git`. When you start Gambit in a folder of a repository you trust, they [reach the rest of it](permissions.md#folders-inside-a-repository), too. A few tools, such as those for teams and for managing MCP servers, are only listed by name until the model needs them; see [Tools on demand](mcp.md#tools-on-demand).

@@ -54,11 +54,13 @@ Fields that Gambit does not know stay in the file. Servers run with your account
 Many servers on the network want you to sign in, in the browser. `/mcp` shows them as **needs sign-in**.
 
 1. Type `/mcp login tracker`. Gambit opens the page in your browser and shows its address, in case it does not open.
-2. Sign in there and agree. The page then says that it worked, and Gambit connects.
+2. Sign in there and agree. A page of Gambit then says that it worked, and Gambit connects.
+
+   ![The page in the browser after signing in to a server](images/mcp-login.png)
 
 You have three minutes, and can go on working meanwhile. `/mcp logout tracker` forgets the login, or stops the wait.
 
-**Over SSH** the browser is on another computer than Gambit. Open the address by hand and sign in. The browser then cannot show the last page, whose address begins with `http://127.0.0.1`. Copy that address and finish with:
+**Over SSH** the browser is on another computer than Gambit. Gambit puts the address on the clipboard of your own computer, if your terminal allows that (OSC 52). Open it by hand and sign in. The browser then cannot show the last page, whose address begins with `http://127.0.0.1`. Copy that address and finish with:
 
 ```
 /mcp login tracker http://127.0.0.1:...
@@ -160,14 +162,14 @@ Eleven tools let the model manage servers and look around in them:
 
 ## Protocol support
 
-Gambit is a client for revision **2026-07-28** of the specification and also works with older servers. It asks a server with `server/discover` which it knows, and falls back to the `initialize` handshake of 2025.
+Gambit is a client for revision **2026-07-28** of the specification and also works with older servers. It asks a server with `server/discover` which it knows, and falls back to the `initialize` handshake of the versions `2024-11-05` to `2025-11-25`.
 
 | | 2026-07-28 | Older |
 |---|---|---|
 | Beginning | `server/discover` | `initialize` |
 | Sessions | none, each request has a `_meta` envelope | one for each connection |
 | Tools, resources, templates, prompts | yes | yes |
-| Lists in pages | up to 64 pages | the same |
+| Lists in pages | up to 1,000 pages and 10,000 entries | the same |
 | Changes of the tools | `subscriptions/listen` | `notifications/tools/list_changed` |
 | Tasks (`io.modelcontextprotocol/tasks`) | yes | no |
 | Several rounds (`requestState`) | yes | no |

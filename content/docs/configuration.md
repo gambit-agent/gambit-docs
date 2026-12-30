@@ -6,6 +6,14 @@
 
 Type `/connect` and pick one. `/model` then lists its models. `/connect <provider>` on one that is connected disconnects it.
 
+- **To get a key**, press `Ctrl+O` or click the address in the dialog. The page with your keys opens in the browser.
+- **To sign in to ChatGPT**, press `Enter` to open the page, and paste the code there: Gambit has already copied it. `C` copies it again, `L` copies the address. The dialog says how long the code is good, and closes by itself when you are done.
+- **Over SSH** the browser is on your own computer, so Gambit copies the address instead of opening it, if your terminal allows that (OSC 52).
+
+![Signing in to ChatGPT: the code is copied, and Enter opens the page](images/sign-in.png)
+
+Without a model so far, `/model` opens right after you connect.
+
 | Provider | It asks for | Models are called | Or set |
 |---|---|---|---|
 | OpenRouter | An API key | `anthropic/claude-sonnet-5.6` | `OPENROUTER_API_KEY` |
@@ -16,6 +24,7 @@ Type `/connect` and pick one. `/model` then lists its models. `/connect <provide
 | [LM Studio](#models-on-your-own-computer) | Its address, no key | `lmstudio:<model>` | `LMSTUDIO_BASE_URL` |
 | [Ollama](#models-on-your-own-computer) | Its address, no key | `ollama:<model>` | `OLLAMA_HOST` |
 | [Amazon Bedrock](#amazon-bedrock) | A Bedrock API key | `bedrock:<model or profile id>` | `AWS_BEARER_TOKEN_BEDROCK` |
+| [Custom provider](#custom-provider) | Its address; a key when it wants one | `custom:<model>` | `GAMBIT_CUSTOM_BASE_URL` |
 
 Models without a provider in front are OpenRouter's. `codex/<model>` uses the login of OpenAI's `codex` program, when you have that.
 
@@ -41,6 +50,31 @@ Start [LM Studio](https://lmstudio.ai/docs/local-server) or [Ollama](https://oll
 
 Ollama support is new, and has only been tried with a server made for the tests, not with Ollama itself.
 
+### Custom provider
+
+Any server that speaks the OpenAI form — a gateway such as [Kilo](https://kilo.ai), a proxy, a local server — can be connected by its address: `/connect custom`, then type the base URL, for example `https://api.kilo.ai/api/gateway`. Its models are called `custom:<model>`, with the model's own name after the colon, slashes and all: `custom:kilo-auto/free`.
+
+Gambit asks the server for its list of models (`GET <base URL>/models`) and takes from it what it says: the window, prices, whether a model takes images, can call tools, and can be told how hard to think. A list that only names its models works too. Gambit then goes by the name for the window, and assumes 128,000 tokens when that says nothing. When your model takes in less, use `/compact` before it is full. A model whose list says it cannot call tools is marked in `/model`. The list is kept for a day, and the last one is used when the server cannot be reached.
+
+The key is optional — some gateways answer without one. When yours wants one, put it in `~/.gambit/config.json` or the environment:
+
+```json
+{
+  "providers": {
+    "custom": { "baseURL": "https://api.kilo.ai/api/gateway", "apiKey": "..." }
+  }
+}
+```
+
+```bash
+export GAMBIT_CUSTOM_BASE_URL=https://api.kilo.ai/api/gateway
+export GAMBIT_CUSTOM_API_KEY=...        # only when the server wants one
+```
+
+A conversation costs what the server itself reports, or else what the prices in its list make of it, so `spendingLimit` and `--max-cost` count. When the server reports nothing and its list has no price, or one that depends on the model behind it, **the requests add nothing to the total, so no limit stops them.** `/cost` lists them as without a known price, and those of free models as well. The window and the prices cannot be set by hand yet.
+
+An address has to start with `https://`, unless the server is on this computer. When yours is on another computer and has no encryption, say so in your own settings — `"allowHttp": true` beside `baseURL`, or `GAMBIT_CUSTOM_ALLOW_HTTP=true`. A project cannot say it for you: neither the address, the key nor `allowHttp` count in a `.env` file. Without encryption, anybody on the way can read the conversation and the key.
+
 ### Amazon Bedrock
 
 Bedrock needs a **region** and a way to sign in:
@@ -59,21 +93,32 @@ This is new, and has only been tried with a server made for the tests, not with 
 
 ## Settings
 
-Settings live in `~/.gambit/config.json` (under `GAMBIT_DATA_HOME` when set). `/connect`, `/themes`, `/sidebar`, `/auto-review` and `/cost limit … everywhere` write to it. Every entry is optional. What you change by hand counts after a restart, `providers` and `spendingLimit` at once:
+`/settings` shows everything you can choose, and changes it:
+
+![The settings: a model for each kind of agent, and how Gambit works and looks](images/settings.png)
+
+- `Up` and `Down` move, and typing searches. `Enter` changes the chosen setting: it opens the list of models or themes, or takes the next choice. `Left` and `Right` go through the choices, and `Del` takes yours back.
+- `/settings <name> <value>` does the same without the dialog, also with `gambit -p` and in editors: `/settings reviewer anthropic:claude-sonnet-5-6 medium`. `/settings reviewer default` takes it back. `/settings` alone lists all of them there.
+- Or tell Gambit what you want, such as "use Sonnet for reviews from now on". It knows these settings.
+
+They live in `~/.gambit/config.json` (under `GAMBIT_DATA_HOME` when set), and every entry is optional. `agentModels`, `compactionModel`, `keepCacheWarm`, `spendingLimit` and `providers` count from the next message on, also when you change the file by hand, and `autoReview`, `autoReviewModel`, `sidebar`, `showThinking` and `theme` at once with `/settings`. The others count after a restart:
 
 | Entry | Default | Meaning |
 |---|---|---|
-| `theme` | `"gambit-dark"` | The colours. [Themes](themes.md) has all names, with a picture of each |
+| `theme` | `"dark-blood"` | The colours. [Themes](themes.md) has all names, with a picture of each |
 | `sidebar` | `true` | Show the sidebar when there is room |
 | `showThinking` | `false` | Show what the model thinks |
 | `nextSteps` | `true` | End answers with what could come next |
 | `lsp` | `true` | Use [language servers](lsp.md) |
+| `updateCheck` | `true` | Look for a [newer release](../INSTALL.md#update) when the terminal UI starts, by asking GitHub |
 | `imageProtocol` | `"blocks"` | How [images](guide.md#images) are drawn: `blocks`, `auto` (sharp where the terminal can), `kitty` or `sixel` |
 | `sandbox` | `false` | Confine the commands that Gambit runs: `true`, or `{"enabled": true, "network": false, "writable": ["..."]}`; see [Sandbox](sandbox.md) |
 | `spendingLimit` | none | US dollars a conversation may cost before Gambit asks, unless it has a limit of its own |
+| `agentModels` | `{}` | [Models for kinds of agents](#models-for-agents) |
 | `compactionModel` | none | Model that summarizes long conversations, instead of the one in use |
 | `autoReview` | `false` | Have a model judge calls before you are asked; see [Auto-review](permissions.md#auto-review) |
 | `autoReviewModel` | none | Model for that reviewer, instead of the one in use |
+| `keepCacheWarm` | `"working"` | Keep [what the provider has cached](#keeping-the-cache): `working`, `always` or `off` |
 | `providers` | `{}` | Keys and logins, see below |
 
 For example:
@@ -86,7 +131,43 @@ For example:
 }
 ```
 
-`providers` has the keys that `/connect` writes. A key there comes before one from the environment. `maxDepth` and `animations` of version 0.25 have no effect any more.
+### Models for agents
+
+Agents run on the model of the conversation, and think as hard, unless you choose something else for their kind. For example, a fast model for searching, and a careful one for reviews:
+
+```json
+{
+  "agentModels": {
+    "reviewer": { "model": "anthropic:claude-opus-5-6", "effort": "high" },
+    "explorer": { "model": "zai:glm-4.5-air" },
+    "worker": { "effort": "low" }
+  }
+}
+```
+
+| `/settings` | Entry | For |
+|---|---|---|
+| Reviewer | `reviewer` | [`/review`](review.md): the agents that look for problems, and those that check what was found |
+| Explorer | `explorer` | Searching and reading |
+| Worker | `worker` | Changing files and running commands, also in teams and swarms |
+| General agent | `default` | Agents without a kind |
+
+- `effort` or `host` alone keeps the model of the conversation. `host` is the only host OpenRouter may use, and a model there can end in `:nitro` for the fastest one.
+- A name of [your own agents](agents.md#custom-agents) works in the file as well, and comes before the `model` in the agent's own file. A workflow that names a model for an agent comes before both.
+- Teams and swarms are led by the conversation, so their lead has its model.
+- Agents that run already keep theirs.
+
+### Keeping the cache
+
+Claude forgets what it has cached of a conversation five minutes after it was used last, and the next request then costs many times as much. While Gambit waits for a long command or for agents, it therefore sends its last request again shortly before that, with an answer of one token. It does so only when that saves at least five cents, for an hour at most, and never past a spending limit.
+
+- `working` does this while a turn or agents of the conversation are at work.
+- `always` goes on for up to half an hour after an answer, in case you write again. That is a bet: in a long conversation it can cost some cents for each pause and saves more when you do come back in time.
+- `off` never does it.
+
+This is for Claude models since 4.6, connected directly or over Amazon Bedrock. Others keep their cache longer, or cost nothing by the token. It is left out when a hook for `PreModel` decides about requests. `/cost` shows it as "Keeping the cache".
+
+`providers` has the keys that `/connect` writes. A key there comes before one from the environment. `maxDepth` and `animations` of version 0.25 have no effect any more. `skippedUpdate` is the release you skipped.
 
 ## Environment variables
 
@@ -102,6 +183,7 @@ They also count in a `.env` file in the folder where Gambit starts, except for t
 | `GAMBIT_IMAGE_PROTOCOL` | The same as `imageProtocol`, and comes before it |
 | `PROJECT_DOC_MAX_BYTES` | Most that `AGENTS.md` files add to the prompt (64,000) |
 | `PROJECT_DOC_FALLBACK_FILENAMES` ¹ | Names to try where there is no `AGENTS.md`, separated by commas |
+| `GAMBIT_ACP_VERSION` | `1` lets `gambit acp` speak only version 1 of its protocol; see [acp.md](acp.md) |
 | `GAMBIT_REPO`, `GAMBIT_BIN_DIR`, `VERSION` ¹ | For the installers and `gambit update`; see [INSTALL.md](../INSTALL.md) |
 | **Providers** | |
 | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `ZAI_API_KEY` | Keys |
@@ -109,6 +191,8 @@ They also count in a `.env` file in the folder where Gambit starts, except for t
 | `LMSTUDIO_BASE_URL` ¹ | Address of LM Studio (`http://localhost:1234/v1`) |
 | `OLLAMA_HOST` ¹ | Address of Ollama: `localhost:11434`, `http://host:11434`, `https://host`. Without a port it is 11434, or the usual one with `https://` |
 | `GAMBIT_LMSTUDIO_CONTEXT_LENGTH`, `GAMBIT_OLLAMA_CONTEXT_LENGTH` | Window of the models there, in tokens |
+| `GAMBIT_CUSTOM_BASE_URL` ¹, `GAMBIT_CUSTOM_API_KEY` ¹ | Address and key of a [custom provider](#custom-provider); the key may be left out |
+| `GAMBIT_CUSTOM_ALLOW_HTTP` ¹ | `true` lets the custom address go without encryption, away from this computer |
 | `OPENAI_CODEX_ACCESS_TOKEN`, `CODEX_ACCESS_TOKEN`, `CODEX_AUTH_FILE` ¹ | Login of the `codex` program (`~/.codex/auth.json`) |
 | **Amazon Bedrock** | |
 | `AWS_BEARER_TOKEN_BEDROCK` ¹ | Bedrock API key |
