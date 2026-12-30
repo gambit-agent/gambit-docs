@@ -29,6 +29,7 @@ const scripts = from("scripts")
 const pulls = from("pull-request-reviews")
 const editors = from("editors")
 const install = from("install")
+const news = from("changelog")
 
 const batches = "batches-scripts-and-workflows"
 
@@ -64,6 +65,11 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Custom agents",
         "One Markdown file sets tools, model and limits",
         "custom-agents"
+      ),
+      config(
+        "A model for each kind",
+        "A careful one for reviews, a fast one for searching",
+        "models-for-agents"
       ),
       agents(
         "@reviewer",
@@ -136,10 +142,15 @@ export const wall: { title: string; features: Feature[] }[] = [
         "what-you-see"
       ),
       guide("Next steps", "Tab takes the suggested one", "keys"),
-      guide(
+      news(
+        "Calls side by side",
+        "Commands and searches run at the same time",
+        "0310--2026-12-30"
+      ),
+      agents(
         "Scripts for tools",
-        "Many tool calls in one turn of the model",
-        "built-in-tools"
+        "Any number of tool calls in one turn of the model",
+        batches
       ),
       guide("Web pages", "Loads them as text, localhost included", "web"),
       guide("Web search", "With any model, for under a cent", "web"),
@@ -228,7 +239,12 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Your rules, read from the default branch",
         "what-reviewers-look-for"
       ),
-      pulls("Pull requests", "One comment on GitHub, kept up to date"),
+      review(
+        "/review #12",
+        "A pull request on GitHub. Your files stay as they are",
+        "pull-requests"
+      ),
+      pulls("Reviews on GitHub", "One comment, kept up to date"),
     ],
   },
   {
@@ -280,8 +296,7 @@ export const wall: { title: string; features: Feature[] }[] = [
     title: "Models and money",
     features: [
       config("OpenRouter", "One key for the models it lists", "providers"),
-      config("Anthropic", "With your own key", "providers"),
-      config("OpenAI", "With your own key", "providers"),
+      config("Anthropic and OpenAI", "With your own key", "providers"),
       config(
         "ChatGPT Plus and Pro",
         "Log in with the plan you have",
@@ -290,14 +305,14 @@ export const wall: { title: string; features: Feature[] }[] = [
       config("Z.AI Coding Plan", "Works with the plan, too", "providers"),
       config("Amazon Bedrock", "With a Bedrock or AWS key", "amazon-bedrock"),
       config(
-        "Ollama",
+        "Ollama and LM Studio",
         "Models on your own computer, no key",
         "models-on-your-own-computer"
       ),
       config(
-        "LM Studio",
-        "Models on your own computer, too",
-        "models-on-your-own-computer"
+        "Custom provider",
+        "Any OpenAI-compatible server, by its address",
+        "custom-provider"
       ),
       guide("Cost in view", "By conversation, agent and model", "costs"),
       guide("Spending limit", "Everything waits until you decide", "costs"),
@@ -307,12 +322,18 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Give that job to a smaller model",
         "long-conversations"
       ),
-      scripts("--max-cost", "A limit for a single run"),
+      config(
+        "Warm cache",
+        "Kept for Claude during long jobs, when that is cheaper",
+        "keeping-the-cache"
+      ),
+      scripts("--max-cost", "A limit for one run. --max-minutes is another"),
     ],
   },
   {
     title: "Make it yours",
     features: [
+      config("/settings", "All you can choose, in one list", "settings"),
       plugins("Lua plugins", "One file, no build"),
       plugins("Your own tools", "A function the model can call", "tools"),
       plugins("Dialogs", "Plugins can ask you things", "dialogs"),
@@ -363,7 +384,7 @@ export const wall: { title: string; features: Feature[] }[] = [
   {
     title: "In the terminal",
     features: [
-      themes("14 themes", "Dark Blood, Dracula, Nord, Gruvbox and more"),
+      themes("14 themes", "Starts in Dark Blood. Dracula, Nord and more"),
       guide(
         "All changes",
         "Full screen, one column or side by side",
@@ -394,6 +415,11 @@ export const wall: { title: string; features: Feature[] }[] = [
       scripts("JSON out", "One result, or a line for each event"),
       scripts("Pictures too", "Attach an image to gambit -p"),
       editors("Zed", "And other editors that speak ACP", "configure-zed"),
+      editors(
+        "T3 Code",
+        "Every agent has a thread of its own",
+        "configure-t3-code"
+      ),
       pulls("GitHub Actions", "One workflow file to add", "set-it-up"),
       install("Linux, macOS, Windows", "And WSL"),
       install(
@@ -403,8 +429,8 @@ export const wall: { title: string; features: Feature[] }[] = [
       ),
       install("x64 and arm64", "Also Linux with musl", "update"),
       install(
-        "gambit update",
-        "Checked by SHA256, goes on after a drop",
+        "Updates",
+        "A notice tells you, and Ctrl+N installs them",
         "update"
       ),
       install("One file", "Nothing else to install but Git on Windows"),
