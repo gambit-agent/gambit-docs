@@ -130,6 +130,12 @@ export const docGroups: { label: string; pages: DocPage[] }[] = [
     label: "Look up",
     pages: [
       {
+        slug: "themes",
+        source: "docs/themes.md",
+        title: "Themes",
+        description: "All 14 colour themes, with a picture of each.",
+      },
+      {
         slug: "configuration",
         source: "docs/configuration.md",
         title: "Configuration",
