@@ -141,9 +141,9 @@ export default function Home() {
             <Bench />
             <p className="fine">
               Release programs on Linux x64 (WSL2, 32 threads). The middle one
-              of 41 starts each, with a short rest between them. On other
-              systems {NEW} takes 11 to 14 MB on disk, and {OLD} took 149 to
-              180.
+              of 41 starts each, with a short rest between them and without the
+              look for a newer release. On other systems {NEW} takes 15 to 18 MB
+              on disk, and {OLD} took 149 to 173.
             </p>
           </div>
         </section>
