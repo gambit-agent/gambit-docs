@@ -122,7 +122,7 @@ export const docGroups: { label: string; pages: DocPage[] }[] = [
         slug: "editors",
         source: "docs/acp.md",
         title: "Editors (ACP)",
-        description: "Gambit in Zed and other editors.",
+        description: "Gambit in Zed, T3 Code and other editors.",
       },
     ],
   },

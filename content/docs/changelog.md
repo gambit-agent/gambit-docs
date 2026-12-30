@@ -5,10 +5,81 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.31.0 — 2026-12-30
+
+### Added
+- **`/settings` shows everything you can choose**, and changes it: models, the spending limit, the theme, the sandbox and more. It works while Gambit does, and as text with `gambit -p` and in editors: `/settings reviewer anthropic:claude-sonnet-5-6 medium`. You can also tell Gambit what you want. See [docs/configuration.md](docs/configuration.md#settings).
+- **A model for each kind of agent**: reviewers, explorers, workers and general agents can have a model and an effort of their own, instead of those of the conversation. See [docs/configuration.md](docs/configuration.md#models-for-agents).
+- **`/review` takes a pull request on GitHub**, by its address or its number: `/review https://github.com/owner/name/pull/12` or `/review #12`. The reviewers get a checkout of their own, so your files and your branch stay as they are. Of a pull request from a fork, or where that is not clear, nothing is run. See [docs/review.md](docs/review.md#pull-requests).
+- `gambit -p --max-minutes N` ends a run after so many minutes, and `--effort LEVEL` says how hard the model thinks.
+- **A custom provider**: any OpenAI-compatible server — a gateway, a proxy, a local server — can be connected by its address with `/connect custom`, with a key when it wants one and without when it does not. Gambit fetches its list of models and takes the window, prices, images, tool calls and reasoning levels from it, so spending limits count where the server says a price; what a model thought is given back to it between tool calls. An unencrypted address away from this computer needs `allowHttp` in your own settings. See [docs/configuration.md](docs/configuration.md#custom-provider). (#95)
+- **Gambit tells you about a new release** when you open it, with a notice in the top right corner that goes away after a few seconds or when you type. `Ctrl+N` or a click installs it while you work on, and the next start uses it. `Esc` skips that release. With Homebrew, Scoop or a package manager it says how to update there. `"updateCheck": false` in `config.json` turns it off.
+- `gambit -p` with `--output-format stream-json --verbose` prints the tool calls of agents too. They have `agent_id` and `agent`, the title of the agent.
+- The workflow that reviews pull requests says so on the pull request when a review takes longer than 25 minutes. Its log shows what Gambit is doing, and with versions after 0.30.0 also what its agents do.
+- The workflow that reviews pull requests can post as a GitHub App of your own instead of `github-actions`. See [docs/pull-request-reviews.md](docs/pull-request-reviews.md#post-as-your-own-app).
+- **Signing in takes fewer steps.** `/connect chatgpt` copies the code by itself and opens the page with `Enter` or a click, and says how long the code is good. Where a key is asked for, `Ctrl+O` or a click opens the page to get one. Over SSH the address is copied for the browser of your own computer, also with `/mcp login`. Whoever has no model yet gets the list of models right after connecting.
+- **What Claude has cached of a conversation is kept while Gambit works.** It is gone after five minutes, so after a long test run or while agents worked, the next request cost many times as much. Gambit now asks again in time when that is cheaper. `keepCacheWarm` in `config.json` also does it between your messages, or turns it off. See [docs/configuration.md](docs/configuration.md#keeping-the-cache).
+- Agents of a workflow can be given fewer tools: `ask(prompt, { tools = { "Read", "mcp__docs" } })`. With `tools = {}` an agent has none and is told nothing about the project. That suits summing up, sorting and rewriting, and takes a few hundred characters of instructions instead of tens of thousands. `maxTurns` stops an agent after so many model turns. (#92)
+
+### Changed
+- A change of `compactionModel` or `keepCacheWarm` in `config.json` counts from the next message on, without a restart.
+- **Calls that the model makes together run at the same time**: commands, web pages, searches, tools of MCP servers and agents. Three commands of 3 seconds take 3 seconds instead of 9. Changes of files, commands that change git and questions to you still come one after the other, and results stay in the order of the calls.
+- **Gambit starts with the theme Dark Blood.** Whoever has chosen a theme keeps it, and `/themes` has the old one, `gambit-dark`. Themes of plugins that name no base start from Dark Blood, too.
+- `edit` makes several changes of a file in one call, all or none of them, so that the model needs fewer steps. Hooks that look at `old_string` and `new_string` see the text of all changes there.
+- **Agents are only told about the tools they have.** Before, each one got the instructions for all of Gambit, so an `explorer` read about editing files and leading teams. What Gambit sends for an `explorer` is about a third shorter, and less than half as long for an agent that only has `Read`. The same goes for a conversation with `--agent` or `--allowed-tools`. (#92)
+- **Scripts, workflows and plugins can make any number of tool calls**, not just 64. `call_all` runs 64 at the same time and begins the next when one is done. (#92)
+- `--max-cost` and `/cost limit` stop the web searches of a script while it runs. Before, they only counted when it was over.
+- **Started in a folder of a repository you trust, the file tools reach the rest of it.** Before, `read`, `grep` and `edit` were refused there, and Gambit went on with shell commands, whose changes cannot be undone. Only Auto changes files outside of the folder without asking; with the sandbox on, or with `--allowed-tools`, they are only read. See [docs/permissions.md](docs/permissions.md#folders-inside-a-repository).
+- A file tool that may not reach a path says what it can reach, so that the model does not try the next one.
+- A review with `--max-cost` or `--max-minutes` hands in what it has found before the money or the time is used up. Before, all of it was lost.
+- Reviews are quicker. A reviewer has 80 steps (200 with `deep`) and then hands in what it has: one that wandered off used to hold up the whole review. Reviewers also stay in the repository, instead of searching the disk for what is missing or downloading it.
+- **More of a conversation comes from the provider's cache**, which costs less:
+  - OpenRouter is told which requests belong together, so that it stays with one host, which has the conversation cached. `usage.jsonl` says which host answered.
+  - OpenAI gets the instructions as the first message. Since GPT-6.2 it never caches them in their old place.
+  - Qwen models and DeepSeek V3.2 on OpenRouter, which only cache what is marked, get marks.
+  - With Claude, the end of the request before is always marked, also after many tool calls at once. This matters most on Amazon Bedrock.
+- `/model` warns about models that cannot call tools, which Gambit needs for its work. This goes by the provider's list, also that of OpenRouter.
+- Gambit is built with Blood 0.0.27. MCP connections now use Blood's own MCP client, which checks more strictly what servers send: tools without an input schema are left out with a warning, and older servers must name a version of the protocol from `2024-11-05` to `2025-11-25`.
+- Older MCP servers on the network are told the version of the protocol that was agreed on, instead of always `2025-11-25`.
+- When a provider says with a date how long to wait, Gambit waits until then. Before, it only understood seconds.
+- MCP servers over HTTP must answer with the id of the request, and a list of tools that repeats a page is an error.
+- `gambit update` only takes versions that follow Semantic Versioning: no underscores, and no zeros in front of a number.
 
 ### Fixed
+- A theme or the sidebar that is changed while Gambit works is saved at once, not only when the turn ends.
+- A review no longer says that scripts with the line ends of Windows changed while it ran, when nobody has touched them.
+- OpenRouter models offer the reasoning efforts their list gives them — `max` among them for `deepseek/deepseek-v4.1-flash-1214` — and the effort chosen there is sent as it is instead of being brought down to `xhigh`. An effort left from another model is brought to the nearest one the list names, and the terminal and editors show the one that is sent. A model whose list names no efforts can only be turned on and off, and one that always thinks is not offered `none`.
+- A wish to think only a little, `minimal` or `low`, no longer turns thinking off with models that do not know that level, such as `glm-4.6`.
+- Without a network, the terminal goes by the lists of models from last time.
+
+### Security
+- The page that ends an MCP sign-in ignores addresses that name the state or the code twice.
+
+## 0.30.0 — 2026-12-29
+
+### Security
+- Comments in a command can no longer hide other commands. A quote in a comment, as in `ls # it's`, made Gambit overlook the lines after it, so that Plan mode and allow rules let them run, and deny and ask rules missed them.
+- Deny and ask rules find commands that come after a `$(…)` in quotes, such as `echo "$(date)"; git push`, or after a heredoc with a single quote in its text.
+- Plan mode recognizes options that write a file in every spelling, such as `sort -ro out in`, `sort --outp=out in` and `sort {-o,out} in`.
+
+### Added
+- **T3 Code can do with Gambit what it can do with other agents**: sign in and out, set providers, import, copy and delete conversations, plan, work in several folders, use skills with `$`, take models that are not in the list, and write titles and commit messages. See [docs/acp.md](docs/acp.md#configure-t3-code).
+- **Agents are threads of their own in T3 Code**, with their task, their work and their answer. `gambit acp` speaks version 2 of the Agent Client Protocol for this, and version 1 with editors that ask for it. Version 2 is a preview; `GAMBIT_ACP_VERSION=1` turns it off. See [docs/acp.md](docs/acp.md#agents-and-background-work).
+- In editors that speak version 2, Gambit goes on by itself when an agent or a command in the background ends, and `/loop` and scheduling work.
+- In editors that show forms, the model can ask questions with choices, plan by itself and have the plan approved. Plugins can ask everything they can ask in the terminal.
+- Editors hear of token usage, titles, notices, summaries of older messages, exit codes of commands, and whether an error is a limit of the provider.
+- `gambit acp login` connects a provider and exits.
+
+### Changed
+- After `/mcp login`, the browser shows a page in the style of Gambit's website. It says which server you signed in to, or why it did not work and how to try again.
+- Without any provider, an editor is told that a sign-in is needed when it opens a session. Before, only the first prompt failed.
+- In editors, Plan mode has the value `plan` instead of `Plan`. The old one is still understood.
+
+### Fixed
+- A command that closes its output and goes on can be stopped again, by you and by its time limit. What such a command leaves running in the background ends with it, as for any other.
 - The last output of a command is no longer lost when the command was silent for a while, left something running in the background and ended right after it.
+- Stopping takes less than a second when a provider has gone silent in the middle of an answer. Before, Gambit waited for its next word, up to five minutes.
+- An editor that answers questions for permission by itself, as T3 Code does with full access, could raise a spending limit without asking you. Editors with forms now always ask.
 
 ## 0.29.0 — 2026-12-29
 

@@ -653,6 +653,10 @@
   .looks {
     padding-block: 3rem 2rem;
   }
+  /* A dialog and not a whole terminal: its text gets the size it has in the others. */
+  .looks .shot:has(img[src$="/settings.webp"]) {
+    max-width: 44rem;
+  }
 
   .shot {
     margin-top: 1.2rem;

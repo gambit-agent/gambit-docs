@@ -53,7 +53,7 @@ It does **not** hold for:
 
 - Commands you type after `!`, and your hooks and plugins.
 - [MCP servers](mcp.md) and [language servers](lsp.md). They run with your account. A language server can run code of the project, such as build scripts; `"lsp": false` in `config.json` turns them off. While the sandbox is on, Gambit asks before it adds an MCP server, in every mode.
-- Gambit's own tools for files. They stay in the project anyway, never change what is in `.git`, and ask before they change hooks, plugins or rules in `.gambit`.
+- Gambit's own tools for files. They change files only in the folder you started Gambit in, even when it is part of a larger repository, never change what is in `.git`, and ask before they change hooks, plugins or rules in `.gambit`.
 
 ## Running a command outside
 
@@ -138,5 +138,7 @@ Gambit runs `git` for `/review`, `/diff` and to tell the model what has changed.
 - When git does not know `--attr-source`, the call is made again without it and with every filter turned off through `GIT_CONFIG_COUNT` (git 2.31).
 - In a partial clone (`git clone --filter`), `/review` of older commits can fail with `could not fetch ... from promisor remote`. Look at them once with your own git, which fetches what is missing.
 - Making the worktree of an agent is the exception: `git worktree add` and `git add` follow your filters, or files of Git LFS would arrive as pointers. Hooks and monitors stay off there, too.
+
+- `/review` of a pull request is the other one: `git ls-remote` and `git fetch` have to connect, with the programs and logins your settings name. That only happens when you ask for it, in a folder you trust. Hooks stay off, and git does not ask for a password in the terminal. Files from a fork are written without filters. When GitHub's `gh` is installed, it is asked about the pull request, unless it lies inside of the repository.
 
 Your own git, in `!` commands, hooks and the commands of the model, is not changed.

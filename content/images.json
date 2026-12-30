@@ -47,6 +47,10 @@
     "width": 1698,
     "height": 912
   },
+  "mcp-login.png": {
+    "width": 1280,
+    "height": 720
+  },
   "mention.png": {
     "width": 1698,
     "height": 236
@@ -83,9 +87,17 @@
     "width": 1710,
     "height": 476
   },
+  "settings.png": {
+    "width": 936,
+    "height": 1040
+  },
   "side.png": {
     "width": 1698,
     "height": 652
+  },
+  "sign-in.png": {
+    "width": 1924,
+    "height": 1112
   },
   "team.png": {
     "width": 1698,
@@ -158,5 +170,9 @@
   "trust.png": {
     "width": 1090,
     "height": 384
+  },
+  "update.png": {
+    "width": 1440,
+    "height": 736
   }
 }

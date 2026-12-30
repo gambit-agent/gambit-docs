@@ -77,6 +77,12 @@ const LOOKS = [
     name: "review.png",
     alt: "The result of a review: one important problem, with the line, who it hits and why",
   },
+  {
+    id: "settings",
+    label: "Settings",
+    name: "settings.png",
+    alt: "The settings: a model for each kind of agent, and how Gambit works and looks",
+  },
 ]
 
 export default function Home() {

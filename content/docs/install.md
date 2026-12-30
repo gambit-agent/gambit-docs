@@ -16,6 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/gambit-agent/gambit/main/install | 
 
 The installer downloads the matching binary for your platform, verifies it against the release `manifest.json`, installs it to the user-local bin directory, and adds that directory to PATH when possible.
 
+On x64, the processor needs AVX2: Intel Haswell (2013), AMD Zen (2017) or newer. Some later Pentium, Celeron and Atom models do not have it. Gambit does not start on a processor without it.
+
 ## Package managers
 
 Homebrew, on macOS 15 or later and on Linux. The package is `gambit-agent`, because `gambit` is another program there, with tools for game theory:
@@ -47,7 +49,7 @@ If you used the installer before, delete its program first, so that the shell do
 curl -fsSL https://raw.githubusercontent.com/gambit-agent/gambit/main/install | bash
 
 # Bash: specific release
-curl -fsSL https://raw.githubusercontent.com/gambit-agent/gambit/main/install | bash -s -- --version 0.29.0
+curl -fsSL https://raw.githubusercontent.com/gambit-agent/gambit/main/install | bash -s -- --version 0.31.0
 
 # Bash: custom install directory
 curl -fsSL https://raw.githubusercontent.com/gambit-agent/gambit/main/install | bash -s -- --install-dir "$HOME/bin"
@@ -64,7 +66,7 @@ GAMBIT_BIN_DIR="$HOME/bin" ./install
 
 ```powershell
 # PowerShell: specific release
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/gambit-agent/gambit/main/install.ps1))) -Version 0.29.0
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/gambit-agent/gambit/main/install.ps1))) -Version 0.31.0
 
 # PowerShell: a program you built or downloaded
 .\install.ps1 -Binary .\out\gambit.exe
@@ -84,7 +86,11 @@ $env:GAMBIT_BIN_DIR = "$HOME\bin"; .\install.ps1
 
 ## Update
 
-Once Gambit is installed, update to the latest release with:
+Gambit looks for a newer release when you open it, and says so in the top right corner for a few seconds, or until you type. **Ctrl+N** installs it while you work on, also after the notice went away, and the next start uses it. **Esc** skips that release, and you hear of the next one. `"updateCheck": false` in [`config.json`](docs/configuration.md#settings) turns this off.
+
+![The notice about a new release in the top right corner](docs/images/update.png)
+
+Or update from the shell:
 
 ```bash
 gambit update
@@ -114,7 +120,7 @@ Supported release targets:
 
 ## Install From Source
 
-This needs [Blood](https://github.com/anomalyco/blood) 0.0.26.
+This needs [Blood](https://github.com/anomalyco/blood) 0.0.27.
 
 ```bash
 git clone https://github.com/gambit-agent/gambit.git
