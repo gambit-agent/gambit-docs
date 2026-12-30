@@ -3,7 +3,8 @@
     python3 model.py PORT SECONDS
 
 A prompt "RUN 3 64" is answered with three workflows of 1,000 agents, 64 at once in each. Every agent
-is answered "ok" after so many seconds. GET /stats says when each answer was sent.
+is answered "ok" after so many seconds. "SWARM 50000" is answered with a swarm for so many tasks, whose
+agents complete one after the other. GET /stats says when each answer was sent.
 """
 import asyncio
 import json
@@ -31,6 +32,7 @@ return results.filter((x) => typeof x === 'string' && x.includes('ok')).length +
 answered = []
 working = 0
 most_working = 0
+swarm_agents = 0
 
 
 def workflow_call(index, workflows, at_once, tools):
@@ -42,26 +44,63 @@ def workflow_call(index, workflows, at_once, tools):
     return "useTool", {"name": "workflow", "arguments": arguments}
 
 
+def swarm_call(tasks):
+    """One kind of agent for all tasks: Gambit starts them, and a fresh one takes over after a few."""
+    return "startTeam", {
+        "name": "bench",
+        "goal": "Look at everything.",
+        "members": [
+            {"name": "probe", "role": "explorer", "prompt": "Look at one part.", "many": True},
+            {"name": "writer", "role": "explorer", "prompt": "Sum up.", "many": True},
+        ],
+        "tasks": [
+            {"title": "part {item}", "items": [str(i) for i in range(tasks)], "assignee": "probe"},
+            {"title": "sum up", "assignee": "writer", "dependsOn": [1]},
+        ],
+    }
+
+
+def calling(calls):
+    """A message that makes these calls."""
+    made = [
+        {"index": i, "id": f"call{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}
+        for i, (name, arguments) in enumerate(calls)
+    ]
+    return {"role": "assistant", "tool_calls": made}, "tool_calls"
+
+
+async def work():
+    """Takes as long as an answer does."""
+    global working, most_working
+    working += 1
+    most_working = max(most_working, working)
+    await asyncio.sleep(ANSWER_SECONDS)
+    working -= 1
+
+
 async def reply(request):
     """The next message of the model, and why it ends."""
-    global working, most_working
+    global swarm_agents
     messages = request["messages"]
+    if len(messages) > 1 and "in the team" in str(messages[1].get("content")):
+        await work()
+        swarm_agents += len(messages) == 2
+        task = re.findall(r"[Tt]ask #(\d+): ", str(messages[-1].get("content")))
+        if not task:
+            return {"role": "assistant", "content": "ok"}, "stop"
+        answered.append(time.time())
+        return calling([("teamTasks", {"action": "complete", "id": task[-1], "result": "Nothing found."})])
     said = [json.dumps(m) for m in messages if m["role"] == "user"]
     run = re.search(r"RUN (\d+) (\d+)", said[-1]) if said else None
     if run and messages[-1]["role"] != "tool":
         workflows, at_once = int(run[1]), int(run[2])
         tools = [tool["function"]["name"] for tool in request.get("tools", [])]
-        calls = []
-        for i in range(workflows):
-            name, arguments = workflow_call(i, workflows, at_once, tools)
-            function = {"name": name, "arguments": json.dumps(arguments)}
-            calls.append({"index": i, "id": f"call{i}", "type": "function", "function": function})
-        return {"role": "assistant", "tool_calls": calls}, "tool_calls"
+        return calling([workflow_call(i, workflows, at_once, tools) for i in range(workflows)])
+    swarm = re.search(r"SWARM (\d+)", said[-1]) if said else None
+    if swarm and len(said) == 1 and messages[-1]["role"] != "tool":
+        return calling([swarm_call(int(swarm[1]))])
     if said and "Item" in said[-1]:
-        working += 1
-        most_working = max(most_working, working)
-        await asyncio.sleep(ANSWER_SECONDS)
-        working -= 1
+        await work()
         answered.append(time.time())
     return {"role": "assistant", "content": "ok"}, "stop"
 
@@ -87,7 +126,7 @@ async def serve(reader, writer):
             body = await reader.readexactly(int(length[1])) if length else b""
             kind = "application/json"
             if " /stats " in head:
-                out = json.dumps({"answered": answered, "most_working": most_working})
+                out = json.dumps({"answered": answered, "most_working": most_working, "swarm_agents": swarm_agents})
             elif "chat/completions" in head.split("\r\n")[0]:
                 kind = "text/event-stream"
                 out = stream(*await reply(json.loads(body)))
@@ -104,7 +143,7 @@ async def serve(reader, writer):
 
 
 async def main():
-    server = await asyncio.start_server(serve, "127.0.0.1", int(sys.argv[1]), limit=2**24, backlog=4000)
+    server = await asyncio.start_server(serve, "127.0.0.1", int(sys.argv[1]), limit=2**26, backlog=4000)
     async with server:
         await server.serve_forever()
 

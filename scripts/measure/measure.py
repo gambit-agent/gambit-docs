@@ -1,6 +1,6 @@
 """Measures two release programs of Gambit against each other on Linux, for the charts of the start page.
 
-    python3 measure.py NEW OLD OUT.json [start] [starts] [waiting] [instant]
+    python3 measure.py NEW OLD OUT.json [start] [starts] [waiting] [instant] [swarm]
 
 NEW and OLD are the programs, such as gambit-linux-x64 of 0.27.0 and 0.25.0. Each run has a home folder of
 its own and talks to model.py instead of a provider. Without names of parts, all are measured:
@@ -9,6 +9,7 @@ start    the first screen, `--version`, memory and size of the program
 starts   how often the program can be opened within a second
 waiting  1,000 agents, and 3,000, when the model takes half a second to answer
 instant  1,000 agents when the model answers at once, so that only the work of Gambit is left
+swarm    a swarm for 50,000 tasks, each done in a fifth of a second. OLD had none. Takes a few minutes
 
 Whatever else the computer does disturbs the times. So the two programs take turns, every run is repeated,
 and the middle one counts. Look at the load while it runs, and measure again if something big was going on.
@@ -45,6 +46,10 @@ class Program:
         shutil.copy(path, self.path)
         os.chmod(self.path, 0o755)
         os.mkdir(self.work)
+        # Hundreds of starts are no reason to ask GitHub as often whether there is a newer release.
+        os.mkdir(os.path.join(self.folder, "data"))
+        with open(os.path.join(self.folder, "data", "config.json"), "w") as config:
+            json.dump({"updateCheck": False}, config)
         self.env = {
             "PATH": os.environ["PATH"],
             "HOME": self.folder,
@@ -151,14 +156,15 @@ def memory_of(pid):
     return total
 
 
-def run_agents(path, workflows, at_once, port, answer_seconds=0.5):
-    """Points of [seconds, agents finished, memory in MB] while workflows of 1,000 agents run."""
+def run_prompt(path, prompt, port, answer_seconds):
+    """Runs a prompt until it ends. Answers with how it ended, samples of seconds and memory in MB, when
+    each answer was sent, and what else the model has counted."""
     model = subprocess.Popen([sys.executable, "-I", os.path.join(HERE, "model.py"), str(port), str(answer_seconds)])
     try:
         time.sleep(0.6)
         with Program(path) as program:
             env = {**program.env, "LMSTUDIO_BASE_URL": f"http://127.0.0.1:{port}/v1"}
-            command = [program.path, "-p", f"RUN {workflows} {at_once}", "--trust"]
+            command = [program.path, "-p", prompt, "--trust"]
             began = time.time()
             process = subprocess.Popen(command, cwd=program.work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
             memory = []
@@ -170,12 +176,17 @@ def run_agents(path, workflows, at_once, port, answer_seconds=0.5):
     finally:
         model.kill()
         model.wait()
-    answered = [at - began for at in stats["answered"]]
+    memory = [sample for sample in memory if sample[1] > 0]
+    return process.returncode, memory, [at - began for at in stats["answered"]], stats
+
+
+def run_agents(path, workflows, at_once, port, answer_seconds=0.5):
+    """Points of [seconds, agents finished, memory in MB] while workflows of 1,000 agents run."""
+    code, memory, answered, stats = run_prompt(path, f"RUN {workflows} {at_once}", port, answer_seconds)
     # Agents that are answered at once are hardly ever all at work in the same moment.
     too_few = answer_seconds > 0 and stats["most_working"] != workflows * at_once
-    if process.returncode or len(answered) != workflows * 1000 or too_few:
-        raise RuntimeError(f"incomplete run: {process.returncode}, {len(answered)}, {stats['most_working']}")
-    memory = [sample for sample in memory if sample[1] > 0]
+    if code or len(answered) != workflows * 1000 or too_few:
+        raise RuntimeError(f"incomplete run: {code}, {len(answered)}, {stats['most_working']}")
     end = memory[-1][0]
     points = []
     for i in range(POINTS + 1):
@@ -184,6 +195,20 @@ def run_agents(path, workflows, at_once, port, answer_seconds=0.5):
         most = max((mb for t, mb in memory if before < t <= at), default=0)
         points.append([round(at, 3), sum(t <= at for t in answered), round(most, 1)])
     return {"at_once": workflows * at_once, "points": points}
+
+
+def swarm(path, tasks=50_000):
+    code, memory, answered, stats = run_prompt(path, f"SWARM {tasks}", 18402, 0.2)
+    # One more task sums up.
+    if code or len(answered) != tasks + 1:
+        raise RuntimeError(f"incomplete swarm: {code}, {len(answered)}")
+    return {
+        "tasks": tasks,
+        "agents": stats["swarm_agents"],
+        "at_once": stats["most_working"],
+        "seconds": round(max(answered), 1),
+        "peak_mb": round(max(mb for _, mb in memory)),
+    }
 
 
 def finished_at(run):
@@ -205,7 +230,7 @@ def instant(paths):
 def main():
     new, old, out, *parts = sys.argv[1:]
     paths = {"new": new, "old": old}
-    parts = parts or ["start", "starts", "waiting", "instant"]
+    parts = parts or ["start", "starts", "waiting", "instant", "swarm"]
     result = {}
     if os.path.exists(out):
         with open(out) as file:
@@ -225,6 +250,9 @@ def main():
             print("waiting", name, "done after", finished_at(result[name]), "s, peak", peak, "MB")
     if "instant" in parts:
         result["instant"] = instant(paths)
+    if "swarm" in parts:
+        result["swarm"] = swarm(new)
+        print("swarm", result["swarm"])
     with open(out, "w") as file:
         json.dump(result, file, separators=(",", ":"))
 

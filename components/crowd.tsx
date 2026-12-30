@@ -1,7 +1,7 @@
 /** Agents drawn one dot each, all at the same size, so that the rows can be compared by eye. */
 import { agentsOf, measured, peakOf, secondsOf } from "@/lib/measured"
 
-const { new: workflow, session } = measured
+const { new: workflow, session, swarm } = measured
 
 const COLUMNS = 100
 const RUNS = [
@@ -36,7 +36,7 @@ const RUNS = [
     size: 7,
     name: "/swarm",
     text: "A lead plans the job and starts specialists that write to each other. More come with every task they find, and others check the result. There is no limit: your computer decides how many work at once.",
-    measured: "350 MB of memory at peak with 10,000 agents and 50,000 tasks, 160 at once",
+    measured: `${swarm.peak_mb} MB of memory at peak with 10,000 agents and ${swarm.tasks.toLocaleString("en")} tasks, ${swarm.at_once} at once`,
   },
 ]
 
