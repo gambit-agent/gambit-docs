@@ -43,15 +43,16 @@ export function resolveLink(href: string, from: DocPage): string {
   return docHref(page) + (keepHash ? `#${hash}` : "")
 }
 
-export async function loadDoc(page: DocPage): Promise<Doc> {
-  const file = path.join(
-    process.cwd(),
-    "content/docs",
-    `${contentName(page)}.md`
+export const readDoc = (page: DocPage) =>
+  readFile(
+    path.join(process.cwd(), "content/docs", `${contentName(page)}.md`),
+    "utf8"
   )
+
+export async function loadDoc(page: DocPage): Promise<Doc> {
   const processor = unified().use(remarkParse).use(remarkGfm).use(remarkRehype)
   const tree = (await processor.run(
-    processor.parse(await readFile(file, "utf8"))
+    processor.parse(await readDoc(page))
   )) as Root
 
   const title = tree.children.find(

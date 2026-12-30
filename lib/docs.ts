@@ -168,5 +168,8 @@ export const allDocs: DocPage[] = [
 export const docHref = (page: DocPage) =>
   page.slug ? `/docs/${page.slug}` : "/docs"
 
+/** The page as Markdown. next.config.ts leads this address to app/markdown. */
+export const markdownHref = (page: DocPage) => `${docHref(page)}.md`
+
 /** Name of the page's Markdown and of its parsed form. */
 export const contentName = (page: DocPage) => page.slug || "overview"
