@@ -1,15 +1,19 @@
 {
   "activity.png": {
-    "width": 1710,
-    "height": 860
+    "width": 1698,
+    "height": 834
   },
   "auto-review.png": {
     "width": 1698,
     "height": 938
   },
+  "changes-side-by-side.png": {
+    "width": 1698,
+    "height": 496
+  },
   "changes.png": {
-    "width": 1710,
-    "height": 370
+    "width": 1698,
+    "height": 496
   },
   "commands.png": {
     "width": 1698,
@@ -24,56 +28,128 @@
     "height": 322
   },
   "conversation.png": {
-    "width": 1710,
-    "height": 1110
+    "width": 1698,
+    "height": 1094
   },
   "cost.png": {
     "width": 1140,
     "height": 285
   },
   "hook.png": {
-    "width": 1710,
-    "height": 385
+    "width": 1698,
+    "height": 496
   },
   "import.png": {
     "width": 1698,
     "height": 964
   },
   "language-server.png": {
-    "width": 1570,
-    "height": 1120
+    "width": 1698,
+    "height": 912
+  },
+  "mention.png": {
+    "width": 1698,
+    "height": 236
+  },
+  "model.png": {
+    "width": 822,
+    "height": 574
   },
   "permission.png": {
-    "width": 1710,
-    "height": 770
+    "width": 1698,
+    "height": 756
   },
   "plan.png": {
-    "width": 1710,
-    "height": 760
+    "width": 1698,
+    "height": 756
   },
   "plugin-dialog.png": {
-    "width": 1570,
-    "height": 1120
+    "width": 1350,
+    "height": 652
   },
   "question.png": {
-    "width": 1710,
-    "height": 800
+    "width": 1698,
+    "height": 782
   },
   "recap.png": {
     "width": 1698,
     "height": 990
   },
+  "resume.png": {
+    "width": 1194,
+    "height": 496
+  },
   "review.png": {
     "width": 1710,
-    "height": 560
+    "height": 476
   },
   "side.png": {
     "width": 1698,
     "height": 652
   },
+  "team.png": {
+    "width": 1698,
+    "height": 808
+  },
   "terminal.png": {
     "width": 1362,
     "height": 1068
+  },
+  "theme-catppuccin-mocha.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-dark-blood.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-dracula.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-gambit-dark.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-gambit-light.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-github-dark.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-github-light.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-gruvbox-dark.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-monokai-pro.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-nord.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-one-dark.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-solarized-dark.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-solarized-light.png": {
+    "width": 1590,
+    "height": 990
+  },
+  "theme-tokyo-night.png": {
+    "width": 1590,
+    "height": 990
   },
   "themes.png": {
     "width": 800,

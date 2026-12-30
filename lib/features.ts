@@ -19,6 +19,7 @@ const rules = from("permissions")
 const sandbox = from("sandbox")
 const moving = from("import")
 const config = from("configuration")
+const themes = from("themes")
 const skills = from("skills")
 const hooks = from("hooks")
 const plugins = from("plugins")
@@ -362,11 +363,7 @@ export const wall: { title: string; features: Feature[] }[] = [
   {
     title: "In the terminal",
     features: [
-      config(
-        "14 themes",
-        "Dark Blood, Dracula, Nord, Gruvbox and more",
-        "settings"
-      ),
+      themes("14 themes", "Dark Blood, Dracula, Nord, Gruvbox and more"),
       guide(
         "All changes",
         "Full screen, one column or side by side",
