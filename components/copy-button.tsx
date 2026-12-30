@@ -2,13 +2,8 @@
 
 import { useEffect, useState } from "react"
 
-export function CopyButton({
-  text,
-  label = "Copy",
-}: {
-  text: string
-  label?: string
-}) {
+/** Whether something was just copied, and a function that runs what copies it. */
+export function useCopy() {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
 
   useEffect(() => {
@@ -17,17 +12,29 @@ export function CopyButton({
     return () => clearTimeout(timer)
   }, [state])
 
+  const copy = (write: () => Promise<void>) =>
+    write().then(
+      () => setState("copied"),
+      () => setState("failed")
+    )
+  return [state, copy] as const
+}
+
+export function CopyButton({
+  text,
+  label = "Copy",
+}: {
+  text: string
+  label?: string
+}) {
+  const [state, copy] = useCopy()
+
   return (
     <button
       type="button"
       className="copy"
       aria-label={state === "idle" ? label : undefined}
-      onClick={() =>
-        navigator.clipboard.writeText(text).then(
-          () => setState("copied"),
-          () => setState("failed")
-        )
-      }
+      onClick={() => copy(() => navigator.clipboard.writeText(text))}
     >
       <span aria-live="polite">
         {state === "copied" ? (

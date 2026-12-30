@@ -4,11 +4,12 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Fragment, jsx, jsxs } from "react/jsx-runtime"
 
-import { allDocs, docHref, type DocPage } from "@/lib/docs"
+import { allDocs, docHref, markdownHref, type DocPage } from "@/lib/docs"
 import { loadDoc } from "@/lib/markdown"
 import { REPO_URL } from "@/lib/site"
 
 import { CopyButton } from "./copy-button"
+import { PageMenu } from "./page-menu"
 import { Shot } from "./shot"
 import { Toc } from "./toc"
 
@@ -79,7 +80,10 @@ export function docMetadata(page: DocPage): Metadata {
   return {
     title: page.title,
     description: page.description,
-    alternates: { canonical: docHref(page) },
+    alternates: {
+      canonical: docHref(page),
+      types: { "text/markdown": markdownHref(page) },
+    },
     openGraph: {
       type: "article",
       siteName: "Gambit",
@@ -104,7 +108,10 @@ export async function DocPageView({ page }: { page: DocPage }) {
     <div className="doc">
       <main id="main" className="min-w-0">
         <article>
-          <h1 className="display">{title}</h1>
+          <header className="doc-head">
+            <h1 className="display">{title}</h1>
+            <PageMenu markdown={markdownHref(page)} />
+          </header>
           <div className="prose">
             {toJsxRuntime(tree, {
               Fragment,

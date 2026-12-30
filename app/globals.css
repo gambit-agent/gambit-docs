@@ -859,7 +859,98 @@
   }
   .doc h1 {
     font-size: clamp(2.8rem, 9vw, 5rem);
+  }
+  .doc-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    max-width: 52rem;
     margin-bottom: 2rem;
+  }
+  @media (width >= 48rem) {
+    .doc-head {
+      flex-direction: row;
+      align-items: start;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .doc-head .page-menu {
+      margin-top: 0.9rem;
+    }
+  }
+
+  .page-menu {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-self: start;
+    border: 1px solid #4a4642;
+  }
+  .page-menu > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--color-soft);
+  }
+  /* Wide enough for every state, so nothing moves after a click. */
+  .page-menu > button:first-child {
+    width: 9.5rem;
+  }
+  .page-menu > button + button {
+    border-left: 1px solid #4a4642;
+  }
+  .page-menu > button:is(:hover, [aria-expanded="true"]) {
+    background: var(--color-panel);
+    color: var(--color-text);
+  }
+  .page-menu svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .page-menu [role="menu"] {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: -1px;
+    z-index: 10;
+    width: min(21rem, calc(100vw - 2 * var(--gutter)));
+    padding-block: 0.4rem;
+    border: 1px solid #4a4642;
+    background: var(--color-panel);
+    box-shadow: 0 1rem 3rem #000a;
+  }
+  @media (width >= 48rem) {
+    .page-menu [role="menu"] {
+      right: -1px;
+      left: auto;
+    }
+  }
+  .page-menu [role="menuitem"] {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.55rem 1rem;
+    line-height: 1.45;
+    text-align: left;
+  }
+  .page-menu [role="menuitem"]:is(:hover, :focus-visible) {
+    background: #2b0d13;
+    outline: none;
+  }
+  .page-menu [role="menuitem"] > svg {
+    color: var(--color-mute);
+  }
+  .page-menu [role="menuitem"]:is(:hover, :focus-visible) > svg {
+    color: var(--color-link);
+  }
+  .page-menu small {
+    display: block;
+    color: var(--color-mute);
+    font-size: 0.84rem;
   }
   .toc {
     display: none;

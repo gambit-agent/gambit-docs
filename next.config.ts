@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
       destination: `/docs${to}`,
       permanent: true,
     })),
+  rewrites: async () => [
+    { source: "/docs.md", destination: "/markdown/overview" },
+    { source: "/docs/:slug.md", destination: "/markdown/:slug" },
+  ],
 }
 
 export default nextConfig
