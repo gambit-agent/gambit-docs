@@ -124,7 +124,7 @@ async function download(version: string) {
   const wanted = new TextDecoder()
     .decode(sums)
     .split("\n")
-    .find((line) => /\sgambit-linux-x64$/.test(line.replace("*", " ").trim()))
+    .find((line) => /\s\*?gambit-linux-x64$/.test(line.trim()))
   if (!wanted?.startsWith(hash)) throw new Error(`${version}: wrong hash`)
   writeFileSync(path, new Uint8Array(program))
   return path
