@@ -25,6 +25,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import termios
 import time
 import urllib.request
@@ -81,12 +82,15 @@ def start_once(program):
             text = re.sub(rb"\x1b\[[0-9;?:]*[ -/]*[@-~]", b"", written)
             if b"GAMBIT" in text or b"trust" in text.lower():
                 seconds = time.perf_counter() - began
+    # The most it had since it is this program. What wait4 says begins with the memory of Python, which forked it.
+    with open(f"/proc/{pid}/status") as status:
+        most = next(int(line.split()[1]) for line in status if line.startswith("VmHWM"))
     os.kill(pid, 9)
-    usage = os.wait4(pid, 0)[2]
+    os.waitpid(pid, 0)
     os.close(terminal)
     if seconds is None:
         raise RuntimeError("the program showed no screen")
-    return seconds, usage.ru_maxrss / 1024
+    return seconds, most / 1024
 
 
 def version_once(program):
@@ -167,10 +171,18 @@ def run_prompt(path, prompt, port, answer_seconds):
             command = [program.path, "-p", prompt, "--trust"]
             began = time.time()
             process = subprocess.Popen(command, cwd=program.work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+            # It can end right after its last answer, long before the next look at its memory.
+            ended = []
+            waiter = threading.Thread(target=lambda: ended.append((process.wait(), time.time())))
+            waiter.start()
             memory = []
-            while process.poll() is None:
+            while not ended:
                 memory.append((time.time() - began, memory_of(process.pid)))
                 time.sleep(0.02)
+            waiter.join()
+            # Of a program that was ending, or had, nothing was left to see.
+            most = next((mb for _, mb in reversed(memory) if mb > 0), 0)
+            memory.append((ended[0][1] - began, most))
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/stats") as answer:
             stats = json.load(answer)
     finally:
