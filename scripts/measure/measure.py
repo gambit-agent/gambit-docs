@@ -25,6 +25,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import termios
 import time
 import urllib.request
@@ -170,10 +171,18 @@ def run_prompt(path, prompt, port, answer_seconds):
             command = [program.path, "-p", prompt, "--trust"]
             began = time.time()
             process = subprocess.Popen(command, cwd=program.work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+            # It can end right after its last answer, long before the next look at its memory.
+            ended = []
+            waiter = threading.Thread(target=lambda: ended.append((process.wait(), time.time())))
+            waiter.start()
             memory = []
-            while process.poll() is None:
+            while not ended:
                 memory.append((time.time() - began, memory_of(process.pid)))
                 time.sleep(0.02)
+            waiter.join()
+            # Of a program that was ending, or had, nothing was left to see.
+            most = next((mb for _, mb in reversed(memory) if mb > 0), 0)
+            memory.append((ended[0][1] - began, most))
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/stats") as answer:
             stats = json.load(answer)
     finally:

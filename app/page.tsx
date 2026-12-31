@@ -142,7 +142,7 @@ export default function Home() {
             <p className="fine">
               Release programs on Linux x64 (WSL2, 32 threads). The middle one
               of 41 starts each, with a short rest between them and without the
-              look for a newer release. On other systems {NEW} takes 15 to 18 MB
+              look for a newer release. On other systems {NEW} takes 12 to 15 MB
               on disk, and {OLD} took 149 to 173.
             </p>
           </div>
