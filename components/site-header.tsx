@@ -13,7 +13,10 @@ export function SiteHeader() {
       </Link>
       <nav aria-label="Site" className="flex items-center gap-4 sm:gap-7">
         <Link href="/docs">Docs</Link>
-        <Link href="/docs/changelog" className="max-sm:hidden">
+        <Link href="/benchmarks" className="max-sm:hidden">
+          Benchmarks
+        </Link>
+        <Link href="/docs/changelog" className="max-md:hidden">
           Changelog
         </Link>
         <a href={REPO_URL} className="max-[23rem]:hidden">
