@@ -81,12 +81,15 @@ def start_once(program):
             text = re.sub(rb"\x1b\[[0-9;?:]*[ -/]*[@-~]", b"", written)
             if b"GAMBIT" in text or b"trust" in text.lower():
                 seconds = time.perf_counter() - began
+    # The most it had since it is this program. What wait4 says begins with the memory of Python, which forked it.
+    with open(f"/proc/{pid}/status") as status:
+        most = next(int(line.split()[1]) for line in status if line.startswith("VmHWM"))
     os.kill(pid, 9)
-    usage = os.wait4(pid, 0)[2]
+    os.waitpid(pid, 0)
     os.close(terminal)
     if seconds is None:
         raise RuntimeError("the program showed no screen")
-    return seconds, usage.ru_maxrss / 1024
+    return seconds, most / 1024
 
 
 def version_once(program):

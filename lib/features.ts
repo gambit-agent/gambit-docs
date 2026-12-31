@@ -125,6 +125,16 @@ export const wall: { title: string; features: Feature[] }[] = [
         "several-jobs-at-once"
       ),
       guide(
+        "No waiting for commands",
+        "After two minutes they go on in the background",
+        "several-jobs-at-once"
+      ),
+      guide(
+        "Long output",
+        "The beginning, the end, and a file with the rest",
+        "long-output-of-commands"
+      ),
+      guide(
         "/side",
         "Ask something else while the work goes on",
         "side-conversations"
@@ -327,7 +337,7 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Kept for Claude during long jobs, when that is cheaper",
         "keeping-the-cache"
       ),
-      scripts("--max-cost", "A limit for one run. --max-minutes is another"),
+      scripts("--max-cost", "A limit for one run"),
     ],
   },
   {
@@ -392,6 +402,11 @@ export const wall: { title: string; features: Feature[] }[] = [
       ),
       guide("Sidebar", "Todos, files, jobs and cost", "what-you-see"),
       guide("Paste a picture", "Or drop a file on the terminal", "images"),
+      rules(
+        "It looks, too",
+        "Opens plots and screenshots, wherever they are",
+        "images-outside-of-the-folder"
+      ),
       guide(
         "Sharp images",
         "With Kitty graphics or Sixel, when you ask for them",
@@ -414,6 +429,7 @@ export const wall: { title: string; features: Feature[] }[] = [
       scripts("gambit -p", "One prompt, one answer, done"),
       scripts("JSON out", "One result, or a line for each event"),
       scripts("Pictures too", "Attach an image to gambit -p"),
+      scripts("--max-minutes", "It knows how much time is left"),
       editors("Zed", "And other editors that speak ACP", "configure-zed"),
       editors(
         "T3 Code",
