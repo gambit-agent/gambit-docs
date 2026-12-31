@@ -10,6 +10,7 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "sync": "bun scripts/sync.ts",
+    "compare": "bun scripts/compare/run.ts",
     "check-links": "bun scripts/check-links.ts"
   },
   "dependencies": {

@@ -418,6 +418,89 @@
     }
   }
 
+  .versus-hero {
+    padding-block: clamp(2.5rem, 6vw, 5rem) 1rem;
+  }
+  .versus-hero h1 {
+    font-size: clamp(3rem, 11vw, 6.4rem);
+  }
+  .versus-hero .lead {
+    margin-top: 1.6rem;
+  }
+  .versus > div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr) 5.5rem;
+    align-items: center;
+    gap: 0.4rem 1.4rem;
+    padding-block: 0.6rem;
+    color: var(--color-soft);
+    white-space: nowrap;
+  }
+  .versus > div > :last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .versus > [data-main] {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+  .versus-bar {
+    height: 1.05rem;
+  }
+  .versus-bar i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #7a756e 0 1px,
+      transparent 1px 5px
+    );
+    outline: 1px solid #5a554f;
+  }
+  .versus [data-main] .versus-bar i {
+    background: var(--color-red);
+    outline: none;
+  }
+  @media (width < 40rem) {
+    .versus > div {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .versus-bar {
+      order: 1;
+      grid-column: 1 / -1;
+    }
+  }
+  .versions {
+    overflow-x: auto;
+  }
+  .versions table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .versions :is(th, td) {
+    padding: 0.6rem 0 0.6rem 1.4rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: right;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .versions :is(th, td):first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .versions thead th,
+  .versions small {
+    color: var(--color-mute);
+  }
+  .versions thead th {
+    vertical-align: bottom;
+    white-space: normal;
+  }
+  .versions small {
+    margin-left: 0.8rem;
+  }
+
   .clock-text {
     max-width: 44rem;
     margin-block: 1.1rem 1.4rem;

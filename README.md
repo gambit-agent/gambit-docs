@@ -35,6 +35,26 @@ Every page is there as Markdown, too: `/docs/install.md` for `/docs/install`. `/
 `/llms-full.txt` has all guides in one file. The button "Copy page" gives the same text. All of it is made from
 `content/` and `lib/docs.ts` when the site is built, so there is nothing to keep up to date.
 
+## Benchmarks
+
+`/benchmarks` shows Gambit next to Claude Code, Codex, OpenCode and pi, and its last releases next to each
+other. All of it comes from `public/comparison.json`. This needs Docker:
+
+```bash
+bun run compare                                  # measure again and write the file
+bun run compare --build ../gambit/out/gambit     # a build of your own against the last release
+```
+
+- **After a release of Gambit**, run the first one and commit the file. It takes the newest of every agent.
+  The order of the bars and the sentences below them follow the figures, also where Gambit is not first.
+- **Before a release**, or after a change that could cost speed, use the second one. The build has to be for
+  Linux x64. It changes no file, names what got better or worse, and exits with 1 if something got worse.
+- Leave the computer alone meanwhile. Whatever else it does shows in the times.
+
+An agent that suddenly takes seconds is a reason to look at its screen, not a result. `scripts/compare/agents.py`
+says how each one is set up. What has gone wrong before: a question in front of the composer, no network, and a
+service that was killed instead of asked to end.
+
 ## Where things are
 
 | | |
@@ -42,6 +62,7 @@ Every page is there as Markdown, too: `/docs/install.md` for `/docs/install`. `/
 | `app/page.tsx` | Start page |
 | `lib/features.ts` | The wall of features. Look through it after a release |
 | `scripts/measure/`, `public/measurements.json` | Measures two release programs on Linux. All figures of speed and memory on the site come from its result, by way of `lib/measured.ts`, which also names the versions |
+| `scripts/compare/`, `public/comparison.json` | Measures Gambit against other agents and its own releases, for `/benchmarks` |
 | `lib/docs.ts` | Pages and side navigation |
 | `lib/markdown.ts` | From Markdown to a page: headings, links, code, text for the search |
 | `lib/llms.ts` | The pages as Markdown, `llms.txt` and `llms-full.txt` |

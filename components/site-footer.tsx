@@ -10,6 +10,7 @@ export function SiteFooter() {
       <Logo className="h-5 w-auto text-red" />
       <nav aria-label="More" className="flex flex-wrap gap-x-7 gap-y-2">
         <Link href="/docs">Docs</Link>
+        <Link href="/benchmarks">Benchmarks</Link>
         <Link href="/docs/changelog">Changelog</Link>
         <a href={REPO_URL}>GitHub</a>
         <a href={RELEASES_URL}>Releases</a>
