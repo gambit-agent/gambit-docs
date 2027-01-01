@@ -211,7 +211,7 @@ jobs:
           fi
           rm -rf .gambit-source
           git add -A
-          other="$(git diff --cached --name-only | grep -vE '^(content|public|app|components|lib)/' || true)"
+          other="$(git diff --cached --name-only --no-renames | grep -vE '^(content|public|app|components|lib)/' || true)"
           if [ -n "$other" ]; then echo "::error title=Update::Files were changed that are none of its business: $other"; exit 1; fi
           git diff --cached --binary > "$RUNNER_TEMP/site.patch"
           {
