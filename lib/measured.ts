@@ -7,7 +7,7 @@ import measured from "@/public/measurements.json"
 export { measured }
 
 /** The versions that were measured. Change them together with the file. */
-export const NEW = "0.33.0"
+export const NEW = "0.34.0"
 export const OLD = "0.25"
 
 export type Run = (typeof measured)["new"]
