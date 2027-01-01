@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.34.2 — 2027-01-01
+
+### Changed
+- Gambit is built with Blood 0.0.30. To build it yourself on a Mac you now need Apple Clang 17, and on Linux arm64 Clang 18. Nothing changes for the released programs.
+
+## 0.34.1 — 2026-12-31
+
+### Fixed
+- **A long message goes on in the next row** instead of out of sight to the right. One with more than eight rows scrolls with the cursor and with the wheel, and the border says how many rows are out of sight, as in `↑ 6 more`. `Up` and `Down` move through its rows before they bring earlier messages. Long keys and addresses in `/connect`, and long searches, stay in sight too ([#155](https://github.com/gambit-agent/gambit/issues/155)).
+
 ## 0.34.0 — 2026-12-31
 
 ### Added
