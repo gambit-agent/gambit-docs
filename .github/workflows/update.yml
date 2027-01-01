@@ -138,8 +138,16 @@ jobs:
           path: .gambit-source
           fetch-depth: 0
           persist-credentials: false
+      # By name: without one, a result that is alone lands in another folder than two of them.
       - uses: actions/download-artifact@v8
+        if: needs.measure.result == 'success'
         with:
+          name: measurements
+          path: ${{ runner.temp }}/figures
+      - uses: actions/download-artifact@v8
+        if: needs.compare.result == 'success'
+        with:
+          name: comparison
           path: ${{ runner.temp }}/figures
       - uses: oven-sh/setup-bun@v2
 
@@ -150,14 +158,14 @@ jobs:
           [ "$(jq -r .version content/source.json)" = "$VERSION" ] || { echo "The changelog of $VERSION does not begin with it" >&2; exit 1; }
           bun run --silent check-links >> "$RUNNER_TEMP/open.md" || [ $? = 2 ]
           figures="$RUNNER_TEMP/figures"
-          if [ -f "$figures/measurements/measurements.json" ]; then
-            cp "$figures/measurements/measurements.json" public/measurements.json
+          if [ -f "$figures/measurements.json" ]; then
+            cp "$figures/measurements.json" public/measurements.json
             sed -i "s/^export const NEW = .*/export const NEW = \"$VERSION\"/" lib/measured.ts
           else
             echo "- The figures of the start page are still the old ones: measuring failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/old-figures.md"
           fi
-          if [ -f "$figures/comparison/comparison.json" ]; then
-            cp "$figures/comparison/comparison.json" public/comparison.json
+          if [ -f "$figures/comparison.json" ]; then
+            cp "$figures/comparison.json" public/comparison.json
           else
             echo "- The page Benchmarks still has the old figures: the comparison failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/old-figures.md"
           fi
