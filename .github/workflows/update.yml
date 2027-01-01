@@ -7,7 +7,8 @@ name: Update
 # something does not pass, the pull request stays open for a person.
 on:
   schedule:
-    - cron: '53 * * * *'
+    # GitHub leaves out many scheduled runs: of one every four hours it started one in six to nine.
+    - cron: '3,18,33,48 * * * *'
   workflow_dispatch:
     inputs:
       again:

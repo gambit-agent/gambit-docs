@@ -22,7 +22,8 @@ This copies the README parts, `INSTALL.md`, `CHANGELOG.md` and the guides with t
 result: the site is built without the Gambit repository. The version on the start page comes from the
 changelog.
 
-After a release of Gambit, `.github/workflows/update.yml` does all of this by itself. It looks every hour,
+After a release of Gambit, `.github/workflows/update.yml` does all of this by itself. It looks every 15 minutes,
+or as often as GitHub lets it,
 copies the guides, measures all figures again on machines of GitHub and Blacksmith, has Claude go through the
 start page as `.agents/skills/update-site` says, and merges its pull request when everything passes. What does
 not pass waits as an open pull request that says what to do. `gh workflow run update.yml -f again=true` does it
