@@ -152,53 +152,75 @@ jobs:
             cp "$figures/measurements/measurements.json" public/measurements.json
             sed -i "s/^export const NEW = .*/export const NEW = \"$VERSION\"/" lib/measured.ts
           else
-            echo "- The figures of the start page are still the old ones: measuring failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/open.md"
+            echo "- The figures of the start page are still the old ones: measuring failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/old-figures.md"
           fi
           if [ -f "$figures/comparison/comparison.json" ]; then
             cp "$figures/comparison/comparison.json" public/comparison.json
           else
-            echo "- The page Benchmarks still has the old figures: the comparison failed in the same run." >> "$RUNNER_TEMP/open.md"
+            echo "- The page Benchmarks still has the old figures: the comparison failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/old-figures.md"
           fi
+          touch "$RUNNER_TEMP/old-figures.md"
+
+      # Claude reads what others have written and runs commands, and the build runs what it has written. So all of that
+      # has no internet and no token: a proxy outside adds it to what goes to Anthropic.
+      - name: Put up the fence
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g --silent @anthropic-ai/claude-code@2.1.358
+          .github/fence/fence.sh up
+          cat "$RUNNER_TEMP/open.md" "$RUNNER_TEMP/old-figures.md" | sudo -u fenced tee /work/open.md > /dev/null
+          curl -fsSL --retry 5 "https://api.github.com/repos/gambit-agent/gambit/releases/tags/v$VERSION" | jq '[.assets[] | {name, size}]' | sudo -u fenced tee /work/sizes.json > /dev/null
 
       - name: What is new on the start page
         id: claude
         continue-on-error: true
         timeout-minutes: 35
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
           MODEL: ${{ vars.DOCS_MODEL || 'claude-opus-5-6' }}
         run: |
-          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "The secret CLAUDE_CODE_OAUTH_TOKEN is not set." >&2; exit 1; }
-          npm install -g --silent @anthropic-ai/claude-code@2.1.358
-          claude -p "Follow .agents/skills/update-site/SKILL.md. The site was at Gambit $BEFORE and is now at $VERSION. Gambit's repository is in .gambit-source. What is open from copying is in $RUNNER_TEMP/open.md. Write the description into $RUNNER_TEMP/description.md." \
+          [ "$HAS_TOKEN" = true ] || { echo "The secret CLAUDE_CODE_OAUTH_TOKEN is not set." >&2; exit 1; }
+          .github/fence/fence.sh run claude -p "Follow .agents/skills/update-site/SKILL.md. The site was at Gambit $BEFORE and is now at $VERSION. Gambit's repository is in .gambit-source. What is open from copying is in /work/open.md, and the sizes of the released files are in /work/sizes.json. There is no internet. Write the description into /work/description.md." \
             --model "$MODEL" --dangerously-skip-permissions --disallowedTools WebFetch WebSearch --no-session-persistence
+
+      - name: Check what was written
+        id: check
+        run: |
+          good=true
+          note() { good=false; echo "- $1" >> "$RUNNER_TEMP/failed.md"; }
+          # Once more, for guides that got their page only now.
+          .github/fence/fence.sh run bun run --silent sync .gambit-source > "$RUNNER_TEMP/open.md" || note "The guides could not be copied."
+          for check in typecheck lint check-links build; do
+            .github/fence/fence.sh run bun run --silent "$check" > "$RUNNER_TEMP/check.log" 2>&1 || { note "\`bun run $check\` does not pass."; tail -40 "$RUNNER_TEMP/check.log"; }
+          done
+          if [ -s "$RUNNER_TEMP/open.md" ]; then good=false; cat "$RUNNER_TEMP/open.md" >> "$RUNNER_TEMP/failed.md"; fi
+          .github/fence/fence.sh down
+          echo "good=$good" >> "$GITHUB_OUTPUT"
 
       - name: Look at the result
         id: result
         env:
-          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GOOD: ${{ steps.check.outputs.good }}
           WROTE: ${{ steps.claude.outcome }}
         run: |
-          good=true
+          good="$GOOD"
+          if [ "$WROTE" != success ]; then
+            good=false
+            echo "- Nobody has looked at the start page: Claude did not get to the end." >> "$RUNNER_TEMP/failed.md"
+          fi
           rm -rf .gambit-source
           git add -A
           other="$(git diff --cached --name-only | grep -vE '^(content|public|app|components|lib)/' || true)"
           if [ -n "$other" ]; then echo "::error title=Update::Files were changed that are none of its business: $other"; exit 1; fi
-          for check in typecheck lint check-links build; do
-            bun run --silent "$check" > "$RUNNER_TEMP/check.log" 2>&1 || { good=false; echo "- \`bun run $check\` does not pass." >> "$RUNNER_TEMP/open.md"; tail -40 "$RUNNER_TEMP/check.log"; }
-          done
-          if [ "$WROTE" != success ]; then
-            good=false
-            echo "- Nobody has looked at the start page: Claude did not get to the end." >> "$RUNNER_TEMP/open.md"
-          fi
           git diff --cached --binary > "$RUNNER_TEMP/site.patch"
           {
             echo "Gambit $VERSION is out."
             echo
-            if [ -s "$RUNNER_TEMP/description.md" ]; then cat "$RUNNER_TEMP/description.md"; else echo "Guides, pictures, changelog and figures of the release."; fi
-            if [ "$good" = false ]; then printf '\n**To do before this is merged:**\n\n'; cat "$RUNNER_TEMP/open.md"; fi
+            if [ -s /work/description.md ]; then cat /work/description.md; else echo "Guides, pictures, changelog and figures of the release."; fi
+            if [ -s "$RUNNER_TEMP/old-figures.md" ]; then printf '\n**Not measured:**\n\n'; cat "$RUNNER_TEMP/old-figures.md"; fi
+            if [ "$good" = false ]; then printf '\n**To do before this is merged:**\n\n'; cat "$RUNNER_TEMP/failed.md"; fi
           } > "$RUNNER_TEMP/body.md"
-          if [ -n "$TOKEN" ] && grep -qF "$TOKEN" "$RUNNER_TEMP/site.patch" "$RUNNER_TEMP/body.md"; then echo "::error title=Update::The token is in the result."; exit 1; fi
           cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
           echo "good=$good" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
