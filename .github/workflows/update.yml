@@ -106,6 +106,8 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile && bun run compare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         with:
           name: comparison
@@ -166,11 +168,12 @@ jobs:
       - name: Put up the fence
         env:
           TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm install -g --silent @anthropic-ai/claude-code@2.1.358
           .github/fence/fence.sh up
           cat "$RUNNER_TEMP/open.md" "$RUNNER_TEMP/old-figures.md" | sudo -u fenced tee /work/open.md > /dev/null
-          curl -fsSL --retry 5 "https://api.github.com/repos/gambit-agent/gambit/releases/tags/v$VERSION" | jq '[.assets[] | {name, size}]' | sudo -u fenced tee /work/sizes.json > /dev/null
+          gh api "repos/gambit-agent/gambit/releases/tags/v$VERSION" --jq '[.assets[] | {name, size}]' | sudo -u fenced tee /work/sizes.json > /dev/null
 
       - name: What is new on the start page
         id: claude

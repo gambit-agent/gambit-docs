@@ -72,7 +72,16 @@ function run(command: string[], quiet = false) {
 async function load(url: string) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const answer = await fetch(url, { signal: AbortSignal.timeout(60_000) })
+      // Without signing in, everybody at the same address shares 60 requests an hour. In CI those are used up.
+      const token = process.env.GITHUB_TOKEN
+      const headers: Record<string, string> =
+        token && url.startsWith("https://api.github.com/")
+          ? { Authorization: `Bearer ${token}` }
+          : {}
+      const answer = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(60_000),
+      })
       if (!answer.ok) throw new Error(`answered ${answer.status}`)
       return await answer.arrayBuffer()
     } catch (error) {
