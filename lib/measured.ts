@@ -12,6 +12,12 @@ export const OLD = "0.25"
 
 export type Run = (typeof measured)["new"]
 
+const { cpu, threads, system } = measured.machine
+
+/** What it was measured on, to put in brackets. */
+export const MACHINE = `${cpu}, ${threads} threads`
+export const SYSTEM = system
+
 export const agentsOf = (run: Run) => run.points.at(-1)![1]
 export const peakOf = (run: Run) =>
   Math.round(Math.max(...run.points.map(([, , mb]) => mb)))

@@ -22,9 +22,11 @@ This copies the README parts, `INSTALL.md`, `CHANGELOG.md` and the guides with t
 result: the site is built without the Gambit repository. The version on the start page comes from the
 changelog.
 
-After a release of Gambit, `.github/workflows/update.yml` does this by itself and opens a pull request. It
-looks every four hours, and says in the pull request which guides have no page here and which links are
-broken. `bun run check-links` finds those, too. What is new does not get onto the start page by itself.
+After a release of Gambit, `.github/workflows/update.yml` does all of this by itself. It looks every hour,
+copies the guides, measures all figures again on machines of GitHub and Blacksmith, has Claude go through the
+start page as `.agents/skills/update-site` says, and merges its pull request when everything passes. What does
+not pass waits as an open pull request that says what to do. `gh workflow run update.yml -f again=true` does it
+once more for the release the site has already. `bun run check-links` finds broken links.
 
 A new guide needs an entry in `lib/docs.ts`. Links between guides are turned into links on this site when
 it is built, and links to other files lead to GitHub.

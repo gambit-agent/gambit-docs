@@ -247,6 +247,9 @@ def main():
     if os.path.exists(out):
         with open(out) as file:
             result = json.load(file)
+    with open("/proc/cpuinfo") as info:
+        cpu = next((line.split(":")[1].strip() for line in info if line.startswith("model name")), "")
+    result["machine"] = {"cpu": cpu, "threads": len(os.sched_getaffinity(0)), "system": "Linux x64"}
     if "start" in parts:
         result["start"] = first_start(paths)
         print("start", result["start"])

@@ -1,97 +1,274 @@
 name: Update
 
-# Opens a pull request with the guides of a new release of Gambit. No secrets are needed, but the
-# setting "Allow GitHub Actions to create and approve pull requests" is.
+# Brings the site up to a new release of Gambit: guides, pictures and changelog, all figures measured again, and
+# what is new on the start page. Opens a pull request and merges it when everything is in order.
+#
+# Needs the secret CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`) for the start page. Without it, or when
+# something does not pass, the pull request stays open for a person.
 on:
   schedule:
-    - cron: '53 */4 * * *'
+    - cron: '53 * * * *'
   workflow_dispatch:
+    inputs:
+      again:
+        description: 'Also when the site has this release already: measure and look again'
+        type: boolean
+        default: false
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: update
 
 jobs:
-  update:
+  look:
     if: github.repository_owner == 'gambit-agent'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      before: ${{ steps.look.outputs.before }}
+      branch: ${{ steps.look.outputs.branch }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
       - name: Look for a new release
         id: look
         env:
           GH_TOKEN: ${{ github.token }}
+          AGAIN: ${{ inputs.again }}
         run: |
           version=$(gh api repos/gambit-agent/gambit/releases/latest --jq '.tag_name | ltrimstr("v")')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "This is no version: $version" >&2; exit 1; }
           here=$(jq -r .version content/source.json)
-          if [ "$(printf '%s\n' "$here" "$version" | sort -V | tail -1)" = "$here" ]; then
-            echo "The site is at $here, and the latest release is $version."
-            exit 0
+          branch="docs/gambit-$version"
+          if [ "$AGAIN" = true ]; then
+            branch="$branch-$GITHUB_RUN_ID"
+          else
+            if [ "$(printf '%s\n' "$here" "$version" | sort -V | tail -1)" = "$here" ]; then
+              echo "The site is at $here, and the latest release is $version."
+              exit 0
+            fi
+            # One that was closed stays closed, and one that is open may have changes by hand.
+            before=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$branch" --state all --json url --jq '.[0].url // ""')
+            if [ -n "$before" ]; then
+              echo "There is a pull request for $version already: $before"
+              exit 0
+            fi
           fi
-          # One that was closed stays closed, and one that is open may have changes by hand.
-          before=$(gh pr list -R "$GITHUB_REPOSITORY" --head "docs/gambit-$version" --state all --json url --jq '.[0].url // ""')
-          if [ -n "$before" ]; then
-            echo "There is a pull request for $version already: $before"
-            exit 0
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          { echo "version=$version"; echo "before=$here"; echo "branch=$branch"; } >> "$GITHUB_OUTPUT"
 
+  measure:
+    needs: look
+    if: needs.look.outputs.version != ''
+    # Three workflows with 64 agents each need many processors, and always the same kind makes figures comparable.
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
       - uses: actions/checkout@v7
-        if: steps.look.outputs.version
+        with:
+          persist-credentials: false
+      - name: Measure the release against 0.25
+        env:
+          VERSION: ${{ needs.look.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP"
+          for pair in "new $VERSION" "old 0.25.0"; do
+            read -r name version <<< "$pair"
+            from="https://github.com/gambit-agent/gambit/releases/download/v$version"
+            curl -fsSL --retry 5 -o gambit-linux-x64 "$from/gambit-linux-x64"
+            curl -fsSL --retry 5 "$from/SHA256SUMS" | grep -E ' \*?gambit-linux-x64$' | sha256sum -c -
+            mv gambit-linux-x64 "$name"
+            chmod +x "$name"
+          done
+          python3 "$GITHUB_WORKSPACE/scripts/measure/measure.py" ./new ./old measurements.json 2> /dev/null
+      - uses: actions/upload-artifact@v7
+        with:
+          name: measurements
+          path: ${{ runner.temp }}/measurements.json
+
+  compare:
+    needs: look
+    if: needs.look.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile && bun run compare
+      - uses: actions/upload-artifact@v7
+        with:
+          name: comparison
+          path: public/comparison.json
+
+  write:
+    needs: [look, measure, compare]
+    # Guides do not wait for figures: what could not be measured stays as it is, and the pull request says so.
+    if: ${{ !cancelled() && needs.look.outputs.version != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Claude runs commands here, so there is nothing to write with.
+    permissions:
+      contents: read
+    outputs:
+      good: ${{ steps.result.outputs.good }}
+    env:
+      VERSION: ${{ needs.look.outputs.version }}
+      BEFORE: ${{ needs.look.outputs.before }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
         with:
           repository: gambit-agent/gambit
-          ref: v${{ steps.look.outputs.version }}
+          ref: v${{ needs.look.outputs.version }}
           path: .gambit-source
+          fetch-depth: 0
           persist-credentials: false
-
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/figures
       - uses: oven-sh/setup-bun@v2
-        if: steps.look.outputs.version
 
-      - name: Copy the guides
-        if: steps.look.outputs.version
-        env:
-          VERSION: ${{ steps.look.outputs.version }}
+      - name: Copy the guides and the figures
         run: |
           bun install --frozen-lockfile
           bun run --silent sync .gambit-source > "$RUNNER_TEMP/open.md"
           [ "$(jq -r .version content/source.json)" = "$VERSION" ] || { echo "The changelog of $VERSION does not begin with it" >&2; exit 1; }
-          # Broken links do not hold up the pull request. They are named in it.
           bun run --silent check-links >> "$RUNNER_TEMP/open.md" || [ $? = 2 ]
+          figures="$RUNNER_TEMP/figures"
+          if [ -f "$figures/measurements/measurements.json" ]; then
+            cp "$figures/measurements/measurements.json" public/measurements.json
+            sed -i "s/^export const NEW = .*/export const NEW = \"$VERSION\"/" lib/measured.ts
+          else
+            echo "- The figures of the start page are still the old ones: measuring failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/old-figures.md"
+          fi
+          if [ -f "$figures/comparison/comparison.json" ]; then
+            cp "$figures/comparison/comparison.json" public/comparison.json
+          else
+            echo "- The page Benchmarks still has the old figures: the comparison failed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$RUNNER_TEMP/old-figures.md"
+          fi
+          touch "$RUNNER_TEMP/old-figures.md"
+
+      # Claude reads what others have written and runs commands, and the build runs what it has written. So all of that
+      # has no internet and no token: a proxy outside adds it to what goes to Anthropic.
+      - name: Put up the fence
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g --silent @anthropic-ai/claude-code@2.1.358
+          .github/fence/fence.sh up
+          cat "$RUNNER_TEMP/open.md" "$RUNNER_TEMP/old-figures.md" | sudo -u fenced tee /work/open.md > /dev/null
+          curl -fsSL --retry 5 "https://api.github.com/repos/gambit-agent/gambit/releases/tags/v$VERSION" | jq '[.assets[] | {name, size}]' | sudo -u fenced tee /work/sizes.json > /dev/null
+
+      - name: What is new on the start page
+        id: claude
+        continue-on-error: true
+        timeout-minutes: 35
+        env:
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          MODEL: ${{ vars.DOCS_MODEL || 'claude-opus-5-6' }}
+        run: |
+          [ "$HAS_TOKEN" = true ] || { echo "The secret CLAUDE_CODE_OAUTH_TOKEN is not set." >&2; exit 1; }
+          .github/fence/fence.sh run claude -p "Follow .agents/skills/update-site/SKILL.md. The site was at Gambit $BEFORE and is now at $VERSION. Gambit's repository is in .gambit-source. What is open from copying is in /work/open.md, and the sizes of the released files are in /work/sizes.json. There is no internet. Write the description into /work/description.md." \
+            --model "$MODEL" --dangerously-skip-permissions --disallowedTools WebFetch WebSearch --no-session-persistence
+
+      - name: Check what was written
+        id: check
+        run: |
+          good=true
+          note() { good=false; echo "- $1" >> "$RUNNER_TEMP/failed.md"; }
+          # Once more, for guides that got their page only now.
+          .github/fence/fence.sh run bun run --silent sync .gambit-source > "$RUNNER_TEMP/open.md" || note "The guides could not be copied."
+          for check in typecheck lint check-links build; do
+            .github/fence/fence.sh run bun run --silent "$check" > "$RUNNER_TEMP/check.log" 2>&1 || { note "\`bun run $check\` does not pass."; tail -40 "$RUNNER_TEMP/check.log"; }
+          done
+          if [ -s "$RUNNER_TEMP/open.md" ]; then good=false; cat "$RUNNER_TEMP/open.md" >> "$RUNNER_TEMP/failed.md"; fi
+          .github/fence/fence.sh down
+          echo "good=$good" >> "$GITHUB_OUTPUT"
+
+      - name: Look at the result
+        id: result
+        env:
+          GOOD: ${{ steps.check.outputs.good }}
+          WROTE: ${{ steps.claude.outcome }}
+        run: |
+          good="$GOOD"
+          if [ "$WROTE" != success ]; then
+            good=false
+            echo "- Nobody has looked at the start page: Claude did not get to the end." >> "$RUNNER_TEMP/failed.md"
+          fi
+          rm -rf .gambit-source
+          git add -A
+          other="$(git diff --cached --name-only --no-renames | grep -vE '^(content|public|app|components|lib)/' || true)"
+          if [ -n "$other" ]; then echo "::error title=Update::Files were changed that are none of its business: $other"; exit 1; fi
+          git diff --cached --binary > "$RUNNER_TEMP/site.patch"
           {
-            echo "Gambit $VERSION is out. These are its guides, pictures and changelog, copied by \`bun run sync\`."
+            echo "Gambit $VERSION is out."
             echo
-            if [ -s "$RUNNER_TEMP/open.md" ]; then
-              echo "**To do before this is merged:**"
-              echo
-              cat "$RUNNER_TEMP/open.md"
-            else
-              echo "Every guide has a page here, and no link is broken."
-            fi
-            echo
-            echo "Not done by itself: what is new on the start page (\`lib/features.ts\`, \`app/page.tsx\`). See the [release](https://github.com/gambit-agent/gambit/releases/tag/v$VERSION)."
+            if [ -s /work/description.md ]; then cat /work/description.md; else echo "Guides, pictures, changelog and figures of the release."; fi
+            if [ -s "$RUNNER_TEMP/old-figures.md" ]; then printf '\n**Not measured:**\n\n'; cat "$RUNNER_TEMP/old-figures.md"; fi
+            if [ "$good" = false ]; then printf '\n**To do before this is merged:**\n\n'; cat "$RUNNER_TEMP/failed.md"; fi
           } > "$RUNNER_TEMP/body.md"
           cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "good=$good" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: |
+            ${{ runner.temp }}/site.patch
+            ${{ runner.temp }}/body.md
 
-      - name: Open the pull request
-        if: steps.look.outputs.version
+  publish:
+    # Apart from the other job: this one may write, so it runs nothing of what was written.
+    needs: [look, write]
+    if: ${{ !cancelled() && needs.write.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: ${{ runner.temp }}
+      - name: Open the pull request, and merge it when the preview is built
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.look.outputs.version }}
+          VERSION: ${{ needs.look.outputs.version }}
+          BRANCH: ${{ needs.look.outputs.branch }}
+          GOOD: ${{ needs.write.outputs.good }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "docs/gambit-$VERSION"
-          git add content public/images app/opengraph-image.png
-          git commit -m "docs: Gambit $VERSION"
-          gh auth setup-git
+          git switch -q -c "$BRANCH"
+          [ -s "$RUNNER_TEMP/site.patch" ] || { echo "Nothing has changed."; exit 0; }
+          git apply --index "$RUNNER_TEMP/site.patch"
+          git commit -qm "docs: Gambit $VERSION" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
           # Without a pull request, a branch can only be left over from a run that failed.
-          git push --force origin "docs/gambit-$VERSION"
-          gh pr create --head "docs/gambit-$VERSION" --title "docs: Gambit $VERSION" --body-file "$RUNNER_TEMP/body.md"
+          git push -q --force origin "$BRANCH"
+          gh pr create --head "$BRANCH" --title "docs: Gambit $VERSION" --body-file "$RUNNER_TEMP/body.md"
+          if [ "$GOOD" != true ]; then echo "::warning title=Update::The pull request needs a person."; exit 0; fi
+          head="$(git rev-parse HEAD)"
+          for _ in $(seq 60); do
+            state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/status" --jq '[.statuses[] | select(.context == "Vercel")][0].state // "pending"')"
+            [ "$state" = pending ] || break
+            sleep 10
+          done
+          if [ "$state" != success ]; then echo "::warning title=Update::The preview was not built ($state), so it is not merged."; exit 0; fi
+          gh pr merge "$BRANCH" --merge --match-head-commit "$head"
