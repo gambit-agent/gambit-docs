@@ -1,8 +1,8 @@
 {
  "measured": "2027-01-01",
  "machine": {
-  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "threads": 32,
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "threads": 4,
   "system": "Linux x64 in Docker"
  },
  "rounds": 21,
@@ -10,42 +10,42 @@
   {
    "agent": "gambit",
    "title": "Gambit",
-   "version": "0.34.0",
-   "size_mb": 12.8,
+   "version": "0.34.2",
+   "size_mb": 12.9,
    "screen_ms": {
-    "mid": 3.8,
-    "low": 3.6,
-    "high": 4.3
+    "mid": 6.2,
+    "low": 5.8,
+    "high": 6.8
    },
    "typing_ms": {
-    "mid": 23.2,
-    "low": 22.8,
-    "high": 23.6
+    "mid": 28.4,
+    "low": 26.6,
+    "high": 29.5
    },
    "idle_mb": {
-    "mid": 9.3,
-    "low": 9.3,
-    "high": 9.3
+    "mid": 16,
+    "low": 15.8,
+    "high": 16.1
    },
    "idle_cpu": {
-    "mid": 0.8,
-    "low": 0.7,
+    "mid": 1,
+    "low": 1,
     "high": 1
    },
    "turn_ms": {
-    "mid": 3.08,
-    "low": 3.08,
-    "high": 3.08
+    "mid": 3.8,
+    "low": 3.8,
+    "high": 3.81
    },
    "turn_cpu_ms": {
-    "mid": 2.2,
-    "low": 2.2,
-    "high": 2.4
+    "mid": 3.6,
+    "low": 3.6,
+    "high": 3.6
    },
    "peak_mb": {
-    "mid": 12.2,
-    "low": 12.2,
-    "high": 12.5
+    "mid": 12.8,
+    "low": 12.7,
+    "high": 12.9
    },
    "request_kb": 39.5
   },
@@ -55,39 +55,39 @@
    "version": "2.1.358",
    "size_mb": 326.5,
    "screen_ms": {
-    "mid": 90.7,
-    "low": 89.1,
-    "high": 93.3
+    "mid": 102.9,
+    "low": 100.6,
+    "high": 106.1
    },
    "typing_ms": {
-    "mid": 108.8,
-    "low": 106.2,
-    "high": 113.3
+    "mid": 123.9,
+    "low": 122.6,
+    "high": 127.6
    },
    "idle_mb": {
-    "mid": 137.4,
-    "low": 137.4,
-    "high": 137.4
+    "mid": 140.8,
+    "low": 140.8,
+    "high": 140.9
    },
    "idle_cpu": {
-    "mid": 0,
+    "mid": 0.2,
     "low": 0,
-    "high": 0
+    "high": 0.3
    },
    "turn_ms": {
-    "mid": 16.05,
-    "low": 15.85,
-    "high": 16.35
+    "mid": 15.25,
+    "low": 15.04,
+    "high": 15.68
    },
    "turn_cpu_ms": {
-    "mid": 16,
-    "low": 15.8,
-    "high": 16.2
+    "mid": 15.8,
+    "low": 15.6,
+    "high": 16
    },
    "peak_mb": {
-    "mid": 157.5,
-    "low": 157.5,
-    "high": 157.7
+    "mid": 160.3,
+    "low": 160.3,
+    "high": 160.5
    },
    "request_kb": 50
   },
@@ -97,19 +97,19 @@
    "version": "0.180.0",
    "size_mb": 436.4,
    "screen_ms": {
-    "mid": 20.3,
-    "low": 19.5,
-    "high": 20.9
+    "mid": 20.7,
+    "low": 20.2,
+    "high": 21.2
    },
    "typing_ms": {
-    "mid": 44.1,
-    "low": 43.5,
-    "high": 45
+    "mid": 43,
+    "low": 42.5,
+    "high": 43.4
    },
    "idle_mb": {
-    "mid": 325.3,
-    "low": 325.1,
-    "high": 325.5
+    "mid": 311.1,
+    "low": 310.8,
+    "high": 311.3
    },
    "idle_cpu": {
     "mid": 0,
@@ -117,19 +117,19 @@
     "high": 0
    },
    "turn_ms": {
-    "mid": 28.26,
-    "low": 28.13,
-    "high": 28.51
+    "mid": 23.61,
+    "low": 23.6,
+    "high": 23.83
    },
    "turn_cpu_ms": {
-    "mid": 27.4,
-    "low": 27,
-    "high": 27.4
+    "mid": 21.8,
+    "low": 21.4,
+    "high": 21.8
    },
    "peak_mb": {
-    "mid": 196.8,
-    "low": 195.3,
-    "high": 199.2
+    "mid": 188.7,
+    "low": 188.7,
+    "high": 188.8
    },
    "request_kb": 32.2
   },
@@ -139,44 +139,44 @@
    "version": "2.7.0",
    "size_mb": 274.7,
    "screen_ms": {
-    "mid": 209.4,
-    "low": 207.7,
-    "high": 211.8
+    "mid": 244.4,
+    "low": 239.3,
+    "high": 249.1
    },
    "typing_ms": {
-    "mid": 235.8,
-    "low": 234,
-    "high": 238
+    "mid": 265.3,
+    "low": 258,
+    "high": 271.6
    },
    "idle_mb": {
-    "mid": 391.9,
-    "low": 391.6,
-    "high": 392.1
+    "mid": 397.6,
+    "low": 393.7,
+    "high": 401.4
    },
    "idle_cpu": {
-    "mid": 1.7,
-    "low": 1.7,
-    "high": 1.7
+    "mid": 0.8,
+    "low": 0.7,
+    "high": 1
    },
    "turn_ms": {
-    "mid": 28.42,
-    "low": 28.2,
-    "high": 28.52
+    "mid": 33,
+    "low": 32.7,
+    "high": 33.21
    },
    "turn_cpu_ms": {
-    "mid": 47.2,
-    "low": 47,
-    "high": 47.6
+    "mid": 54.6,
+    "low": 53.6,
+    "high": 55
    },
    "cold_ms": {
-    "mid": 468.3,
-    "low": 461.7,
-    "high": 475.3
+    "mid": 518.8,
+    "low": 508.1,
+    "high": 544.6
    },
    "peak_mb": {
-    "mid": 510.7,
-    "low": 510.2,
-    "high": 515.7
+    "mid": 444.3,
+    "low": 441.7,
+    "high": 445.5
    },
    "request_kb": 21.1
   },
@@ -186,19 +186,19 @@
    "version": "1.12.0",
    "size_mb": 252.4,
    "screen_ms": {
-    "mid": 225.1,
-    "low": 216.6,
-    "high": 229.2
+    "mid": 271,
+    "low": 267,
+    "high": 276.3
    },
    "typing_ms": {
-    "mid": 256.3,
-    "low": 249.1,
-    "high": 260.7
+    "mid": 311.1,
+    "low": 308.6,
+    "high": 319.2
    },
    "idle_mb": {
-    "mid": 137.2,
-    "low": 137.1,
-    "high": 137.3
+    "mid": 137,
+    "low": 137,
+    "high": 137
    },
    "idle_cpu": {
     "mid": 0,
@@ -206,110 +206,24 @@
     "high": 0
    },
    "turn_ms": {
-    "mid": 9.81,
-    "low": 9.8,
-    "high": 9.81
+    "mid": 14.72,
+    "low": 14.5,
+    "high": 14.82
    },
    "turn_cpu_ms": {
-    "mid": 12.6,
-    "low": 12.6,
-    "high": 12.6
+    "mid": 18.2,
+    "low": 18,
+    "high": 18.6
    },
    "peak_mb": {
-    "mid": 162.2,
-    "low": 160.9,
-    "high": 163.8
+    "mid": 161.7,
+    "low": 161.2,
+    "high": 162.6
    },
    "request_kb": 5.4
   }
  ],
  "versions": [
-  {
-   "version": "0.29.0",
-   "released": "2026-12-29",
-   "agent": "gambit",
-   "title": "Gambit",
-   "size_mb": 16.9,
-   "screen_ms": {
-    "mid": 11.9,
-    "low": 11.4,
-    "high": 12.5
-   },
-   "typing_ms": {
-    "mid": 21.5,
-    "low": 21,
-    "high": 22.8
-   },
-   "idle_mb": {
-    "mid": 16.9,
-    "low": 16.9,
-    "high": 16.9
-   },
-   "idle_cpu": {
-    "mid": 1,
-    "low": 1,
-    "high": 1
-   },
-   "turn_ms": {
-    "mid": 3.29,
-    "low": 3.29,
-    "high": 3.29
-   },
-   "turn_cpu_ms": {
-    "mid": 2.4,
-    "low": 2.4,
-    "high": 2.4
-   },
-   "peak_mb": {
-    "mid": 17.3,
-    "low": 17.2,
-    "high": 17.6
-   },
-   "request_kb": 37.9
-  },
-  {
-   "version": "0.30.0",
-   "released": "2026-12-30",
-   "agent": "gambit",
-   "title": "Gambit",
-   "size_mb": 17.2,
-   "screen_ms": {
-    "mid": 11.7,
-    "low": 11.2,
-    "high": 12.4
-   },
-   "typing_ms": {
-    "mid": 21.9,
-    "low": 21,
-    "high": 23.1
-   },
-   "idle_mb": {
-    "mid": 16.6,
-    "low": 16.6,
-    "high": 16.6
-   },
-   "idle_cpu": {
-    "mid": 0.8,
-    "low": 0.7,
-    "high": 1
-   },
-   "turn_ms": {
-    "mid": 3.29,
-    "low": 3.29,
-    "high": 3.31
-   },
-   "turn_cpu_ms": {
-    "mid": 2.4,
-    "low": 2.4,
-    "high": 2.6
-   },
-   "peak_mb": {
-    "mid": 17.1,
-    "low": 17,
-    "high": 17.2
-   },
-   "request_kb": 37.9
-  },
   {
    "version": "0.31.0",
    "released": "2026-12-30",
@@ -317,19 +231,19 @@
    "title": "Gambit",
    "size_mb": 18,
    "screen_ms": {
-    "mid": 11.4,
-    "low": 11.1,
-    "high": 12
+    "mid": 15.8,
+    "low": 14,
+    "high": 17.5
    },
    "typing_ms": {
-    "mid": 21.2,
-    "low": 20.6,
-    "high": 22
+    "mid": 31.4,
+    "low": 30,
+    "high": 34.9
    },
    "idle_mb": {
-    "mid": 18.8,
-    "low": 18.7,
-    "high": 19
+    "mid": 20.2,
+    "low": 20.1,
+    "high": 20.3
    },
    "idle_cpu": {
     "mid": 1,
@@ -337,19 +251,19 @@
     "high": 1
    },
    "turn_ms": {
-    "mid": 3.3,
-    "low": 3.29,
-    "high": 3.31
+    "mid": 3.83,
+    "low": 3.82,
+    "high": 3.83
    },
    "turn_cpu_ms": {
-    "mid": 2.4,
-    "low": 2.4,
-    "high": 2.4
+    "mid": 3.8,
+    "low": 3.6,
+    "high": 3.8
    },
    "peak_mb": {
-    "mid": 18,
-    "low": 18,
-    "high": 18.1
+    "mid": 19.5,
+    "low": 19.4,
+    "high": 19.5
    },
    "request_kb": 38.7
   },
@@ -360,39 +274,39 @@
    "title": "Gambit",
    "size_mb": 18,
    "screen_ms": {
-    "mid": 11.9,
-    "low": 11.2,
-    "high": 12.4
+    "mid": 14.8,
+    "low": 14.1,
+    "high": 16.4
    },
    "typing_ms": {
-    "mid": 21.9,
-    "low": 21.1,
-    "high": 23.9
+    "mid": 32.4,
+    "low": 30.3,
+    "high": 35.9
    },
    "idle_mb": {
-    "mid": 18.6,
-    "low": 18.5,
-    "high": 18.6
+    "mid": 19.9,
+    "low": 19.9,
+    "high": 20
    },
    "idle_cpu": {
-    "mid": 1,
-    "low": 1,
+    "mid": 0.8,
+    "low": 0.7,
     "high": 1
    },
    "turn_ms": {
-    "mid": 3.3,
-    "low": 3.29,
-    "high": 3.3
+    "mid": 3.83,
+    "low": 3.83,
+    "high": 3.83
    },
    "turn_cpu_ms": {
-    "mid": 2.4,
-    "low": 2.4,
-    "high": 2.4
+    "mid": 3.8,
+    "low": 3.8,
+    "high": 3.8
    },
    "peak_mb": {
-    "mid": 18.3,
-    "low": 18.2,
-    "high": 18.4
+    "mid": 19.7,
+    "low": 19.7,
+    "high": 19.7
    },
    "request_kb": 38.7
   },
@@ -403,19 +317,19 @@
    "title": "Gambit",
    "size_mb": 14.5,
    "screen_ms": {
-    "mid": 3.8,
-    "low": 3.5,
-    "high": 4
+    "mid": 6.4,
+    "low": 6,
+    "high": 6.8
    },
    "typing_ms": {
-    "mid": 22.8,
-    "low": 22.6,
-    "high": 23.3
+    "mid": 27.5,
+    "low": 27.1,
+    "high": 29
    },
    "idle_mb": {
-    "mid": 13.7,
-    "low": 13.5,
-    "high": 13.8
+    "mid": 16.8,
+    "low": 16.8,
+    "high": 16.9
    },
    "idle_cpu": {
     "mid": 1,
@@ -423,19 +337,19 @@
     "high": 1
    },
    "turn_ms": {
-    "mid": 3.09,
-    "low": 3.09,
-    "high": 3.09
+    "mid": 3.61,
+    "low": 3.61,
+    "high": 3.81
    },
    "turn_cpu_ms": {
-    "mid": 2.2,
-    "low": 2.2,
-    "high": 2.4
+    "mid": 3.6,
+    "low": 3.6,
+    "high": 3.6
    },
    "peak_mb": {
-    "mid": 15.3,
-    "low": 15.2,
-    "high": 15.5
+    "mid": 16.4,
+    "low": 16.4,
+    "high": 16.5
    },
    "request_kb": 39.5
   },
@@ -446,19 +360,62 @@
    "title": "Gambit",
    "size_mb": 12.8,
    "screen_ms": {
-    "mid": 3.8,
-    "low": 3.6,
-    "high": 4.3
+    "mid": 6.1,
+    "low": 5.9,
+    "high": 6.4
    },
    "typing_ms": {
-    "mid": 23.2,
-    "low": 22.8,
-    "high": 23.6
+    "mid": 27.4,
+    "low": 26.6,
+    "high": 30.3
    },
    "idle_mb": {
-    "mid": 9.3,
-    "low": 9.3,
-    "high": 9.3
+    "mid": 16,
+    "low": 15.9,
+    "high": 16.2
+   },
+   "idle_cpu": {
+    "mid": 1,
+    "low": 1,
+    "high": 1
+   },
+   "turn_ms": {
+    "mid": 3.81,
+    "low": 3.8,
+    "high": 3.81
+   },
+   "turn_cpu_ms": {
+    "mid": 3.6,
+    "low": 3.6,
+    "high": 3.6
+   },
+   "peak_mb": {
+    "mid": 12.8,
+    "low": 12.6,
+    "high": 12.8
+   },
+   "request_kb": 39.5
+  },
+  {
+   "version": "0.34.1",
+   "released": "2027-01-01",
+   "agent": "gambit",
+   "title": "Gambit",
+   "size_mb": 12.9,
+   "screen_ms": {
+    "mid": 6.1,
+    "low": 5.8,
+    "high": 6.7
+   },
+   "typing_ms": {
+    "mid": 27.8,
+    "low": 26.9,
+    "high": 28.8
+   },
+   "idle_mb": {
+    "mid": 15.9,
+    "low": 15.8,
+    "high": 15.9
    },
    "idle_cpu": {
     "mid": 0.8,
@@ -466,19 +423,62 @@
     "high": 1
    },
    "turn_ms": {
-    "mid": 3.08,
-    "low": 3.08,
-    "high": 3.08
+    "mid": 3.6,
+    "low": 3.59,
+    "high": 3.81
    },
    "turn_cpu_ms": {
-    "mid": 2.2,
-    "low": 2.2,
-    "high": 2.4
+    "mid": 3.6,
+    "low": 3.6,
+    "high": 3.6
    },
    "peak_mb": {
-    "mid": 12.2,
-    "low": 12.2,
-    "high": 12.5
+    "mid": 12.9,
+    "low": 12.6,
+    "high": 12.9
+   },
+   "request_kb": 39.5
+  },
+  {
+   "version": "0.34.2",
+   "released": "2027-01-01",
+   "agent": "gambit",
+   "title": "Gambit",
+   "size_mb": 12.9,
+   "screen_ms": {
+    "mid": 6.2,
+    "low": 5.8,
+    "high": 6.8
+   },
+   "typing_ms": {
+    "mid": 28.4,
+    "low": 26.6,
+    "high": 29.5
+   },
+   "idle_mb": {
+    "mid": 16,
+    "low": 15.8,
+    "high": 16.1
+   },
+   "idle_cpu": {
+    "mid": 1,
+    "low": 1,
+    "high": 1
+   },
+   "turn_ms": {
+    "mid": 3.8,
+    "low": 3.8,
+    "high": 3.81
+   },
+   "turn_cpu_ms": {
+    "mid": 3.6,
+    "low": 3.6,
+    "high": 3.6
+   },
+   "peak_mb": {
+    "mid": 12.8,
+    "low": 12.7,
+    "high": 12.9
    },
    "request_kb": 39.5
   }
