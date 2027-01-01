@@ -312,6 +312,11 @@ export const wall: { title: string; features: Feature[] }[] = [
         "Log in with the plan you have",
         "providers"
       ),
+      editors(
+        "Login of Codex",
+        "In your editor, when its program is signed in",
+        "settings-of-a-session"
+      ),
       config("Z.AI Coding Plan", "Works with the plan, too", "providers"),
       config("Amazon Bedrock", "With a Bedrock or AWS key", "amazon-bedrock"),
       config(
@@ -435,6 +440,11 @@ export const wall: { title: string; features: Feature[] }[] = [
         "T3 Code",
         "Every agent has a thread of its own",
         "configure-t3-code"
+      ),
+      editors(
+        "Models in the editor",
+        "The most used first, each also on its fastest host",
+        "settings-of-a-session"
       ),
       pulls("GitHub Actions", "One workflow file to add", "set-it-up"),
       install("Linux, macOS, Windows", "And WSL"),

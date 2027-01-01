@@ -6,7 +6,7 @@ const { new: now, old: before } = measured.start
 const ROWS = [
   { what: "First screen", key: "screen_ms", unit: "ms", digits: 1 },
   { what: "gambit --version", key: "version_ms", unit: "ms", digits: 1 },
-  { what: "Memory at start", key: "memory_mb", unit: "MB", digits: 0 },
+  { what: "Memory at start", key: "memory_mb", unit: "MB", digits: 1 },
   { what: "Size on disk", key: "size_mb", unit: "MB", digits: 0 },
 ] as const
 
