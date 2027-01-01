@@ -10,6 +10,7 @@
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
 import {
+  chmodSync,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -144,8 +145,11 @@ async function buildImage() {
 
 async function measure(programs: Record<string, string>, others: boolean) {
   const shared = mkdtempSync(join(tmpdir(), "gambit-compare-"))
+  chmodSync(shared, 0o755)
   const pairs = Object.entries(programs).map(([label, path]) => {
     copyFileSync(path, join(shared, `gambit-${label}`))
+    // The user in the container is not always the one who runs this.
+    chmodSync(join(shared, `gambit-${label}`), 0o755)
     return `${label}=/builds/gambit-${label}`
   })
   // "-- none" is no agent's name, so only Gambit is measured.

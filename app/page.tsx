@@ -15,7 +15,9 @@ import { Tabs } from "@/components/tabs"
 import { featureCount, wall } from "@/lib/features"
 import {
   FIRST_SCREEN,
+  MACHINE,
   measured,
+  SYSTEM,
   NEW,
   OLD,
   peakOf,
@@ -140,10 +142,10 @@ export default function Home() {
           <div>
             <Bench />
             <p className="fine">
-              Release programs on Linux x64 (WSL2, 32 threads). The middle one
-              of 41 starts each, with a short rest between them and without the
-              look for a newer release. On other systems {NEW} takes 11 to 13 MB
-              on disk, and {OLD} took 149 to 173.
+              Release programs on {SYSTEM} ({MACHINE}). The middle one of 41
+              starts each, with a short rest between them and without the look
+              for a newer release. On other systems {NEW} takes 11 to 13 MB on
+              disk, and {OLD} took 149 to 173.
             </p>
           </div>
         </section>
@@ -165,9 +167,9 @@ export default function Home() {
           <div>
             <Clock />
             <p className="fine mt-6">
-              Recorded on Linux x64 (WSL2, 32 threads). A simulated model
-              answers every agent after half a second, so this shows what Gambit
-              itself needs, not how fast a real provider is.
+              Recorded on {SYSTEM} ({MACHINE}). A simulated model answers every
+              agent after half a second, so this shows what Gambit itself needs,
+              not how fast a real provider is.
             </p>
           </div>
         </section>
