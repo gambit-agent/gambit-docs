@@ -37,6 +37,8 @@ gambit -p "Write a commit message for what is staged" --permission-mode Plan
 
 Rules allow, ask about or forbid single commands, files, sites and tools in every mode, such as `/permissions deny Bash(git push:*) everywhere`. They are guard rails: a script can still do what a rule forbids typing. More in [Permissions](docs/permissions.md).
 
+Keys that Gambit knows, such as those in your `.env` files, are [hidden from the model](docs/permissions.md#hidden-keys).
+
 Two more things are off until you turn them on:
 
 - [Auto-review](docs/permissions.md#auto-review) is for the modes that ask. A model looks at each call first, so that only the doubtful ones reach you: `/auto-review on`.

@@ -104,7 +104,7 @@ return pipeline(args.claims,
 
 ## Custom agents
 
-A custom agent is a markdown file: the frontmatter sets its limits and the body is its instructions. The model delegates to it by name through `spawnAgent`, `runAgents`, `runForEach` or a workflow when a task matches its description, or when you ask for it. `/agents` lists what was found, with each agent's limits.
+A custom agent is a markdown file: the frontmatter sets its limits and the body is its instructions. The model delegates to it by name through `spawnAgent`, `runAgents`, `runForEach` or a workflow when a task matches its description, or when you ask for it. The model knows your agents from the start of a conversation, in a [small window](guide.md#small-windows) with fewer words. `/agents` lists what was found, with each agent's limits.
 
 Type `@` and a name anywhere in a message to choose the agent yourself, for example `have @reviewer check the parser`. The built-in `@explorer`, `@worker` and `@reviewer` work too. Gambit still writes the agent's prompt from your message, and continues an earlier run when you follow up on it. A file or prompt template with the same name takes precedence; `@agent-reviewer` always means the agent.
 
@@ -124,9 +124,9 @@ Gambit reads `.gambit/agents/` and `.claude/agents/` in the project, then `~/.ga
 
 | Field | Meaning |
 |---|---|
-| `description` | Required. Tells the model when to use the agent. |
+| `description` | Required. Tells the model when to use the agent. The model sees the first 200 characters, and about 2,000 for all agents together. With more, the others are only named, so say the most important thing first. |
 | `name` | Defaults to the file name. |
-| `tools` | [Tools](guide.md#built-in-tools) it may use. Defaults to all agent tools and those of MCP servers. A list needs to name MCP tools: `mcp__github` for a whole server, `mcp__github__create_issue` for one tool. An agent never gets a tool the caller does not have. |
+| `tools` | [Tools](guide.md#built-in-tools) it may use. Defaults to all agent tools and those of MCP servers. A list needs to name MCP tools: `mcp__github` for a whole server, `mcp__github__create_issue` for one tool. An agent never gets a tool the caller does not have. `Bash` includes `writeStdin`. |
 | `disallowedTools` | Tools to remove from that list, such as `mcp__github`. |
 | `model` | A Gambit model id, such as `openai/gpt-6-astra` or `anthropic:claude-opus-5-6`. Defaults to the current model. |
 | `effort` | Reasoning effort. Defaults to the current one. |
@@ -138,7 +138,7 @@ Gambit reads `.gambit/agents/` and `.claude/agents/` in the project, then `~/.ga
 
 `gambit --agent auditor` runs the whole conversation as that agent, with its instructions, tools, model, effort, skills and turn limit. The footer shows its name. It works with `-p`, `-c` and `-r`, and with the built-in agents: `gambit --agent explorer` cannot change files or run commands, and `gambit --agent reviewer` can read and run commands but cannot edit files.
 
-- It is only told about the tools it has.
+- It is only told about the tools it has, and a call of any other is refused.
 - Its limits also apply to agents it starts. Commands you type yourself with `!` are not limited.
 - An agent without a `tools` list gets every tool, including MCP ones. One with a list gets MCP tools only if the list names them, such as `mcp__github`.
 - `--model` and, with `-p`, `--effort` come before the agent's own. `/model` still changes the model. `isolation` has no effect.

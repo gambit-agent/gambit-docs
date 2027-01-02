@@ -114,7 +114,7 @@ address into the conversation and waits. Cancel the prompt to stop the wait.
 - **Model** (`model`): the models of all connected providers, Codex included where its program is signed in. Models of the other providers come first, then OpenRouter's most popular first, as its [model page](https://openrouter.ai/models?order=most-popular) sorts them. Each OpenRouter model has a second entry, `<id>:nitro`, for the host with the most tokens per second, which can cost more. The order matters in editors that keep only the first 256 entries, as T3 Code does: what does not fit is missing there, beginning with the OpenRouter models that are used least. Known ones are there at once, the current
   lists follow when the providers have answered. The choice is kept for later sessions,
   except in T3 Code.
-- **Permission mode** (`permission-mode`): Normal, Accept edits, Auto-accept or Plan. A session starts in
+- **Permission mode** (`permission-mode`): Normal, Accept edits, Auto-accept (the guides call it Auto) or Plan. A session starts in
   Normal. See [Permissions](permissions.md#modes).
 - **Reasoning effort** (`reasoning-effort`): Default, or a level the model knows. For models of Ollama there
   is only Default.
