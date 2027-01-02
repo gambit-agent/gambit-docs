@@ -144,7 +144,7 @@ export default function Home() {
             <p className="fine">
               Release programs on {SYSTEM} ({MACHINE}). The middle one of 41
               starts each, with a short rest between them and without the look
-              for a newer release. On other systems {NEW} takes 11 to 13 MB on
+              for a newer release. On other systems {NEW} takes 12 to 15 MB on
               disk, and {OLD} took 149 to 173.
             </p>
           </div>

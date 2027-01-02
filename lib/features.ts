@@ -283,6 +283,11 @@ export const wall: { title: string; features: Feature[] }[] = [
         "A model clears the harmless calls, when you turn it on",
         "auto-review"
       ),
+      rules(
+        "Hidden keys",
+        "For keys Gambit knows, the model gets marks",
+        "hidden-keys"
+      ),
       sandbox(
         "Sandbox",
         "Commands write only in your project. For Linux, off at first"
@@ -332,6 +337,11 @@ export const wall: { title: string; features: Feature[] }[] = [
       guide("Cost in view", "By conversation, agent and model", "costs"),
       guide("Spending limit", "Everything waits until you decide", "costs"),
       guide("/context", "What fills the window, and what to drop", "context"),
+      guide(
+        "gambit trace",
+        "Each request to the model, and its cost",
+        "what-was-sent-to-the-model"
+      ),
       guide(
         "Cheap summaries",
         "Give that job to a smaller model",
@@ -406,6 +416,11 @@ export const wall: { title: string; features: Feature[] }[] = [
         "what-you-see"
       ),
       guide("Sidebar", "Todos, files, jobs and cost", "what-you-see"),
+      guide(
+        "Notifications",
+        "Calls you when it asks or is done",
+        "what-you-see"
+      ),
       guide("Paste a picture", "Or drop a file on the terminal", "images"),
       rules(
         "It looks, too",

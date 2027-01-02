@@ -16,24 +16,28 @@
     "height": 496
   },
   "commands.png": {
-    "width": 1708,
-    "height": 1120
+    "width": 1698,
+    "height": 1094
   },
   "connect.png": {
-    "width": 984,
-    "height": 676
+    "width": 942,
+    "height": 652
   },
   "context.png": {
-    "width": 1120,
-    "height": 322
+    "width": 1026,
+    "height": 314
   },
   "conversation.png": {
     "width": 1698,
     "height": 1094
   },
   "cost.png": {
-    "width": 1140,
-    "height": 285
+    "width": 1182,
+    "height": 288
+  },
+  "hidden-key.png": {
+    "width": 1698,
+    "height": 912
   },
   "hook.png": {
     "width": 1698,
@@ -48,8 +52,8 @@
     "height": 912
   },
   "long-message.png": {
-    "width": 1940,
-    "height": 1264
+    "width": 1230,
+    "height": 808
   },
   "mcp-login.png": {
     "width": 1280,
@@ -57,11 +61,11 @@
   },
   "mention.png": {
     "width": 1698,
-    "height": 236
+    "height": 210
   },
   "model.png": {
-    "width": 822,
-    "height": 574
+    "width": 750,
+    "height": 522
   },
   "permission.png": {
     "width": 1698,
@@ -83,17 +87,21 @@
     "width": 1698,
     "height": 990
   },
+  "resume-search.png": {
+    "width": 1134,
+    "height": 340
+  },
   "resume.png": {
-    "width": 1194,
-    "height": 496
+    "width": 1134,
+    "height": 444
   },
   "review.png": {
     "width": 1710,
     "height": 476
   },
   "settings.png": {
-    "width": 936,
-    "height": 1040
+    "width": 1086,
+    "height": 1068
   },
   "side.png": {
     "width": 1698,
@@ -108,8 +116,8 @@
     "height": 808
   },
   "terminal.png": {
-    "width": 1362,
-    "height": 1068
+    "width": 1302,
+    "height": 1016
   },
   "theme-catppuccin-mocha.png": {
     "width": 1590,
@@ -168,12 +176,16 @@
     "height": 990
   },
   "themes.png": {
-    "width": 800,
-    "height": 650
+    "width": 750,
+    "height": 600
+  },
+  "trace.png": {
+    "width": 1400,
+    "height": 880
   },
   "trust.png": {
-    "width": 1090,
-    "height": 384
+    "width": 1026,
+    "height": 340
   },
   "update.png": {
     "width": 1468,

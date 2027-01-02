@@ -19,7 +19,7 @@
 | `/review fix [target]` | Reviews, then fixes the confirmed important findings. A fresh agent checks each one once |
 | `/review help` | Explains this |
 
-When a word could be a ref and a path, the report says how it was understood. A command of your own named `review` wins over the built-in one.
+When a word could be a ref and a path, the report says how it was understood. On Windows, a path that leads to [another computer](permissions.md#paths-on-windows) is not taken, unless the project is there. A command of your own named `review` wins over the built-in one.
 
 ## Pull requests
 
